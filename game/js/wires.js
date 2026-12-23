@@ -31,7 +31,7 @@ export function buildWires(scene, { over, blocked, spots, col, lamps, pm, low })
   const span = (a, b) => { let k = 0; for (const t of [.25, .5, .75]) { const x = a.x + (b.x - a.x) * t, z = a.z + (b.z - a.z) * t; if (over(x, z, .4) !== null) return false; if (surf(x, z) === 6) k++; } return k < 2; };
   for (const e of W.roads) {
     if (e.elev || e.cls < 1 || e.cls > 3 || e.link || e.len <= 30 || noPole(e.name, ...at(e, e.len / 2))) continue;
-    const s0 = e.cut[0] + 4, s1 = e.len - e.cut[1] - 4; if (s1 - s0 < 6) continue; let main = hash(e.i, 3) < .5 ? -1 : 1; const two = TWO.has(e.name) && !e.ow;
+    const s0 = e.cut[0] + 4, s1 = e.len - e.cut[1] - 4; if (s1 - s0 < 6) continue; let main = hash(e.gi, 3) < .5 ? -1 : 1; const two = TWO.has(e.name) && !e.ow;
     { const wet = q => { for (const s of [e.len * .25, e.len * .5, e.len * .75]) for (let o = e.w / 2 + 1; o < 18; o += 2) if (surf(...PT(e, s, q * o)) === 5) return true; return false; }; if (wet(main)) main = -main; } // khong dat cot sat bo kenh
     if (TWO.has(e.name)) main = at(e, 0)[2] * .3 - at(e, 0)[3] > 0 === (e.name === 'Nguyễn Gia Trí') ? 1 : -1; // day trung the: bo dong Nguyen Gia Tri
     const big = e.cls >= 2, fat = FAT[e.name] || (big ? [.10, 6] : [.05, 2]);

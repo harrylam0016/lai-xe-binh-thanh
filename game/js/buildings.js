@@ -46,8 +46,8 @@ export function buildBuildings(scene, fmat, dmat, smat, atlas) {
   const poiAt = W.poi.map((p, i) => ({ ...p, i })).filter(p => p.kind !== 'building'); const named = W.signPoi;
   const cyl = (g, x, y, z, ux, uz, r, l, c) => { const n = 9, rx = -uz, rz = ux; for (let i = 0; i < n; i++) { const A = i / n * 6.2832, B = (i + 1) / n * 6.2832, f = (t, s) => g.v(x + ux * s + rx * Math.cos(t) * r, y + Math.sin(t) * r, z + uz * s + rz * Math.cos(t) * r, rx * Math.cos(t), Math.sin(t), rz * Math.cos(t), { color: c }); g.quad(f(A, -l / 2), f(B, -l / 2), f(B, l / 2), f(A, l / 2)); } };
   for (const b of W.bld) {
-    if (b.type === 9 || b.type === 8 || b.own) continue; const p = b.p, n = p.length, R = k => hash(b.seed + b.i, k), c = p.reduce((s, q) => [s[0] + q[0] / n, s[1] + q[1] / n], [0, 0]); b.c = c; const t = get(c[0], c[1]), g = t.w, D = t.d; let area = 0; for (let i = 0, j = n - 1; i < n; j = i++) area += p[j][0] * p[i][1] - p[i][0] * p[j][1]; area /= 2;
-    if (b.type === 7) { landmark81(g, D, b, wall, [580.4, 833.7]); continue; }
+    if (b.type >= 8 || b.own) continue; const p = b.p, n = p.length, R = k => hash(b.seed + b.gi, k), c = p.reduce((s, q) => [s[0] + q[0] / n, s[1] + q[1] / n], [0, 0]); b.c = c; const t = get(c[0], c[1]), g = t.w, D = t.d; let area = 0; for (let i = 0, j = n - 1; i < n; j = i++) area += p[j][0] * p[i][1] - p[i][0] * p[j][1]; area /= 2;
+    if (b.type === 7) continue; // Landmark 81: l81.js
     let col = WALL[Math.floor(R(1) * WALL.length)], seed = R(2), y0 = -.03, H = b.h, fr = new Map(b.f.map(f => [f[0], f])); const shade = .86 + R(3) * .2; col = col.map(v => v * shade);
     let up, bay = 4, fh = 3.4, gf = 4, party = FI.blank, roof = FI.roofC, rcol = [[.66, .65, .62], [.58, .57, .54], [.70, .67, .61], [.52, .52, .51], [.62, .56, .50]][Math.floor(R(30) * 5)], shop = false;
     const best = b.f.length ? b.f[0][1] : 0;
@@ -110,10 +110,3 @@ export function buildBuildings(scene, fmat, dmat, smat, atlas) {
   function flat(g, poly, y, lay, seed, col) { const s = g.p.length / 3; const tmp = new GB({}); fillPoly(tmp, [poly], y, {}); for (let i = 0; i < tmp.p.length; i += 3) g.v(tmp.p[i], y, tmp.p[i + 2], 0, 1, 0, { fa: [tmp.p[i] / 5, tmp.p[i + 2] / 5, lay, seed], col }); for (const k of tmp.i) g.i.push(k + s); }
 }
 const inside = (p, x, z) => { let c = false; for (let i = 0, j = p.length - 1; i < p.length; j = i++) { const a = p[i], b = p[j]; if ((a[1] > z) !== (b[1] > z) && x < (b[0] - a[0]) * (z - a[1]) / (b[1] - a[1]) + a[0]) c = !c; } return c; };
-
-function landmark81(g, D, b, wall, c) { // bo ong tre: cac khoi vuong cao thap, cao nhat o giua
-  const cell = 8.6, N = 6, ang = .9, C = Math.cos(ang), S = Math.sin(ang), P = (x, z) => [c[0] + x * C - z * S, c[1] + x * S + z * C]; const box = (x0, z0, x1, z1, y0, y1, lay, bay, fh, col) => { const q = [P(x0, z0), P(x1, z0), P(x1, z1), P(x0, z1)]; for (let i = 0; i < 4; i++) { const a = q[i], e = q[(i + 1) % 4], l = Math.hypot(e[0] - a[0], e[1] - a[1]); wall(g, a, e, y0, y1, l, 0, Math.max(1, Math.round(l / bay)), 0, Math.max(1, Math.round((y1 - y0) / fh)), lay, .37, col); } const s = q.map(p => g.v(p[0], y1, p[1], 0, 1, 0, { fa: [p[0] / 5, p[1] / 5, FI.roofC, .3], col: [.7, .7, .7] })); g.quad(s[0], s[3], s[2], s[1]); };
-  box(-48, -40, 48, 40, -.03, 26, FI.glassA, 8, 5, [.6, .74, .9]);
-  for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) { const dx = Math.abs(i - 2.5), dz = Math.abs(j - 2.5), m = Math.max(dx, dz), s = dx + dz; const h = m < 1 ? 400 + hash(i, j) * 28 : m < 2 ? 268 + (3 - s) * 34 + hash(i + 3, j) * 30 : 96 + (5 - s) * 36 + hash(i, j + 9) * 30; const x = (i - 3) * cell, z = (j - 3) * cell; box(x + .22, z + .22, x + cell - .22, z + cell - .22, 26, h, FI.glassA, 4.3, 3.9, [.44, .66, .92]); }
-  const [x, z] = P(0, 0); obox(D, x, 432, z, C, S, 9, 14, 9, { color: [.75, .78, .8] }); obox(D, x, 446, z, C, S, 3, 30, 3, { color: [.8, .82, .84] });
-}
