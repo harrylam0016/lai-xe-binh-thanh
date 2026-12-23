@@ -7,7 +7,9 @@ Trang chơi công khai: https://hdminh.github.io/lai-xe-binh-thanh/ . Repo công
 ## Người dùng muốn gì
 - Giống thật nhất có thể. Cái gì ngoài đời không có thì không tự thêm: vạch, dải phân cách, rào giữa cầu, hàng quán ở khúc cua.
 - Ưu tiên quanh CII Tower: Điện Biên Phủ, Nguyễn Văn Thương và chợ Văn Thánh, Nguyễn Gia Trí (cả đoạn nối dài), Ung Văn Khiêm, Pearl Plaza và cầu đi bộ, công viên Văn Thánh, ga metro Văn Thánh và Tân Cảng, ra tới Xô Viết Nghệ Tĩnh và ngã tư Hàng Xanh.
-- Chơi kiểu GTA: đi bộ, lấy xe bất kỳ, truy nã, nhiệm vụ. Chưa có súng. Nhân vật và cốt truyện hư cấu, không gắn việc xấu vào người hay cơ sở có thật.
+- Chơi kiểu GTA San Andreas, càng đủ cơ chế càng tốt: đi bộ, cướp xe, đánh nhau, súng, truy nã, nhiệm vụ, vào quán ăn, đi làm ở CII Tower, ngủ khách sạn. Bản đồ nhỏ nên truy nã phải dễ thoát. Bạo lực nhẹ, không máu me.
+- Nhân vật và cốt truyện hư cấu. Cơ sở có tên thật chỉ gắn với việc vô hại (ăn, uống, mua, ngủ, làm việc); không cướp quán, không gắn việc xấu. Không dùng tên, logo, nhạc, hình của Rockstar.
+- Không phạt tiền khi chạy xe.
 - Xe tự lái phải đi đúng làn (ô tô bên trái, xe máy sát lề phải) và bật xi nhan trước khi chuyển làn, rẽ.
 - Hẻm chỉ cần có, chưa cần chi tiết.
 - Dùng nguồn uy tín, mới nhất (2026); ảnh Street View phải xem ngày chụp.
@@ -21,6 +23,10 @@ Trang chơi công khai: https://hdminh.github.io/lai-xe-binh-thanh/ . Repo công
 - `tools/anh-tham-chieu.json`: 127 vị trí ảnh Street View đã đối chiếu (toạ độ, hướng, tháng chụp). Không lưu ảnh.
 - `game/js/facts.js`: vạch đường, dải phân cách, cột điện, cây theo từng tuyến, kèm tháng chụp ảnh. Sửa ở đây trước khi sửa chỗ khác.
 - `wires.js` cột điện, bó cáp, dây rẽ vào nhà, tủ viễn thông (đường nào cột hai bên: `TWO`, bó cáp dày cỡ nào: `FAT`). `mattien.js` mặt tiền thật theo ảnh; dữ liệu đọc tay ở `tools/pho/*.json`, sửa xong chạy `node tools/pho.mjs`.
+- Phần chơi: `khung.js` nối các module, gọi `update`, `render`, `prompts` (gợi ý phím E, F), `marks` (dấu bản đồ), `save`, `load` theo thứ tự trong `TEN`, và là nơi duy nhất bọc `gta.hurt`, `gta.crime`, `gta.end`. Module lỗi thì game vẫn chạy và in lỗi một lần. `ctx` mang mọi thứ dùng chung.
+  - `hud.js`, `css/hud.css` giao diện, nút cảm ứng, bảng chọn `hud.list`, màn đen `hud.cut`; `menu.js`, `css/menu.css` màn mở đầu, đoạn mở truyện, menu tạm dừng; `bigmap.js` bản đồ lớn và `ctx.nav` (mọi đích dẫn đường đi qua đây); `save.js` ván lưu `tmt:van`.
+  - `combat.js`, `arms.js` vũ khí và dáng đánh; `npc.js` người đi đường, công an, mức truy nã; `xe.js` cướp xe theo cửa, cháy nổ; `thoat.js` vùng ra khi bị túm; `gta.js` đuổi bắt, `tron()` giảm sao.
+  - `interiors.js`, `rooms.js` vào nhà (cảnh riêng, đi lại qua `P.inn`), cửa lấy theo bảng hiệu trong `W.pho.shops`; `life.js` tiền, no, chỉ số, tua giờ; `garage.js` nhà và xe; `jobs.js`, `phone.js`, `story.js` việc phụ, điện thoại, nhiệm vụ 9 tới 12; `dilai.js` bơi, metro, taxi, buýt, cầu đi bộ; `fx.js`, `radio.js` tiếng và nhạc tự tổng hợp.
 - `ciiyard.js` sân trước CII Tower (bồn nước, cọ bạc, cổng xếp, vườn góc Nguyễn Văn Thương); `landmarks.js` CII Tower, Pearl Plaza, chợ, HUTECH; `stations.js` hai ga và cầu dây văng; `park.js` Văn Thánh; `footbridge.js` cầu đi bộ; `roadside.js` rào tôn và quán lều; `traffic.js` xe và người, chia làn trong `lane()`; `gta.js` lên xuống xe, công an, nhiệm vụ (`MISSIONS`); `player.js` các loại xe (`KINDS`) và nhân vật đi bộ (`walk`). `human.js` khung xương, dáng đi, da và vải của mọi người trong game; hình dạng tạc trong `tools/nguoi.mjs`, sửa xong chạy `node tools/nguoi.mjs` (khoảng 5 giây) để xuất `game/data/nguoi.bin`.
 
 Toạ độ: mét, x về đông, z về nam, gốc 10.8025, 106.7165. `x = (lon - 106.7165) * 109362`, `z = (10.8025 - lat) * 110608`. Màu đỉnh là màu tuyến tính.
@@ -30,6 +36,8 @@ Toạ độ: mét, x về đông, z về nam, gốc 10.8025, 106.7165. `x = (lon
 - Xem thử: `node tools/serve.mjs` rồi mở http://localhost:5181 (cấu hình `game` trong `.claude/launch.json`). Các lệnh dưới cần máy chủ này đang chạy.
 - `sh tools/idle.sh 17.5` xe giờ cao điểm; `sh tools/flow.sh` xe kẹt và chồng nhau; `sh tools/bots.sh` bốn xe tự lái; `node tools/fps.mjs high 1440 900` tốc độ khung hình (chạy riêng).
 - `tools/play.mjs <thư mục> <rộng> <cao> "tên|js|số khung"` chụp một góc: `V(x,y,z, tx,ty,tz, fov)`. Trong js viết `¦` thay cho `|`. `tools/pass.js`, `lui.js`, `diem-xuat-phat.js` là các bài kiểm tra truyền vào đây.
+- Trình duyệt tự động thì bỏ qua đoạn mở truyện; thêm `?intro=1` để xem. `M=1 node tools/play.mjs ...` giả điện thoại cảm ứng.
+- `ctx.inn.all()` dựng thử mọi loại phòng và báo chỗ không đi tới được; `ctx.inn.check()` in tên cửa theo loại.
 - Không mở quá 4 trình duyệt ẩn cùng lúc.
 
 ## Chỗ còn ước lượng
@@ -37,7 +45,8 @@ Toạ độ: mét, x về đông, z về nam, gốc 10.8025, 106.7165. `x = (lon
 - Chiều cao CII Tower (98 m, chưa có số công bố) và Landmark 1–6 (168 m). Nhà phố có thể lệch một tầng. Khoảng 11.900 nhà trong khoảng trống là dựng theo quy luật.
 - Chi tiết trong ga, cầu thang, nhà hàng trong công viên Văn Thánh, vị trí quán lều. Tên quán có thật nhưng gắn vào mặt tiền gần nhất, có thể đã đổi.
 - Đèn ở ngã tư Ung Văn Khiêm và Nguyễn Gia Trí có thật (ảnh 05/2026), OSM chưa có thẻ nên thêm trong `tools/build.mjs`. Ung Văn Khiêm để hai chiều theo báo và ảnh, khác thẻ một chiều trên OSM.
-- Mặt tiền Nguyễn Gia Trí và Ung Văn Khiêm (480 quán) đọc từ ảnh 05/2026: vị trí lệch khoảng 1 m, số tầng có thể lệch một tầng, quán có thể đã đổi chủ. Các đường khác vẫn dựng theo quy luật.
+- Mặt tiền Nguyễn Gia Trí, Ung Văn Khiêm, Nguyễn Văn Thương và Điện Biên Phủ (đoạn Hàng Xanh tới cầu Văn Thánh), 838 mục, đọc từ ảnh 03–06/2026: vị trí lệch khoảng 1 m, số tầng có thể lệch một tầng, quán có thể đã đổi chủ. Các đường khác vẫn dựng theo quy luật.
+- Bên trong nhà, thực đơn, giá, tên công ty trong CII Tower, nhà ở, đài phát thanh đều là phỏng đoán hoặc hư cấu.
 - Tông màu: trời đục nắng, ngả ấm; đường, vỉa hè, tường phải có bụi, vết vá, vệt ố. Không làm sạch bóng.
 - Vài đoạn rất hẹp (Trường Sa quanh -731,1606 và Phú Mỹ quanh -303,1452) ô tô khó qua.
 

@@ -5,7 +5,7 @@ const TEN = ['fx', 'hud', 'life', 'garage', 'combat', 'npc', 'xe', 'interiors', 
 const nap = Promise.all(TEN.map(t => import(`./${t}.js`).catch(e => { console.error('Không nạp được ' + t, e); return null; })));
 export async function lap(ctx) {
   const L = await nap, { P, G, gta, snd, sky } = ctx, mods = ctx.mods = []; gta.thoat.A = ARM; let ht = 0;
-  const goi = (m, f, ...a) => { try { return m[f](...a); } catch (e) { const k = '_l' + f; if (!m[k]) { m[k] = 1; console.error(m.id + '.' + f, e); } if (m.busy) { m.busy = false; P.dang = null; ctx.grab = null; try { m.abort?.(); } catch { } } } }, moi = (f, ...a) => { for (const m of mods) if (m[f]) goi(m, f, ...a); };
+  const goi = (m, f, ...a) => { try { return m[f](...a); } catch (e) { const k = '_l' + f; if (!m[k]) { m[k] = 1; console.error(m.id + '.' + f, e?.stack || e); } if (m.busy) { m.busy = false; P.dang = null; ctx.grab = null; try { m.abort?.(); } catch { } } } }, moi = (f, ...a) => { for (const m of mods) if (m[f]) goi(m, f, ...a); };
   const goiY = dt => { if ((ht -= dt) > 0) return; ht = .1; if (ctx.grab || gta.gi || ctx.hud?.modal() || ctx.hud?.cat) { ctx.hints.E = ctx.hints.F = null; return; } const own = mods.find(m => m.busy), E = [], F = [], gan = q => q.sort((a, b) => a.d - b.d)[0] || null;
     if (!own && !P.inn && gta.lock <= 0) { if (gta.nearM) E.push({ d: 0, key: 'E', text: 'Nhận việc: ' + MISSIONS[gta.done].t, run: () => gta.begin() }); if (P.K.foot && !P.swim) { const v = gta.veh(); if (v) F.push({ d: 0, key: 'F', text: v.pk ? v.own ? 'Lên xe của bạn' : 'Lên xe' : 'Lấy xe này', run: () => gta.toggle() }); } }
     if (gta.lock <= 0) for (const m of mods) { if (!m.prompts || (own && m !== own) || (P.inn && m.id !== P.inn.own)) continue; for (const p of goi(m, 'prompts') || []) (p.key === 'F' ? F : E).push(p); } ctx.hints.E = gan(E); ctx.hints.F = gan(F); };
@@ -25,11 +25,11 @@ export async function lap(ctx) {
   // ---- mot noi duy nhat boc cac ham cu; module chi khai bao onBump, onHit, onHurt, onEnd, onRevive, onWin, take
   const b0 = P.onBump, h0 = P.onHit, hu = gta.hurt.bind(gta), en = gta.end.bind(gta), rv = gta.revive.bind(gta), wi = gta.win.bind(gta), cr = gta.crime.bind(gta);
   P.onBump = i => { b0?.(i * (ctx.life?.k?.bump ?? 1)); moi('onBump', i); }; P.onHit = (v, rel) => { for (const m of mods) if (m.onHit && goi(m, 'onHit', v, rel)) return; h0?.(v, rel); }; P.onFall = v => gta.hurt((v - 8) * 9, 'nga');
-  gta.hurt = (d, k = 'xe') => { if (gta.lock > 0 || !(d > 0)) return; if (ctx.combat) d = goi(ctx.combat, 'absorb', d, k) ?? d; if (d > 0) hu(d); else gta.fx = .3; moi('onHurt', d, k); };
+  gta.hurt = (d, k = 'xe') => { if (gta.lock > 0 || gta.gi || !(d > 0)) return; if (ctx.combat) d = goi(ctx.combat, 'absorb', d, k) ?? d; if (d > 0) hu(d); else gta.fx = .3; moi('onHurt', d, k); };
   gta.crime = (id, n, t) => { if (ctx.npc) goi(ctx.npc, 'law', id, n, t, cr); else cr(id, n, t); };
   gta.end = k => { if (gta.lock > 0) return; P.dang = P.face = null; P.slow = 1; ctx.grab = null; en(k); moi('onEnd', k); };
   gta.revive = () => { P.inn = null; P.swim = 0; rv(); moi('onRevive', gta.how); }; gta.win = () => { const n = gta.done; wi(); moi('onWin', n); };
   P.take = (dt, inp) => { for (const m of mods) if (m.take && goi(m, 'take', dt, inp)) return true; return false; };
-  P.hero.over = (R, S, dt, s) => { const a = P.dang; if (a?.fn) a.fn(R, S, dt, s); else if (ctx.combat) goi(ctx.combat, 'over', R, S, dt, s); };
+  P.hero.over = (R, S, dt, s) => { const a = P.dang; if (a?.fn) { try { a.fn(R, S, dt, s); } catch (e) { P.dang = null; console.error('P.dang', e?.stack || e); } } else if (ctx.combat) goi(ctx.combat, 'over', R, S, dt, s); };
   return ctx;
 }
