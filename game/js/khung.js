@@ -1,11 +1,12 @@
 // Khung noi cac mang choi: nap module, goi theo thu tu, gom goi y va dau ban do, noi cac diem chen vao P, gta. main.js chi goi cac ham o day.
 import { MISSIONS } from './gta.js';
+import * as ARM from './arms.js';
 const TEN = ['fx', 'hud', 'life', 'garage', 'combat', 'npc', 'xe', 'interiors', 'dilai', 'jobs', 'story', 'radio', 'phone', 'bigmap', 'save', 'menu'];
 const nap = Promise.all(TEN.map(t => import(`./${t}.js`).catch(e => { console.error('Không nạp được ' + t, e); return null; })));
 export async function lap(ctx) {
-  const L = await nap, { P, G, gta, snd, sky } = ctx, mods = ctx.mods = []; let ht = 0;
+  const L = await nap, { P, G, gta, snd, sky } = ctx, mods = ctx.mods = []; gta.thoat.A = ARM; let ht = 0;
   const goi = (m, f, ...a) => { try { return m[f](...a); } catch (e) { const k = '_l' + f; if (!m[k]) { m[k] = 1; console.error(m.id + '.' + f, e); } if (m.busy) { m.busy = false; P.dang = null; ctx.grab = null; try { m.abort?.(); } catch { } } } }, moi = (f, ...a) => { for (const m of mods) if (m[f]) goi(m, f, ...a); };
-  const goiY = dt => { if ((ht -= dt) > 0) return; ht = .1; if (ctx.grab || ctx.hud?.modal() || ctx.hud?.cat) { ctx.hints.E = ctx.hints.F = null; return; } const own = mods.find(m => m.busy), E = [], F = [], gan = q => q.sort((a, b) => a.d - b.d)[0] || null;
+  const goiY = dt => { if ((ht -= dt) > 0) return; ht = .1; if (ctx.grab || gta.gi || ctx.hud?.modal() || ctx.hud?.cat) { ctx.hints.E = ctx.hints.F = null; return; } const own = mods.find(m => m.busy), E = [], F = [], gan = q => q.sort((a, b) => a.d - b.d)[0] || null;
     if (!own && !P.inn && gta.lock <= 0) { if (gta.nearM) E.push({ d: 0, key: 'E', text: 'Nhận việc: ' + MISSIONS[gta.done].t, run: () => gta.begin() }); if (P.K.foot && !P.swim) { const v = gta.veh(); if (v) F.push({ d: 0, key: 'F', text: v.pk ? v.own ? 'Lên xe của bạn' : 'Lên xe' : 'Lấy xe này', run: () => gta.toggle() }); } }
     if (gta.lock <= 0) for (const m of mods) { if (!m.prompts || (own && m !== own) || (P.inn && m.id !== P.inn.own)) continue; for (const p of goi(m, 'prompts') || []) (p.key === 'F' ? F : E).push(p); } ctx.hints.E = gan(E); ctx.hints.F = gan(F); };
   Object.assign(ctx, { bao: (f, ...a) => moi(f, ...a), slow: 1, hold: 0, grab: null, hints: { E: null, F: null },
