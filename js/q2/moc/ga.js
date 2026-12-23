@@ -111,7 +111,7 @@ const OB = {}, CW = 1024, CH = 1024;
   const X = '#1b3f98', T = [['td', 'Thảo Điền', 'Thao Dien'], ['ap', 'An Phú', 'An Phu'], ['rc', 'Rạch Chiếc', 'Rach Chiec']];
   T.forEach(([k, a, b], i) => {
     o('ten-' + k, i % 2 * 512, (i >> 1) * 104, 512, 104, (w, h) => { nen(X, w, h); g.strokeStyle = '#dfe6f5'; g.lineWidth = 3; g.strokeRect(5, 5, w - 10, h - 10); g.fillStyle = '#fff'; g.fillRect(24, 28, 48, 48); g.fillStyle = X; g.fillRect(29, 33, 38, 38); g.fillStyle = '#fff'; g.beginPath(); g.moveTo(48, 37); g.lineTo(58, 49); g.lineTo(38, 49); g.fill(); g.beginPath(); g.moveTo(48, 67); g.lineTo(58, 55); g.lineTo(38, 55); g.fill(); chu(a, w / 2 + 24, 40, 50, '#fff', 700, 'center', 370); chu(b, w / 2 + 24, 80, 25, '#fff', 600, 'center'); });
-    o('chu-' + k, i % 2 * 512, 208 + (i >> 1) * 128, 512, 128, (w, h) => { g.clearRect(0, 0, w, h); chu('Ga ' + a, w / 2, 46, 74, '#1f4fa3', 800, 'center', 500); chu(b + ' Station', w / 2, 104, 36, '#1f4fa3', 800, 'center'); });
+    o('chu-' + k, i % 2 * 512, 208 + (i >> 1) * 128, 512, 128, (w, h) => { g.clearRect(0, 0, w, h); chu('Ga ' + a, w / 2, 46, 74, '#1f4fa3', 700, 'center', 500); chu(b + ' Station', w / 2, 104, 36, '#1f4fa3', 700, 'center'); });
   });
   o('den', 512, 104, 512, 104, (w, h) => { nen('#0c0d0f', w, h); chu('1', 18, 52, 58, '#ffb024'); [['Bến Thành', '10:33'], ['Bến Thành', '10:43']].forEach((q, i) => { chu(q[0], 90, 30 + i * 44, 34, '#ff9d1e', 600); chu(q[1], 480, 30 + i * 44, 34, '#ff9d1e', 600, 'right'); }); });
   o('den2', 512, 336, 512, 104, (w, h) => { nen('#0c0d0f', w, h); chu('2', 18, 52, 58, '#ffb024'); [['Suối Tiên', '10:36'], ['Suối Tiên', '10:46']].forEach((q, i) => { chu(q[0], 90, 30 + i * 44, 34, '#ff9d1e', 600); chu(q[1], 480, 30 + i * 44, 34, '#ff9d1e', 600, 'right'); }); });

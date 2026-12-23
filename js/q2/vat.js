@@ -41,6 +41,9 @@ export function duongQuanh(x0, z0, x1, z1) {
 const tren = (x, z, r) => { let h = null; for (const [a, b] of [[0, 0], [r, 0], [-r, 0], [0, r], [0, -r]]) { const v = elevAt(x + a, z + b, 99); if (v !== null && (h === null || v < h)) h = v; } return h; }; // mặt cầu thấp nhất phía trên
 const canhDen = (x, z) => W.sig.some(s => Math.abs(s.x - x) < 60 && Math.abs(s.z - z) < 60 && s.ap.some(a => { const q = at(a.e, a.end ? a.e.len - a.dist : a.dist); return Math.hypot(q[0] - x, q[1] - z) < 7; }));
 
+// điểm nằm trên (hoặc cách mép dưới m) một cạnh khác thoả ok(cạnh, hướng dx, dz, cao độ)
+const canh = (e, x, z, m, ok) => W.duoi(x, z).some(f => f !== e && !f.tat && f.p.some((b, i) => { if (!i) return false; const a = f.p[i - 1], dx = b[0] - a[0], dz = b[1] - a[1], l = Math.hypot(dx, dz) || 1, t = ((x - a[0]) * dx + (z - a[1]) * dz) / l / l; return t >= 0 && t <= 1 && Math.hypot(a[0] + dx * t - x, a[1] + dz * t - z) < f.w / 2 + m && ok(f, dx / l, dz / l, f.h ? f.h[i - 1] + (f.h[i] - f.h[i - 1]) * t : 0); }));
+
 // ---- đèn đường ----
 // loại: '' không, 'don' cần đơn hai lề, 'doi' cần đôi giữa dải phân cách, 'xanh1', 'xanh2' cột sơn xanh cần đơn, đôi
 const VANG = [214, 170, 112], TRANG = [206, 190, 158];
@@ -56,16 +59,16 @@ export function denDuong(kq) {
     const xanh = loai.startsWith('xanh'), doi = loai === 'doi' || loai === 'xanh2', don = xanh ? 'den3' : 'den', kep = xanh ? 'den4' : 'den2';
     if (e.elev) { // trên cầu: sát lan can bên phải (cầu hai chiều thì cả hai bên)
       if (e.cls < 2) continue;
-      for (let s = 14; s < e.len; s += 28) { const [x, z, ux, uz, h] = at(e, s).slice(); if (!gan(x, z)) continue; for (const sd of e.ow || e.w < 9 ? [1] : [-1, 1]) { const o = sd * (e.w / 2 + .1); dat(don, x - uz * o, z + ux * o, h, Math.atan2(uz * sd, -ux * sd), .92, [[2.4 * .92, 21]]); } }
+      for (let s = 14; s < e.len; s += 28) { const [x, z, ux, uz, h] = at(e, s).slice(); if (!gan(x, z)) continue; for (const sd of e.ow || e.w < 9 ? [1] : [-1, 1]) { let o = sd * (e.w / 2 + .1), X = x - uz * o, Z = z + ux * o; if (canh(e, X, Z, 2.9, (f, dx, dz, y) => f.elev && f.elev < 4 && f.cls >= 2 && f.len > 28 && f.kd?.den && !/^bt/.test(f.kd.giua) && (dx * ux + dz * uz) * (f.ow ? 1 : Math.sign(dx * ux + dz * uz)) > .7 && Math.abs(y - h) < .6)) continue; while (Math.abs(o) < e.w / 2 + 12 && canh(e, X, Z, 0, (f, dx, dz, y) => f.elev && f.elev < 4 && !f.kd?.den && f.a !== e.a && f.a !== e.b && f.b !== e.a && f.b !== e.b && Math.abs(y - h) < .6)) { o += sd * .3; X = x - uz * o; Z = z + ux * o; } dat(don, X, Z, h, Math.atan2(uz * sd, -ux * sd), .92, [[2.4 * .92, 21]]); } } // mặt cầu nối liền với nhánh kề bên (khe dưới 2,8 m, không tường): chỗ đó là vạch giữa lòng đường, để nhánh ngoài mang đèn. Nhánh kề không có đèn (làn xe máy cầu Phú Mỹ) thì dời cột ra lan can ngoài của nhánh đó
       continue;
     }
     const to = e.cls >= 4, buoc = e.cls <= 1 ? 32 : to ? 32 : 28, s0 = e.cut[0] + 10, s1 = e.len - e.cut[1] - 4; if (e.link && e.len < 40) continue;
     for (let s = s0, k = 0; s < s1; s += buoc, k++) {
       const [x, z, ux, uz] = at(e, s).slice(); if (!kh.gan(x, z, 30)) continue;
       if (doi) { // tìm dải phân cách: đường một chiều thì ở bên trái, hai chiều thì ở giữa
-        if (e.ow && ux * .8 + uz * .6 < 0) continue; let c = null;
-        if (e.ow) { let o0 = e.w / 2 - .3, n = 0; const P = o => [x + uz * o, z - ux * o]; while (n++ < 6 && surf(...P(o0)) !== 3 && surf(...P(o0)) !== 4) o0 += .3; if (n <= 6) { let o1 = o0; while (o1 - o0 < 16 && [3, 4].includes(surf(...P(o1 + .25)))) o1 += .25; if (o1 - o0 > .3) c = P((o0 + o1) / 2); } } else if (surf(x, z) === 3) c = [x, z];
-        if (c) { if (gan(c[0], c[1]) && tren(c[0], c[1], .4) === null) { const a = Math.atan2(uz, -ux); dat(kep, c[0], c[1], .25, a, to ? 1.15 : 1, [[2.4, to ? 27 : 23], [-2.4, to ? 27 : 23]]); if (thuoc(c[0], c[1])) cot.push([c[0], c[1], .16]); } continue; }
+        let c = null, q = e.ow && ux * .8 + uz * .6 < 0 ? -1 : 1; // tho.js bỏ cột cách dưới 18 m cùng góc: hai chiều chung một dải thì quay cùng góc, dải giữa đường chính và nhánh song hành thì quay ngược lại (cần đôi, nhìn như nhau)
+        if (e.ow) { let o0 = e.w / 2 - .3, n = 0; const P = o => [x + uz * o, z - ux * o]; while (n++ < 6 && surf(...P(o0)) !== 3 && surf(...P(o0)) !== 4) o0 += .3; if (n <= 6) { let o1 = o0; while (o1 - o0 < 16 && [3, 4].includes(surf(...P(o1 + .25)))) o1 += .25; if (o1 - o0 > .3) { c = P((o0 + o1) / 2); if (canh(e, ...P(o1 + 1.5), .5, (f, dx, dz) => f.ow && dx * ux + dz * uz > .7)) q = -q; } } } else if (surf(x, z) === 3) c = [x, z];
+        if (c) { if (gan(c[0], c[1]) && tren(c[0], c[1], .4) === null) { const a = Math.atan2(uz * q, -ux * q); dat(kep, c[0], c[1], .25, a, to ? 1.15 : 1, [[2.4, to ? 27 : 23], [-2.4, to ? 27 : 23]]); if (thuoc(c[0], c[1])) cot.push([c[0], c[1], .16]); } continue; }
       }
       for (const sd of e.cls >= 4 || e.w > 12 ? [-1, 1] : [1]) {
         let o = sd * (e.w / 2 + .5), X = x - uz * o, Z = z + ux * o, v = surf(X, Z);

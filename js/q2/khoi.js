@@ -8,7 +8,7 @@ import { datTrang, Scat, surf } from '../props.js';
 import { themTuong, goTuong, TK } from '../player.js';
 import { signMaterial } from '../buildings.js';
 import { buildWires } from '../wires.js';
-import { signAtlas, rng, SGC, SGR } from '../textures.js';
+import { signAtlas, phong, PHONG, rng, SGC, SGR } from '../textures.js';
 import { MB, rgb } from '../models.js';
 import { Rung } from './cay.js';
 import { MAU, anhDen } from './vat.js';
@@ -91,9 +91,9 @@ export class Khoi {
     m.data = new Uint8Array(g.getImageData(0, 0, w, l).data.buffer); m.width = w; m.height = l; this.atlas.generateMipmaps = cuoi; this.renderer.copyTextureToTexture(this.anhBien, this.atlas, null, this.vt.set(X(c), A - Y(h + 1))); this.atlas.generateMipmaps = true;
   }
   veTen(g, id) { // cùng lối vẽ với signAtlas
-    const t = THO.names[id - CHUNG], s = t.length > 25 ? t.slice(0, 25) : t, r = rng(id + 11), [nen, chu] = SON[Math.floor(r() * SON.length)], q = g.createLinearGradient(0, 0, 0, 128); q.addColorStop(0, 'rgba(255,255,255,.14)'); q.addColorStop(1, 'rgba(0,0,0,.14)');
+    const s = THO.names[id - CHUNG].normalize('NFC').slice(0, 25), r = rng(id + 11), [nen, chu] = SON[Math.floor(r() * SON.length)], q = g.createLinearGradient(0, 0, 0, 128); q.addColorStop(0, 'rgba(255,255,255,.14)'); q.addColorStop(1, 'rgba(0,0,0,.14)');
     g.fillStyle = nen; g.fillRect(0, 0, 512, 128); g.fillStyle = q; g.fillRect(0, 0, 512, 128); if (r() < .5) { g.strokeStyle = chu; g.globalAlpha = .5; g.lineWidth = 4; g.strokeRect(8, 8, 496, 112); g.globalAlpha = 1; }
-    const f = ['"Be Vietnam Pro"', 'Arial', '"Arial Narrow",Arial', 'Georgia'][Math.floor(r() * 4)], co = k => { g.font = `800 ${k}px ${f},sans-serif`; return g.measureText(s).width; }, d = co(70); if (d > 470) co(Math.max(18, Math.floor(70 * 470 / d))); g.fillStyle = chu; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(s, 256, 66);
+    const f = phong(PHONG[Math.floor(r() * 4)]), co = k => { g.font = `700 ${k}px ${f}`; return g.measureText(s).width; }, d = co(70); if (d > 470) co(Math.max(18, Math.floor(70 * 470 / d))); g.fillStyle = chu; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(s, 256, 66);
   }
 
   boDenLoi(D) { // cột đèn chung lõi đã rải trên cầu thuộc vùng KHONG_DEN: gỡ cột và quầng, vệt sáng dưới đường giữ lại cho đèn của mốc

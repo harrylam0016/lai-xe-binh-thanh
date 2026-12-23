@@ -315,6 +315,9 @@ function* dbGan(K, gan = 1) {
     const n = gan ? 27 : 9; for (let i = 0; i < n; i++) { yield* nghi(); const s0 = tr(-86, 84, (i + .5) / n), lech = tr(4, 9.5, 1 - Math.abs(s0) / 95), s1 = kep(s0 + lech * (s0 > 0 ? 1 : .8), -94, 95), A = [s0, 0, dbSong(s0)], B = [s1, sg * dbRong(s1), dbMep(s1)], m = gan ? 6 : 1, P = []; if (B[2] < 11.4) continue; for (let j = 0; j <= m; j++) { const t = j / m, u = t * t * .55 + t * .45, v = gan ? Math.sin(t * Math.PI) * 1.7 : 0; P.push(dbT(tr(A[0], B[0], u), tr(A[1], B[1], t), tr(A[2], B[2], t ** 1.25) + v * .55)); } vo(g, tiet(P, .55, .4), nan, 0); if (gan && i & 1) { const q = F[0].at(F[0].chieu(DB.cx + s1, DB.cz)[0]), y = q.h; if (B[2] > y + 3) treo(s1, sg, dbT(s1, sg * (dbRong(s1) - .3), B[2] - .5)); } } }
   // thêm cặp dây xiên từ sống giữa toả ra hai mép mặt cầu, không có dây nào giữa lối đi
   if (gan) for (let s = -78; s <= 78; s += 6) if (dbSong(s) > 19) for (const sg of [-1, 1]) { yield* nghi(); treo(s, sg, dbT(s, sg * .4, dbSong(s) - .5)); }
+  // đầu sống lá cắm vào xà ngang nối hai nhánh mặt cầu, phình ra ở nút
+  for (const e of [-1, 1]) { yield* nghi(); const a = e * 93, dau = sg => { const i = e > 0 ? (sg > 0 ? 0 : 1) : sg > 0 ? 3 : 2, f = F[i]; let z = DB.cz + sg * 11, s = 0; for (let k = 0; k < 4; k++) { s = f.chieu(DB.cx + a, z)[0]; z = f.P(s, 0, 0)[2]; } const q = f.at(s), r = DBD[i][1], m = z - DB.cz; return [[m - sg * r * .55, q.h - .98, q.h - .12, .6], [m - sg * (r / Math.abs(q.ux) + .5), q.h - .98, q.h - .12, .6]]; }; // hai mặt cắt: trong lòng mặt cầu, ngoài mép mặt cầu
+    vo(g, [...dau(-1), [-1.3, 10.6, 12.4, 1], [1.3, 10.6, 12.4, 1], ...dau(1).reverse()].map(([o, y0, y1, r]) => [[-r, y0], [r, y0], [r, y1], [-r, y1]].map(([x, y]) => dbT(a + x, o, y))), song, 3); }
   // thân vòm dưới mặt cầu: xà ngang treo mặt cầu, bệ trụ dưới nước, chống xiên chữ V về cầu dẫn
   for (const e of [-1, 1]) { yield* nghi(); const a = e * (DB.L - 2); for (const sg of [-1, 1]) { const o = sg * dbRong(a), S = [[-4.2, -3.6], [4.2, -3.6], [4.2, 3.6], [-4.2, 3.6]]; vo(g, [S.map(([x, y]) => dbT(a + x, o + y, -5)), S.map(([x, y]) => dbT(a + x, o + y, -.4)), S.map(([x, y]) => dbT(a + x * .7, o + y * .6, .9))], be, 2); const q = [F[e > 0 ? (sg > 0 ? 0 : 1) : (sg > 0 ? 3 : 2)]][0], x = DB.cx + a + e * 15, k = q.chieu(x, DB.cz + sg * 10)[0], p = q.P(k, 0, -.8); vo(g, tiet([dbT(a, o, 0), p], .95, 1.1), trang, 0); } if (gan) hop(g, dbT, a - 1.6, a + 1.6, -dbRong(a), dbRong(a), -3.5, -1, be, 3); }
   // mặt cầu: bản thép mỏng cánh vát, sàn đá xám, lan can cáp
@@ -583,8 +586,10 @@ function* hamQ1(K, gan) {
 // ---------- đoạn cấm trụ chung (ground.js đừng cắm trụ tròn 27 m vào các cầu này): [tên cầu, điểm giữa x, z, bán kính] ----------
 export const KHONG_TRU = [[/^Cầu Ba Son/, -845, 2430, 480], [/^Cầu Phú Mỹ/, 2500, 6700, 1950], [/^Cầu Thủ Thiêm/, 268, 1958, 330], [/^Cầu Sài Gòn/, 1345, 385, 360], [/^Cầu Rạch Chiếc/, 4420, -1160, 340], [/^Trần Bạch Đằng/, -302.5, 3525.5, 52]];
 
-// ---------- cầu mà mốc tự dựng cột đèn: q2/vat.js bỏ hẳn đèn chung (cột, quầng, vệt sáng) trên đoạn này, props.js bỏ cột và quầng. Cùng khuôn KHONG_TRU, chỉ áp cho đoạn trên cao ----------
-export const KHONG_DEN = [[/^Cầu Thủ Thiêm/, 85, 1843, 540]];
+// ---------- cầu mà mốc tự dựng cột đèn: q2/vat.js bỏ hẳn đèn chung (cột, quầng, vệt sáng) trên đoạn này, props.js bỏ cột và quầng. Cùng khuôn KHONG_TRU. Dòng sau: từng cột lẻ đứng sai chỗ trên mặt đất ----------
+export const KHONG_DEN = [[/^Cầu Thủ Thiêm/, 85, 1843, 540],
+  ...[[2157.7, -164.7], [2028.2, -425.4], [4363.6, 1789.6], [4454, 1894.6], [4533.1, 2130.3], [4960.9, 2364.9], [5096.4, 2569.9]].map(p => [/^(Xuân Thủy|Thảo Điền|Nguyễn Thị Định)$/, ...p, 1]), // cột rơi đúng trước cửa quán
+  [/^Nguyễn Thị Định$/, 7787.6, 4800.1, 1]]; // sát cột của khối bên, cách 3 m
 
 export default [
   { id: 'cau-ba-son', x: -745, z: 2508, r: 340, xa: bsXa, gan: bsGan, truc: K => khung(K.W, BS) },

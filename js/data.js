@@ -80,7 +80,7 @@ export class Day {
   push() { const k = arguments.length; let n = this.length; if (n + k > this.a.length) this.a = noi(this.a, Math.max(n + k, this.a.length * 2)); const A = this.a; for (let i = 0; i < k; i++) A[n++] = arguments[i]; this.length = n; }
   het() { const a = noi(this.a, this.length); this.a = null; return a; }
 }
-export const docKhoi = async (i, j) => { const r = await fetch(goc + `q2/k/${i}_${j}.json`); if (!r.ok) throw Error(`khối ${i}_${j}: ${r.status}`); return r.json(); };
+export const docKhoi = async (i, j) => { const r = await fetch(goc + `q2/k/${i}_${j}.json`, { signal: AbortSignal.timeout?.(30000) }); /* treo thì bỏ, khoi.js tự thử lại */ if (!r.ok) throw Error(`khối ${i}_${j}: ${r.status}`); return r.json(); };
 
 // diem tren duong tai quang duong s; tra ve [x, z, ux, uz, h]
 const T = [0, 0, 1, 0, 0];

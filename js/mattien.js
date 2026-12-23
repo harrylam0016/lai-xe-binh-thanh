@@ -4,7 +4,7 @@ import * as THREE from './three.js';
 import { W, at, hash } from './data.js';
 import { GB, SWH } from './ground.js';
 import { MB, rgb } from './models.js';
-import { FI } from './textures.js';
+import { FI, PHONG, phong } from './textures.js';
 import { Scat, surf } from './props.js';
 import { patch } from './materials.js';
 import { signMaterial } from './buildings.js';
@@ -26,15 +26,15 @@ export const look = (b, R) => { let m = null; for (const i in b.rl) for (const s
 export function realAtlas(scale) {
   const Q = 4096, pages = []; let g = null, x = 0, y = 0, row = 0; const page = () => { const c = document.createElement('canvas'); c.width = c.height = Q * scale; g = c.getContext('2d'); g.scale(scale, scale); pages.push(c); x = y = row = 0; }; page();
   const cell = (w, h) => { if (x + w > Q) { x = 0; y += row + 3; row = 0; } if (y + h > Q) { if (pages.length > 2) return null; page(); } const o = [x, y, w, h]; o.p = pages.length - 1; x += w + 3; row = Math.max(row, h); return o; }; // xep theo chieu cao giam dan cho kin tam, day thi mo tam moi
-  const uv = o => [(o[0] + 1) / Q, 1 - (o[1] + o[3] - 1) / Q, (o[0] + o[2] - 1) / Q, 1 - (o[1] + 1) / Q], FONT = ['"Be Vietnam Pro"', 'Arial', '"Arial Narrow",Arial', '"Trebuchet MS",Arial', 'Georgia'];
+  const uv = o => [(o[0] + 1) / Q, 1 - (o[1] + o[3] - 1) / Q, (o[0] + o[2] - 1) / Q, 1 - (o[1] + 1) / Q], FONT = [0, 1, 2, 4, 3].map(i => phong(PHONG[i]));
   // do mot lan o co lon nhat roi chia ti le (be rong chu ti le thuan voi co), chi do lai khi can
-  const fit = (t, w, h, font, wt = 800) => { const dat = f => { g.font = `${wt} ${f}px ${font},sans-serif`; }; let f = h; dat(f); const m = g.measureText(t).width; if (m > w) { f = Math.max(10, f * w / m * .985); dat(f); } return f; };
+  const fit = (t, w, h, font, wt = 700) => { const dat = f => { g.font = `${wt} ${f}px ${font}`; }; let f = h; dat(f); const m = g.measureText(t).width; if (m > w) { f = Math.max(10, f * w / m * .985); dat(f); } return f; };
   const wrap = t => { const a = t.split(' '); let k = 1, bd = 1e9; for (let i = 1; i < a.length; i++) { const d = Math.abs(a.slice(0, i).join(' ').length - a.slice(i).join(' ').length); if (d < bd) { bd = d; k = i; } } return [a.slice(0, k).join(' '), a.slice(k).join(' ')]; };
-  const lines = (q, t, t2, bg, fg, r) => { const [X, Y, w, h] = q, F = FONT[Math.floor(r * FONT.length)]; g.save(); g.beginPath(); g.rect(X, Y, w, h); g.clip(); g.fillStyle = bg; g.fillRect(X, Y, w, h); const s = g.createLinearGradient(0, Y, 0, Y + h); s.addColorStop(0, 'rgba(255,255,255,.12)'); s.addColorStop(1, 'rgba(0,0,0,.16)'); g.fillStyle = s; g.fillRect(X, Y, w, h); if (r * 7 % 1 < .4) { g.strokeStyle = fg; g.globalAlpha = .55; g.lineWidth = 4; g.strokeRect(X + 7, Y + 7, w - 14, h - 14); g.globalAlpha = 1; } g.fillStyle = fg; g.textAlign = 'center'; g.textBaseline = 'middle';
-    const L = t.length > 13 && w / h < 3.6 && t.includes(' ') ? wrap(t) : [t], top = t2 ? h * .68 : h * .92, lh = top / L.length; L.forEach((v, i) => { fit(v, w * .9, lh * .78, F); g.fillText(v, X + w / 2, Y + h * .04 + lh * (i + .54)); }); if (t2) { g.globalAlpha = .92; fit(t2, w * .88, h * .17, 'Arial', 600); g.fillText(t2, X + w / 2, Y + h * .84); } g.restore(); };
+  const lines = (q, t, t2, bg, fg, r) => { t = t.normalize('NFC'); const [X, Y, w, h] = q, F = FONT[Math.floor(r * FONT.length)]; g.save(); g.beginPath(); g.rect(X, Y, w, h); g.clip(); g.fillStyle = bg; g.fillRect(X, Y, w, h); const s = g.createLinearGradient(0, Y, 0, Y + h); s.addColorStop(0, 'rgba(255,255,255,.12)'); s.addColorStop(1, 'rgba(0,0,0,.16)'); g.fillStyle = s; g.fillRect(X, Y, w, h); if (r * 7 % 1 < .4) { g.strokeStyle = fg; g.globalAlpha = .55; g.lineWidth = 4; g.strokeRect(X + 7, Y + 7, w - 14, h - 14); g.globalAlpha = 1; } g.fillStyle = fg; g.textAlign = 'center'; g.textBaseline = 'middle';
+    const L = t.length > 13 && w / h < 3.6 && t.includes(' ') ? wrap(t) : [t], top = t2 ? h * .68 : h * .92, lh = top / L.length; L.forEach((v, i) => { fit(v, w * .9, lh * .78, F); g.fillText(v, X + w / 2, Y + h * .04 + lh * (i + .54)); }); if (t2) { g.globalAlpha = .92; fit(t2, w * .88, h * .17, 'Arial,sans-serif', 600); g.fillText(t2, X + w / 2, Y + h * .84); } g.restore(); };
   const L0 = []; for (const s of W.pho?.shops || []) { if (!s.b) continue; const w = Math.max(1.6, (s.hi - s.lo) * .95); s.sw = w; s.h = Math.max(.7, Math.min(3.4, s.sh || w / 4)); s.cw = w > 7 ? 372 : 284; s.ch = Math.round(s.cw / Math.max(1.3, Math.min(6, w / s.h))); L0.push(s); } L0.sort((a, b) => b.ch - a.ch);
   for (const s of L0) { const r = hash(Math.round(s.x * 3), Math.round(s.z * 3)); if (s.t) { const q = cell(s.cw, s.ch); if (q) { s.pg = q.p; lines(q, s.t, s.t2, s.bg || '#e9e7e0', s.fg || '#b3211c', r); s.uv = uv(q); } } }
-  for (const s of L0) { if (s.bt) { const q = cell(74, 254); if (q) { s.bpg = q.p; const [X, Y, w, h] = q; g.fillStyle = s.bbg || s.bg || '#b3211c'; g.fillRect(X, Y, w, h); g.fillStyle = s.bfg || s.fg || '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; const a = s.bt.toUpperCase().split(' ').slice(0, 5); a.forEach((v, i) => { fit(v, w * .86, h / a.length * .6, 'Arial'); g.fillText(v, X + w / 2, Y + h * (i + .5) / a.length); }); s.buv = uv(q); } } }
+  for (const s of L0) { if (s.bt) { const q = cell(74, 254); if (q) { s.bpg = q.p; const [X, Y, w, h] = q; g.fillStyle = s.bbg || s.bg || '#b3211c'; g.fillRect(X, Y, w, h); g.fillStyle = s.bfg || s.fg || '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; const a = s.bt.toUpperCase().split(' ').slice(0, 5); a.forEach((v, i) => { fit(v, w * .86, h / a.length * .6, 'Arial,sans-serif'); g.fillText(v, X + w / 2, Y + h * (i + .5) / a.length); }); s.buv = uv(q); } } }
   return pages.map(c => { const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; });
 }
 // dat bang len mat tien. D: khoi mau, SG: luoi bang hieu; m0 = goc canh nha, u doc mat tien, n ra duong
