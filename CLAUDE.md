@@ -1,6 +1,6 @@
 # Lái xe Bình Thạnh
 
-Game thế giới mở kiểu GTA chạy trên web, dựng phường Thạnh Mỹ Tây (Bình Thạnh cũ) theo bản đồ và ảnh thật. Trả lời người dùng bằng tiếng Việt.
+Game thế giới mở kiểu GTA chạy trên web, dựng phường Thạnh Mỹ Tây (Bình Thạnh cũ) và toàn bộ quận 2 cũ theo bản đồ và ảnh thật. Trả lời người dùng bằng tiếng Việt.
 
 Trang chơi công khai: https://hdminh.github.io/lai-xe-binh-thanh/ . Repo công khai; đẩy thay đổi trong `game/` lên `main` là trang tự cập nhật (`.github/workflows/pages.yml`). Không ghi link riêng, email, số điện thoại hay đường dẫn máy vào repo; tải lại dữ liệu bản đồ thì gỡ các thẻ liên hệ trước khi commit.
 
@@ -31,6 +31,16 @@ Trang chơi công khai: https://hdminh.github.io/lai-xe-binh-thanh/ . Repo công
 
 Toạ độ: mét, x về đông, z về nam, gốc 10.8025, 106.7165. `x = (lon - 106.7165) * 109362`, `z = (10.8025 - lat) * 110608`. Màu đỉnh là màu tuyến tính.
 
+## Quận 2
+Phần thêm vào Bình Thạnh ("lõi"), chia khối 480 m, nạp dần quanh người chơi. Định dạng dữ liệu, quy ước mã, ngưỡng: `tools/q2/THIET-KE.md`, đọc trước khi sửa. `?q2=0` trên địa chỉ chơi riêng lõi, dùng để so hồi quy.
+- `game/js/q2/`: `khoi.js` nạp và gỡ khối, `tho.js` worker dựng khối, `xa.js` cảnh xa, `nha2.js` kiểu nhà mới, `cay.js` cây, `ham.js` lòng hầm sông Sài Gòn, `ve-ban-do.js` bản đồ, `moc/*.js` công trình dựng tay. File chạy trong worker import `../three.js`, không dùng `'three'`.
+- `game/data/q2/` do `node tools/q2/build.mjs` sinh ra (5 tới 10 phút, `--tu=` chạy từ một bước), không sửa tay. Đầu vào `data/q2/` không nằm trong nhánh chính, cách lấy lại ghi ở mục 3 của THIET-KE.md.
+- **Đổi `roads.json`, `meta.json`, `buildings.json`, `ground.json` của lõi thì phải chạy lại `tools/q2/build.mjs`**: quận 2 đánh số nút, đường, tên nối tiếp lõi, không dựng lại là đường nối sai chỗ.
+- Sửa tay: `tools/q2/sua-duong.json` đường, làn, cao độ cầu; `sua-nen.json` đất, nước, cây, công trường; `sua-nha.json` nhà; `cong-trinh.json` tháp có nguồn; `moc-*.json` chỗ nhường cho công trình dựng tay. Sửa đường xong chạy `node tools/q2/kiem-duong.mjs`.
+- Ngưỡng: khối chi tiết 620, 520, 380 m theo mức hình; nạp thêm lúc mở tới 2,5 MB gzip, mỗi khối tới 150 KB (`kiem.mjs` kiểm).
+- `PLACES`, `MISSIONS`, `RACES` chỉ thêm cuối: số thứ tự nằm trong ván lưu.
+- Cố ý không dựng vì chưa có thật (tới 12/2026): tháp Empire 88, tháp 99 tầng, nhà hát opera, Palace Residence, tháp Khát Vọng, sân Rạch Chiếc mới, cầu Cát Lái, Phú Mỹ 2, Thủ Thiêm 3 và 4. Công trường thì để đúng là công trường; có tin mới thì xem ảnh rồi hãy đổi.
+
 ## Chạy và kiểm tra
 - Nếu thiếu `tools/node_modules`: `npm ci --ignore-scripts` trong `tools/`. Các kiểm tra dùng Chrome có sẵn trên máy.
 - Xem thử: `node tools/serve.mjs` rồi mở http://localhost:5181 (cấu hình `game` trong `.claude/launch.json`). Các lệnh dưới cần máy chủ này đang chạy.
@@ -47,7 +57,8 @@ Toạ độ: mét, x về đông, z về nam, gốc 10.8025, 106.7165. `x = (lon
 - Đèn ở ngã tư Ung Văn Khiêm và Nguyễn Gia Trí có thật (ảnh 05/2026), OSM chưa có thẻ nên thêm trong `tools/build.mjs`. Ung Văn Khiêm để hai chiều theo báo và ảnh, khác thẻ một chiều trên OSM.
 - Mặt tiền Nguyễn Gia Trí, Ung Văn Khiêm, Nguyễn Văn Thương và Điện Biên Phủ (đoạn Hàng Xanh tới cầu Văn Thánh), 838 mục, đọc từ ảnh 03–06/2026: vị trí lệch khoảng 1 m, số tầng có thể lệch một tầng, quán có thể đã đổi chủ. Các đường khác vẫn dựng theo quy luật.
 - Bên trong nhà, thực đơn, giá, tên công ty trong CII Tower, nhà ở, đài phát thanh đều là phỏng đoán hoặc hư cấu.
+- Quận 2: hình dốc và cao độ phần lớn cầu, bề rộng làn trong hầm, số sàn toà đang xây, chiều cao toà không có số công bố, mặt đứng phía không có ảnh, cẩu và container ở Cát Lái, cột đèn cầu Thủ Thiêm đều là suy ra (danh sách cuối mục 6 THIET-KE.md). Kiểu mặt tiền nhà phố chọn theo quy luật từng khu, không theo ảnh từng nhà.
 - Tông màu: trời đục nắng, ngả ấm; đường, vỉa hè, tường phải có bụi, vết vá, vệt ố. Không làm sạch bóng.
 - Vài đoạn rất hẹp (Trường Sa quanh -731,1606 và Phú Mỹ quanh -303,1452) ô tô khó qua.
 
-Dữ liệu bản đồ © OpenStreetMap contributors, Overture Maps Foundation. Giữ dòng ghi nguồn trong `game/index.html`.
+Dữ liệu bản đồ © OpenStreetMap contributors, Overture Maps Foundation; chiều cao nhà Google Open Buildings 2.5D (CC BY 4.0). Giữ dòng ghi nguồn trong `game/index.html`, thêm nguồn thì thêm cả ở `README.md`.
