@@ -1,0 +1,6 @@
+# File chữ luôn giữ LF, để dữ liệu dựng ra giống nhau từng byte trên mọi máy
+* text=auto eol=lf
+*.bin binary
+*.gz binary
+# Dữ liệu quận 2 do tools/q2/build.mjs sinh ra: không cần xem từng dòng khi duyệt
+game/data/q2/** -diff linguist-generated
