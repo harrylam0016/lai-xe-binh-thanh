@@ -36,7 +36,9 @@ Toạ độ: mét, x về đông, z về nam, gốc 10.8025, 106.7165. `x = (lon
 - Sân CII Tower: vị trí bồn nước, hàng cọ, vườn đo trên ảnh vệ tinh 2026; bên trong bồn nước, bàn ghế và chiều cao vườn là ước lượng từ ảnh 05–06/2024.
 - Chiều cao CII Tower (98 m, chưa có số công bố) và Landmark 1–6 (168 m). Nhà phố có thể lệch một tầng. Khoảng 11.900 nhà trong khoảng trống là dựng theo quy luật.
 - Chi tiết trong ga, cầu thang, nhà hàng trong công viên Văn Thánh, vị trí quán lều. Tên quán có thật nhưng gắn vào mặt tiền gần nhất, có thể đã đổi.
-- Đèn ở ngã tư Ung Văn Khiêm và Nguyễn Gia Trí là tự thêm, chưa có ảnh xác nhận. Ung Văn Khiêm để hai chiều theo báo và ảnh, khác thẻ một chiều trên OSM.
+- Đèn ở ngã tư Ung Văn Khiêm và Nguyễn Gia Trí có thật (ảnh 05/2026), OSM chưa có thẻ nên thêm trong `tools/build.mjs`. Ung Văn Khiêm để hai chiều theo báo và ảnh, khác thẻ một chiều trên OSM.
+- Mặt tiền Nguyễn Gia Trí và Ung Văn Khiêm (480 quán) đọc từ ảnh 05/2026: vị trí lệch khoảng 1 m, số tầng có thể lệch một tầng, quán có thể đã đổi chủ. Các đường khác vẫn dựng theo quy luật.
+- Tông màu: trời đục nắng, ngả ấm; đường, vỉa hè, tường phải có bụi, vết vá, vệt ố. Không làm sạch bóng.
 - Vài đoạn rất hẹp (Trường Sa quanh -731,1606 và Phú Mỹ quanh -303,1452) ô tô khó qua.
 
 Dữ liệu bản đồ © OpenStreetMap contributors, Overture Maps Foundation. Giữ dòng ghi nguồn trong `game/index.html`.
