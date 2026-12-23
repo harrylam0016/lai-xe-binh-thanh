@@ -1,0 +1,22 @@
+{
+"road": "Ung Văn Khiêm",
+"side": "nam",
+"date": "02/2026",
+"day": 1,
+"shops": [
+{"so": "M0", "la": 10.809736, "lo": 106.712703, "w": 20, "f": 1, "sh": 1.4, "wall": "#8d8f8c", "up": "mai ton", "gate": "cong sat", "front": ["xe may it"]},
+{"so": "M1", "la": 10.80963, "lo": 106.712803, "w": 11, "f": 1, "sh": 1.4, "wall": "#e59ab5", "up": "bang quang cao", "gate": "kinh", "front": ["xe may it"], "t": "SIMPLE CAKE"},
+{"so": "M2", "la": 10.809574, "lo": 106.712863, "w": 5.5, "f": 2, "t": "ACE Hair Salon", "t2": "Hớt tóc nam", "bg": "#1a1a1c", "fg": "#ffffff", "sh": 2, "wall": "#2a2a2d", "up": "op nhom", "gate": "mo", "front": ["xe may it"]},
+{"so": "M3", "la": 10.809505, "lo": 106.712923, "w": 9.5, "f": 1, "t": "CIRCLE K", "bg": "#d0312d", "fg": "#ffffff", "sh": 1.4, "wall": "#6d6a68", "up": "tuong tron", "gate": "kinh", "front": ["xe may it"]},
+{"so": "M4", "la": 10.809453, "lo": 106.712993, "w": 8, "f": 1, "t": "CƠM Q5", "t2": "Thức ăn nóng", "bg": "#eef0ea", "fg": "#1f7a45", "sh": 2.2, "wall": "#7a8f86", "up": "mai ton", "gate": "mo", "front": ["bang dung", "xe day"]},
+{"so": "M5", "la": 10.80888, "lo": 106.713676, "w": 14, "f": 1, "t": "CỬA HÀNG ĐIỆN NƯỚC ĐÌNH QUÝ 2", "t2": "Điện Quang - Cadivi", "bg": "#c5203a", "fg": "#ffffff", "sh": 2.8, "wall": "#c9c2b2", "up": "bang quang cao", "gate": "cua cuon", "front": ["xe may it"]},
+{"so": "M6", "la": 10.809403, "lo": 106.713012, "w": 4.3, "f": 8, "cao": 30, "sau": 19, "wall": "#e0a030", "up": "kinh", "gate": "kinh", "front": ["xe may it"], "t": "THE IELTS WORKSHOP", "bg": "#e8c02a", "fg": "#1d1f22", "sh": 1.2},
+{"so": "R1", "la": 10.808018, "lo": 106.715106, "w": 5, "f": 0, "wall": "#d9cfb8", "rao": ["song", 2.2], "sau": 13},
+{"so": "R2", "la": 10.808037, "lo": 106.715067, "w": 4, "f": 0, "wall": "#e0d2ae", "rao": ["cong", 2.4], "sau": 13},
+{"so": "R3", "la": 10.808057, "lo": 106.715025, "w": 5.2, "f": 0, "wall": "#d9cfb8", "rao": ["song", 2.2], "sau": 13},
+{"so": "R4", "la": 10.807972, "lo": 106.715211, "w": 16, "f": 0, "wall": "#6f9a86", "rao": ["ton", 2.4], "sau": 12, "front": ["ban ghe nhua"]},
+{"so": "R5", "la": 10.808156, "lo": 106.714845, "w": 5, "f": 0, "wall": "#a9c3cf", "rao": ["cong", 2.4], "sau": 5}
+],
+"poles": [],
+"trees": []
+}

@@ -109,7 +109,7 @@ export function buildBuildings(scene, fmat, dmat, smat, atlas) {
     if (b.type === 2 || b.type === 3) { const [x, z] = c, k = Math.sqrt(area); if (inside(p, x, z)) { obox(D, x, H + 2.6, z, 1, 0, k * .35, 5, k * .3, { color: [.7, .7, .69] }); if (b.h > 60) obox(D, x, H + 6, z, 1, 0, k * .12, 4, k * .12, { color: [.6, .6, .6] }); } }
   };
   const RONG3 = [RONG, RONG, RONG], TR = { w: RONG, d: RONG, s: RONG, r: RONG }; t = TR;
-  for (const b of W.bld) { if (b.type >= 8 || b.own) continue; const n = b.p.length; b.c = b.p.reduce((s, q) => [s[0] + q[0] / n, s[1] + q[1] / n], [0, 0]); if (b.type === 7) continue; oCua(b.c[0], b.c[1]).L.push(b); if (b.f.length) dung(b); }
+  for (const b of W.bld) { if (b.type >= 8 || b.own) continue; if (b.type === 7) continue; const n = b.p.length, c = b.p.reduce((s, q) => [s[0] + q[0] / n, s[1] + q[1] / n], [0, 0]); oCua(c[0], c[1]).L.push(b); if (b.f.length) dung(b); }
   const rmat = new THREE.MeshStandardMaterial({ map: railTex(), alphaTest: .45, side: THREE.DoubleSide, roughness: .8 }); patch(rmat, { key: 'rail' });
   signMesh(scene, RG, rtex);
   const mk = (gb, m, cast) => { if (!gb.i.length) return null; const o = new THREE.Mesh(gb.geo(), m); o.castShadow = cast; o.receiveShadow = true; o.matrixAutoUpdate = false; scene.add(o); return o; }, bo = o => { if (o) { scene.remove(o); o.geometry.dispose(); } };

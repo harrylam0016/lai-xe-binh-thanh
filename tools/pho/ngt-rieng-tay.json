@@ -1,0 +1,20 @@
+{
+"road": "Nguyễn Gia Trí",
+"side": "tay",
+"date": "05/2026",
+"day": 1,
+"shops": [
+{"la": 10.804158, "lo": 106.715774, "w": 4.0, "f": 5, "t": "THUẬN THẮNG", "t2": "In bản vẽ - Màu - Photocopy", "bg": "#f2b93a", "fg": "#b3261e", "sh": 1.7, "wall": "#9cc0dc", "up": "ban cong", "gate": "mo", "front": ["xe may it"]},
+{"la": 10.80422, "lo": 106.715775, "w": 8, "f": 1, "t": "NHÀ THUỐC MINH CHÂU", "t2": "Chuyên bán lẻ các loại thuốc tây nội, ngoại nhập", "bg": "#1a5fb4", "fg": "#ffffff", "sh": 2.8, "wall": "#1a5fb4", "up": "bang quang cao", "gate": "mo", "front": ["trong"], "awn": "#9fb4c8", "cao": 5},
+{"la": 10.807545, "lo": 106.716248, "w": 6.2, "f": 1, "sau": 5, "cao": 4.2, "t": "BẢO CHÂU", "wall": "#24464a", "bg": "#24464a", "fg": "#c9a04a", "sh": 1.3, "up": "tuong tron", "gate": "cua cuon"},
+{"la": 10.807489, "lo": 106.716234, "w": 6.5, "f": 1, "sau": 5, "t": "KIM HAIR", "bg": "#e6e8e8", "fg": "#3a2a22", "sh": 1.4, "wall": "#c9c5ba", "up": "mai ton", "gate": "cua cuon", "front": ["xe may it"]},
+{"la": 10.807434, "lo": 106.716221, "w": 6, "f": 1, "sau": 5, "t": "EXPRESS LAUNDRY", "bg": "#2f6fb0", "fg": "#ffffff", "sh": 1.6, "wall": "#3f7fbf", "up": "mai ton", "gate": "kinh", "front": ["xe may it"]},
+{"la": 10.807394, "lo": 106.716212, "w": 3, "f": 1, "sau": 5, "t": "ACCU A.NĂM", "bg": "#a9d6cc", "fg": "#c23a34", "sh": 1, "wall": "#b9b4a8", "up": "mai ton", "gate": "mo", "front": ["bang dung"]},
+{"la": 10.80736, "lo": 106.716204, "w": 4.7, "f": 1, "sau": 5, "t": "NHÀ ĐẤT GIA ĐỊNH", "bg": "#eceae2", "fg": "#1f5fa8", "sh": 1.2, "wall": "#c9c2b2", "up": "mai ton", "gate": "cua cuon"},
+{"la": 10.807318, "lo": 106.716194, "w": 5, "f": 1, "sau": 5, "wall": "#8f8a83", "up": "mai ton", "gate": "cua cuon"},
+{"la": 10.807274, "lo": 106.716183, "w": 5, "f": 1, "sau": 5, "wall": "#2f9a62", "up": "mai ton", "gate": "cua cuon"},
+{"la": 10.807215, "lo": 106.716169, "w": 8.5, "f": 1, "sau": 5, "t": "TẠP HÓA", "bg": "#2f8f6a", "fg": "#ffffff", "sh": 1.1, "awn": "#2f8f6a", "wall": "#a9b5ae", "up": "mai ton", "gate": "mo", "front": ["xe day", "xe may it"]}
+],
+"poles": [],
+"trees": []
+}

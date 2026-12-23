@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { at, clamp, hash } from './data.js';
 import { surf } from './props.js';
 import { elevAt } from './ground.js';
+import { matThat } from './chui.js';
 import { Inst, rgb } from './models.js';
 import { crowd, HB, ROW, walkRow, runRow } from './human.js';
 import { collide } from './player.js';
@@ -21,7 +22,7 @@ export default class Npc {
     if (!crowd.image.data[CR.guard * 252 + 3] && !crowd.image.data[CR.guard * 252]) bake(); this.I = {}; for (const [k, n] of [['dui', 16], ['gay', 8], ['ngan', 16], ['lien', 12]]) this.I[k] = new Inst(ctx.scene, build(k), g.mat, n, false); this.m1 = new THREE.Matrix4(); this.m2 = new THREE.Matrix4(); this.eu = new THREE.Euler(0, 0, 0, 'YXZ'); this.v = new THREE.Vector3(); }
 
   // ---- tien ich
-  cao(x, z, y) { const e = elevAt(x, z, y), s = surf(x, z), g = s === 2 ? .16 : s === 3 ? .28 : s === 7 ? .21 : .02; return e !== null && (e > g - .05 || g > y + .9) ? e : g; }
+  cao(x, z, y) { const e = elevAt(x, z, y); let s = surf(x, z); if (s === 10 || e < 0) s = matThat(x, z, s); const g = s === 10 ? -60 : s === 2 ? .16 : s === 3 ? .28 : s === 7 ? .21 : .02; return e !== null && (e > g - .05 || g > y + .9) ? e : g; }
   thay(o, r = 62) { const P = this.P; return abs((o.y || 0) - P.y) < 3 && (o.x - P.x) ** 2 + (o.z - P.z) ** 2 < r * r && clear(o, P); }
   nhin(o) { const c = this.P.cam, dx = o.x - c.x, dz = o.z - c.z, d = hyp(dx, dz); return d < 45 && (d < 4 || (dx * sin(c.yaw) + dz * cos(c.yaw)) / d > .3); }
   fx(k, x, z, to) { this.ctx.fx?.sfx?.(k, x, z, to); }

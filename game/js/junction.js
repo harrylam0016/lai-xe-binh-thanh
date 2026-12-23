@@ -1,6 +1,6 @@
 // Nga tu Hang Xanh: cay cat tia tren dao, den pha tru cao, gia long mon bien xanh, bien 10 tan / 50 km/h o chan cau vuot.
 import * as THREE from 'three';
-import { W, at, hash, inPoly } from './data.js';
+import { W, at, hash, inPoly, trenDuong, ganLe } from './data.js';
 import { MB, rgb } from './models.js';
 import { fly, SWH, MDH, pillars, GB, elevAt } from './ground.js';
 import { Scat, surf, tintMat } from './props.js';
@@ -42,7 +42,7 @@ export function buildJunction(scene, props) {
   billboards(scene, m); flySigns(scene);
   // bien bao + tam mui ten do trang o chan cau
   const g = new GB({ uv: 2 }), quad = (x, y, z, ax, az, w, h, u0, v0, u1, v1) => { const nx = az, nz = -ax; for (const s of [1, -1]) { const V = (a, b, u, v) => g.v(x + ax * a * w / 2 * s + nx * .03 * s, y + b * h / 2, z + az * a * w / 2 * s + nz * .03 * s, nx * s, 0, nz * s, { uv: [u, v] }), q = [V(1, -1, u0, v0), V(-1, -1, u1, v0), V(-1, 1, u1, v1), V(1, 1, u0, v1)]; g.quad(...q); } };
-  const seen = []; for (const f of fly.feet) { const e = f.e, a = at(e, f.end ? e.len - 3 : 3).slice(), d = f.end ? -1 : 1, ux = a[2] * d, uz = a[3] * d; for (const sd of [-1, 1]) { const o = sd * (e.w / 2 + .62), x = a[0] - a[3] * o, z = a[1] + a[2] * o; const v = surf(x, z); if (v === 1 && elevAt(x, z, 9) !== null || seen.some(q => Math.hypot(q[0] - x, q[1] - z) < 4)) continue; if (v !== 3 && v !== 2 && v !== 1) continue; seen.push([x, z]); const y = v === 3 ? MDH : v === 2 ? SWH : 0;
+  const seen = []; for (const f of fly.feet) { const e = f.e, a = at(e, f.end ? e.len - 3 : 3).slice(), d = f.end ? -1 : 1, ux = a[2] * d, uz = a[3] * d; for (const sd of [-1, 1]) { const o = sd * (e.w / 2 + .62); let x = a[0] - a[3] * o, z = a[1] + a[2] * o; if (trenDuong(x, z) > -.2) { const q = ganLe(x, z, (X, Z) => (surf(X, Z) === 3 || surf(X, Z) === 2) && elevAt(X, Z, 9) === null, 9, .35); if (!q) continue; x = q[0]; z = q[1]; } const v = surf(x, z); if (v === 1 && elevAt(x, z, 9) !== null || seen.some(q => Math.hypot(q[0] - x, q[1] - z) < 4)) continue; if (v !== 3 && v !== 2 && v !== 1) continue; seen.push([x, z]); const y = v === 3 ? MDH : v === 2 ? SWH : 0;
       quad(x, y + .85, z, -uz, ux, 1.5, .5, 0, 0, 1, .5); for (const k of [-.55, .55]) m.tube([x - uz * k, 0, z + ux * k], [x - uz * k, y + 1.1, z + ux * k], .035, .035, '#8d9498', 0, 5); pillars.push([x, z, .3]);
       if (sd > 0 === !f.end) { const X = x - ux * .6, Z = z - uz * .6; m.tube([X, 0, Z], [X, 4.1, Z], .045, .045, '#c9ccce', 0, 6); [[0, 3.7], [.25, 2.98], [.5, 2.26]].forEach(([u, yy]) => quad(X - ux * .07, yy, Z - uz * .07, -uz, ux, .68, .68, u, .5, u + .25, 1)); } } }
   if (g.i.length) { const sm = new THREE.MeshStandardMaterial({ map: signTex(), roughness: .5, alphaTest: .4, transparent: false }); patch(sm, { key: 'jsign', emis: 'totalEmissiveRadiance+=diffuseColor.rgb*uNight*.3;' }); const o = new THREE.Mesh(g.geo(), sm); o.castShadow = true; scene.add(o); }

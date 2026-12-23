@@ -5,7 +5,7 @@ import { at } from './data.js';
 import { nearest } from './game.js';
 import { surf } from './props.js';
 import { collide } from './player.js';
-const hyp = Math.hypot, VAN = 'Ngày đi làm đầu tiên', HEM = [-347, -215], CII = [141, 238], QUAN = [-66, -52], CHO = 40;
+const hyp = Math.hypot, VAN = 'Ngày đi làm đầu tiên', HEM = [-347, -215], CII = [141, 238, .62], QUAN = [-66, -52], CHO = 40;
 const TEN = [['Thằng Lùn', 60, 'tay', '#8f2f38'], ['Thằng Sẹo', 70, 'gay', '#23262b'], ['Thằng Cao', 80, 'tay', '#4f7a55']];
 // buoc huong dan: [chu may tinh, chu cam ung]
 const HD = [['Dùng ~W A S D~ để đi, rê chuột để nhìn quanh', 'Kéo cần bên trái để đi, vuốt màn hình để nhìn quanh'], ['Giữ ~Shift~ để chạy', 'Chạm ~Chạy~ để chạy'], ['Tới cạnh một chiếc xe rồi nhấn ~F~ để lên xe', 'Tới cạnh một chiếc xe rồi chạm ~Lên xe~'], ['Nhấn ~M~ để mở bản đồ và chọn chỗ muốn tới', 'Chạm bản đồ tròn ở góc để chọn chỗ muốn tới'], ['Tới dấu ~!~ màu vàng rồi nhấn ~E~ để nhận việc', 'Tới dấu ~!~ màu vàng rồi chạm dòng gợi ý để nhận việc'], ['Đói thì ghé quán, đứng trước cửa nhấn ~E~ để vào ăn', 'Đói thì ghé quán, đứng trước cửa rồi chạm dòng gợi ý']];

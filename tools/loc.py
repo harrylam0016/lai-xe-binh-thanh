@@ -3,7 +3,8 @@
 # - places.json: chi giu co so ma tools/build.mjs co the dung (ten hop le, dung loai, nam tren cac tuyen trong bang Q), thay dia chi bang ten duong
 import json,re,os
 R=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-XAU=re.compile(r'zalo|facebook|fbcdn|instagram|tiktok|goo\.gl|t\.me/|[\w.]+@[\w-]+\.\w|(?<!\d)(\+?84|0)[ .]?\d{2,3}[ .]?\d{3}[ .]?\d{3,4}(?!\d)',re.I)
+XAU=re.compile(r'zalo|facebook|fbcdn|instagram|tiktok|goo\.gl|t\.me/|[\w.]+@[\w-]+\.\w|(?<!\d)(\+?84|0)([ .\-]*\d){8,10}(?!\d)',re.I)
+SO=re.compile(r'[\s\-–/|:(]*((LH|liên hệ|CSKH|hotline|tel|zalo)[\s:.]*)?(?<!\d)(\+?84|0)([ .\-]*\d){8,10}(?!\d)\)?',re.I) # so dien thoai lan trong ten quan
 KHOA=re.compile(r'^(image|wikimedia_commons|phone|fax|mobile|email|website|url|contact(:.*)?|delivery:website|operator:(phone|email|website)|addr:housenumber)$')
 p=f'{R}/data/osm.json'; d=json.load(open(p)); n=0
 for e in d['elements']:
@@ -26,7 +27,7 @@ def gan(x,y,g,r=60):
             if (a[0]+dx*k-x)**2+(a[1]+dy*k-y)**2<r*r: return True
     return False
 for q in L:
-    n,a,c=q.get('name') or '',q.get('addr') or '',q.get('cat') or ''
+    n,a,c=SO.sub('',q.get('name') or '').strip(),q.get('addr') or '',q.get('cat') or ''
     if (q.get('conf') or 0)<.3 or q.get('st') in('closed','permanently_closed') or not LOAI.search(c) or BO.search(n) or CAT.search(c): continue
     st=[g for g,r in Q.items() if re.search(r,a,re.I)]; x,y=q['lon']*109362,q['lat']*110608
     if not st and not any(gan(x,y,g) for g in Q): continue
