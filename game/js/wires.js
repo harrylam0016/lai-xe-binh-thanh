@@ -42,7 +42,7 @@ export function buildWires(scene, { over, blocked, spots, col, lamps, pm, low })
       pos.sort((a, b) => a[0] - b[0]); const gap = big ? 33 : 31;
       { const full = [], L = [[s0, null, 1], ...pos, [s1, null, 1]]; for (let i = 0; i < L.length; i++) { const [s, q, v] = L[i]; if (!v) full.push([s, q]); else if (!pos.length || Math.abs(s - (i ? pos.at(-1)[0] : pos[0][0])) > 20) full.push([s, null]); const n = L[i + 1]; if (n && n[0] - s > gap * 1.45) { const m = Math.round((n[0] - s) / gap); for (let k = 1; k < m; k++) full.push([s + (n[0] - s) * k / m + (sd === main ? 0 : 4), null]); } } full.sort((a, b) => a[0] - b[0]); pos.splice(0, pos.length, ...full); }
       let prev = null, first = null; pos.forEach(([s, q], i) => {
-        let [x, z, ux, uz] = PT(e, Math.max(0, Math.min(e.len, s)), off); const v = surf(x, z); if (v === 6 || v === 9 || over(x, z, .4) !== null || (v === 1 && blocked(x, z)) || nearP(x, z, 5)) { prev = null; return; }
+        let [x, z, ux, uz] = PT(e, Math.max(0, Math.min(e.len, s)), off); const v = surf(x, z); if (v === 6 || v === 9 || over(x, z, .4) !== null || ((v === 1 || v === 2 || v === 3) && blocked(x, z)) || nearP(x, z, 5)) { prev = null; return; }
         const h = R(x, z), k = q?.kit || [], has = t => k.some(w => w.includes(t)), mv = big && sd === main; const o = add(x, z, ux, uz, sd, e, { mv, tr: q ? has('may bien ap') && mv : mv && h < .11, cab: q ? has('tu xam') : big && h > (FAT[e.name] ? .55 : .9), junk: h * 10 % 1 < .75 || has('cuon cap'), H: big ? (mv ? 10.2 : 8.4) : 7.4, fat });
         if (e.cls === 1) lamps.push({ x: x + uz * sd * 1.4, z: z - ux * sd * 1.4, r: 14, c: [150, 138, 112] });
         if (!first) first = o; if (prev && span(prev, o)) wire(prev, o); prev = o; o.end = 0; });

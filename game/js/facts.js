@@ -45,7 +45,8 @@ export const zebras = [['Nguyễn Văn Thương', 556, -136], ['Đinh Bộ Lĩnh
 
 const segD = (x, z, a) => { let d = 1e9; for (let i = 1; i < a.length; i++) { const [x0, z0] = a[i - 1], [x1, z1] = a[i], X = x1 - x0, Z = z1 - z0, t = Math.max(0, Math.min(1, ((x - x0) * X + (z - z0) * Z) / (X * X + Z * Z))); d = Math.min(d, Math.hypot(x0 + X * t - x, z0 + Z * t - z)); } return d; };
 // hai go phan cach hep hai ben Dien Bien Phu truoc CII Tower, Pearl Plaza: chi lat be tong, khong cay, khong cot den (anh ve tinh 2026, anh 05/2024); go giua tren cau Van Thanh 1 lat gach (05/2024)
-const BARE = [[[60, 253.6], [187, 317]], [[38, 279], [169, 347]], [[-54, 217.2], [-7.3, 238.7], [2, 243]]];
+// cho thang va duoi gam cau bo hanh truoc Pearl Plaza: khong cay, khong cot den
+const BARE = [[[210.2, 314.4], [244.4, 333.4]], [[177.2, 369.6], [210.7, 389.7]], [[227.3, 323.9], [193.9, 379.6]], [[60, 253.6], [187, 317]], [[38, 279], [169, 347]], [[-54, 217.2], [-7.3, 238.7], [2, 243]]];
 export const bareMed = (x, z) => BARE.some(a => segD(x, z, a) < 3.2);
 // go giua Dien Bien Phu gan Nguyen Gia Tri: tham co, rao sat dau nhon, hang cay tan tron (anh 05/2024, 06/2024)
 const TMED = [[-226, 157.4], [-214, 161.1], [-202, 164.7], [-190, 168.4], [-178, 172.0], [-166, 175.7], [-154, 179.7], [-142, 183.7], [-130, 187.7], [-118, 192.0], [-106, 196.5], [-94, 201.4], [-82, 206.2], [-70, 211.1], [-60, 215.2]];
