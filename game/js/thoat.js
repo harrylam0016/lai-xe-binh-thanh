@@ -1,4 +1,4 @@
-// Bi cong an tum thi con co hoi: bam nhanh de vung ra. Ban do nho nen de tay: 5 toi 9 lan bam trong 5,5 giay.
+// Bi tuan tra tum thi con co hoi: bam nhanh de vung ra. Ban do nho nen de tay: 5 toi 9 lan bam trong 5,5 giay.
 // gta.gi: dang bi giu {t, n, can}; gta.mien: so giay khong bi tum lai sau khi vung ra; P.nhanh: chay nhanh hon mot luc.
 export class Thoat {
   constructor(g) { this.g = g; this.lan = 0; this.k = 0; g.gi = null; g.mien = 0; const P = g.P;
@@ -11,7 +11,7 @@ export class Thoat {
     addEventListener('click', ev => { if (!this.nc) return; this.nc = 0; ev.stopImmediatePropagation(); ev.preventDefault(); }, true); } // cham trung ra-da, o vu khi luc vung ra: khong mo ban do, khong doi vu khi
   tum() { const g = this.g; if (g.gi || g.mien > 0 || g.lock > 0) return; g.gi = { t: 5.5, n: 0, can: Math.min(9, 4 + g.st + this.lan * 2), k: 0 }; this.lan++; g.bt = 0; g.P.v = 0; this.el.hidden = false; this.bar.style.width = '0'; g.snd.hit?.(.5); if (this.A) g.P.dang = this.dang ||= { fn: (R, S, dt, s) => { const q = g.gi; if (!q) return; q.k += dt * 2.3; this.A.flinch(S, q.k % 1, Math.floor(q.k) & 1 ? 1 : -1); this.A.mixR(R, S, .9, s?.ride ? this.A.UP : undefined); } }; }
   bam(c) { const q = this.g.gi; if (!q) return; this.cuoi = c; q.n++; this.k = .09; this.g.P.cam.sh = Math.max(this.g.P.cam.sh || 0, .035); if (q.n >= q.can) this.xong(); }
-  // vung ra: cong an dung gan te xuong, minh duoc vai giay chay
+  // vung ra: tuan tra dung gan te xuong, minh duoc vai giay chay
   xong() { const g = this.g, P = g.P; this.tha(); this.het = performance.now() + 900; g.mien = 5; P.nhanh = 4; g.resist = 0; for (const c of g.cops) { const o = c.of || c, dx = o.x - P.x, dz = o.z - P.z, d = Math.hypot(dx, dz); if (d > 14) continue; c.bo = 7; if (d > 7) continue; c.cg = 3; if (c.of) { o.cg = 3; o.nga = 1.7; o.x += dx / (d || 1) * .5; o.z += dz / (d || 1) * .5; } } for (const p of g.traffic.peds) if (p.linh && p.ai !== 'ko' && !p.dead && Math.hypot(p.x - P.x, p.z - P.z) < 5) g.nga?.(p); g.ev = 0; const bot = g.st > 1; if (bot) g.st--; g.snd.ding(true); g.ui.toast(bot ? `Thoát rồi, còn ${g.st} sao. Chui vào hẻm mà trốn` : 'Thoát rồi, chui vào hẻm mà trốn', 'good'); }
   tha() { const g = this.g; g.gi = null; g.bt = 0; this.el.hidden = true; if (this.dang && g.P.dang === this.dang) g.P.dang = null; }
   update(dt) { const g = this.g, P = g.P; if (!g.st) this.lan = 0; if (g.mien > 0) { g.mien -= dt; g.bt = 0; } if (P.nhanh > 0) P.nhanh -= dt; const q = g.gi; if (!q) return; if (g.lock > 0 || !g.st || P.inn) { this.tha(); return; }

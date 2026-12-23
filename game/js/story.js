@@ -33,9 +33,9 @@ export default class Story {
         { go: HEM, d: 'Tới cuối hẻm', chk: (g, dt, m) => { S.duaGay(m); const p = m.pts[0], d = hyp(p.x - S.P.x, p.z - S.P.z); if (d < 75) S.doiThu(m, dt); return d < 13 && Math.abs(S.P.v) < 7; } },
         { d: 'Hạ ba tên giựt ví', chk: (g, dt, m) => S.doiThu(m, dt, 1) },
         { d: 'Nhặt lại chiếc ví', chk: (g, dt, m) => S.vi(m) },
-        { lose: 1, d: 'Cắt đuôi công an' }, { go: [-203, -229], d: 'Đem ví về cho Tí Cận' }] },
+        { lose: 1, d: 'Cắt đuôi đội tuần tra' }, { go: [-203, -229], d: 'Đem ví về cho Tí Cận' }] },
       { t: 'Trận cuối ở Điện Biên Phủ', who: 'Khánh Lì', at: [-430, 100], pay: 5e6, hour: 22.5, say: 'Lần này đua thật. Về nhất thì khu này của bạn.', end: 'Phục. Không ai chạy lại bạn.', steps: [
-        { veh: 'car4', d: 'Lấy một chiếc ô tô' }, { lose: 1, d: 'Cắt đuôi công an trước đã' }, { go: [-430, 100], veh: 'car4', d: 'Đưa xe tới vạch xuất phát' },
+        { veh: 'car4', d: 'Lấy một chiếc ô tô' }, { lose: 1, d: 'Cắt đuôi đội tuần tra trước đã' }, { go: [-430, 100], veh: 'car4', d: 'Đưa xe tới vạch xuất phát' },
         { d: 'Về nhất', chk: (g, dt, m) => S.dua(g, dt, m) }] }]; }
   // quan cho nhiem vu 10: quan bun bo gan nhat trong bang hieu that, khong co thi quan an gan nhat
   timQuan() { const L = this.ctx.interiors?.doors; if (!Array.isArray(L) || !L.length) return; this.qn = 1; const c = MISSIONS.find(m => m.t === 'Phần ăn cho cả nhóm'), xa = d => hyp(d.x - c.at[0], d.z - c.at[1]), Q = L.filter(d => d.kind === 'quan' && Number.isFinite(d.x) && xa(d) > 60 && xa(d) < 420).sort((a, b) => xa(a) - xa(b)), q = Q.find(d => /bún bò/i.test(d.ten)) || Q[0]; if (!q) return; for (let i = 0; i < 3; i++) c.steps[i].go = [q.x + (q.nx || 0) * .6, q.z + (q.nz || 0) * .6]; c.steps[0].d = `Tới quán ${q.ten}`; }
@@ -56,7 +56,7 @@ export default class Story {
 
   // ---- lam lai nhiem vu vua hong
   theoDoi() { const g = this.gta, m = g.m; if (m && m !== this.m0) { this.lai = 0; this.m0 = m; this.d0 = g.done; } else if (!m && this.m0) { const c = this.m0; this.m0 = null; this.don(c); const bo = [...(this.ctx.$('toasts')?.children || [])].some(e => (e.textContent || '').startsWith('Đã bỏ nhiệm vụ')); if (g.done === this.d0 && g.lock <= 0 && !g.how && !bo && g.start) this.lai = 20; } this.d0 = m ? this.d0 : g.done; }
-  lamLai() { const { ctx, gta, P } = this; if (this.lai <= 0 || gta.m || gta.lock > 0 || !gta.start || ctx.hud?.cat) return; if (gta.st > 0) { ctx.ui.toast('Cắt đuôi công an trước đã', 'bad'); return; } if (ctx.jobs?.j || ctx.G.m) { ctx.ui.toast('Xong cuốc đang chạy đã', 'bad'); return; } this.lai = 0; const f = () => { if (gta.lock > 0 || gta.m || !gta.start) return; const s = gta.start; P.inn = null; if (P.K.foot) { P.x = s.x + .8; P.z = s.z; P.y = s.y; P.v = 0; P.air = 0; P.kd = 0; P.cam.sy = P.yaw; P.cam.py = P.cam.k = undefined; } else ctx.place(s.x, s.z); gta.hp = Math.max(gta.hp, 60); if (gta.vh < 60 && !P.K.foot) gta.vh = 60; ctx.traffic.first = undefined; gta.begin(); }; const c = ctx.hud?.cut; if (!c || c.call(ctx.hud, f) === false) f(); }
+  lamLai() { const { ctx, gta, P } = this; if (this.lai <= 0 || gta.m || gta.lock > 0 || !gta.start || ctx.hud?.cat) return; if (gta.st > 0) { ctx.ui.toast('Cắt đuôi đội tuần tra trước đã', 'bad'); return; } if (ctx.jobs?.j || ctx.G.m) { ctx.ui.toast('Xong cuốc đang chạy đã', 'bad'); return; } this.lai = 0; const f = () => { if (gta.lock > 0 || gta.m || !gta.start) return; const s = gta.start; P.inn = null; if (P.K.foot) { P.x = s.x + .8; P.z = s.z; P.y = s.y; P.v = 0; P.air = 0; P.kd = 0; P.cam.sy = P.yaw; P.cam.py = P.cam.k = undefined; } else ctx.place(s.x, s.z); gta.hp = Math.max(gta.hp, 60); if (gta.vh < 60 && !P.K.foot) gta.vh = 60; ctx.traffic.first = undefined; gta.begin(); }; const c = ctx.hud?.cut; if (!c || c.call(ctx.hud, f) === false) f(); }
   prompts() { return this.lai > 0 && !this.gta.m && !this.ctx.jobs?.j && !this.ctx.G.m ? [{ d: 5, key: 'E', text: 'Làm lại nhiệm vụ ngay', run: () => this.lamLai() }] : []; }
 
   // ---- huong dan van moi: menu goi batDau()

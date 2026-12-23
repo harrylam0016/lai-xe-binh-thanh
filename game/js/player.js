@@ -16,7 +16,7 @@ export const KINDS = {
   K.hatch = { ...K.car, name: 'Xe cỡ nhỏ', L: 3.75, W: 1.66, wb: 2.4, vmax: 44, acc: 5, circ: [[1.1, .8], [0, .82], [-1.1, .8]], wh: w4(.75, .3, 1.2), cam: [5.9, 2.4, 1.2] };
   K.van = { ...K.suv, name: 'Xe tải nhỏ', L: 5.6, W: 1.9, wb: 3.4, vmax: 32, acc: 3, grip: 6, fix: 1, circ: [[1.9, .92], [.6, .94], [-.6, .94], [-1.9, .92]], cam: [8.6, 3.7, 1.7], eye: [.4, 1.75, 1.9] };
   K.cont = { ...K.bus, name: 'Xe tải lớn', L: 11.5, W: 2.44, vmax: 22, acc: 1.6, fix: 1, circ: [[4.6, 1.2], [2.3, 1.22], [0, 1.22], [-2.3, 1.22], [-4.6, 1.2]], cam: [15.5, 5.6, 2.7], eye: [.6, 2.4, 4.7] };
-  K.copbike = { ...K.so, name: 'Mô tô công an', vmax: 33, acc: 6, cop: 1 }; K.copcar = { ...K.suv, name: 'Xe công an', vmax: 46, acc: 5.6, grip: 8.4, fix: 1, cop: 1, pl: 'suv' };
+  K.copbike = { ...K.so, name: 'Mô tô tuần tra', vmax: 33, acc: 6, cop: 1 }; K.copcar = { ...K.suv, name: 'Xe tuần tra', vmax: 46, acc: 5.6, grip: 8.4, fix: 1, cop: 1, pl: 'suv' };
   K.foot = { name: 'Đi bộ', L: .5, W: .5, wb: 1, vmax: 6, acc: 9, brake: 9, st: 1, grip: 9, rev: 0, circ: [[0, .27]], bike: true, foot: true, wh: [[0, 1, 0, 1, 0]], cam: [3.7, 1.55, 1.38], eye: [0, 1.6, .1], rpm: [40, 40] }; }
 export const DRIVE = ['bike', 'car', 'suv', 'bus'];
 const BODY = { bike: () => scooter(2, 0, false), so: () => scooter(2, 1, false), ship: () => shipBox(scooter(2, 1, false), 2), car: () => car('sedan', 2, false), hatch: () => car('hatch', 2, false), suv: () => car('suv', 2, false, true), suvp: () => car('suv', 2, false), bus: () => bus(2, false), van: () => truck(2), cont: () => truck(2, true), copbike: () => copBike(2, false), copcar: () => copCar(2), foot: () => new MB().box(0, -9, 0, .01, .01, .01, '#000', 0) }; // nguoi ve rieng bang human.js

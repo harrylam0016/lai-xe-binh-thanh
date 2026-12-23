@@ -10,6 +10,7 @@ const TIENG = {
   lien(n, o) { n('highpass', 4200, 4200, .012, .35); n('lowpass', 2900, 420, .09, 1.15); o('sine', 175, 62, .09, .5); },
   san(n, o, k) { n('highpass', 3000, 3000, .02, .5); n('lowpass', 3000, 180, .3, 1.8); o('sine', 125, 38, .3, .9); k(.35, .3, 1); k(.49, .36, .8); },
   dam(n, o) { n('lowpass', 260, 200, .08, 1.7); o('sine', 118, 52, .1, .5); n('bandpass', 1500, 900, .03, .3); },
+  xit(n) { n('highpass', 2600, 1500, 1.6, .5); n('bandpass', 900, 500, 1.1, .5); },
   vut(n) { n('bandpass', 900, 300, .15, 1.9, 0, .045, 1.1); },
   ton(n, o) { o('square', 410, 402, .12, .14); o('square', 630, 622, .1, .11); o('square', 980, 968, .12, .08); n('bandpass', 1700, 900, .05, .7); },
   vo(n, o) { n('highpass', 3000, 4200, .25, .55); for (let i = 0; i < 6; i++) o('sine', 2900 + R() * 3100, 2800 + R() * 2600, .05 + R() * .1, .07, .02 + R() * .2); },
@@ -55,6 +56,7 @@ export default class Fx {
   e(x, y, z, vx, vy, vz, doi, s0, s1, r, g, b, a, cong = 0, trong = 0) { if (!(x - x === 0 && y - y === 0 && z - z === 0)) return; const S = this.S, n = this.n; let i = this.i; for (let j = 0; j < 6; j++) { const q = (this.i + j) % n; if (!S[q * SO + 7]) { i = q; break; } } this.i = (i + 1) % n; i *= SO; S[i] = x; S[i + 1] = y; S[i + 2] = z; S[i + 3] = vx; S[i + 4] = vy; S[i + 5] = vz; S[i + 6] = 0; S[i + 7] = doi; S[i + 8] = s0; S[i + 9] = s1; S[i + 10] = r; S[i + 11] = g; S[i + 12] = b; S[i + 13] = a; S[i + 14] = cong; S[i + 15] = trong; S[i + 16] = R() * 40; this.live = this.live || 1; }
   puff(x, y, z, n = 5, col = BUI) { if (this.ctx.low) n = Math.ceil(n * .6); for (let i = 0; i < n; i++) { const a = R() * 6.283, v = .3 + R() * .9; this.e(x, y, z, Math.cos(a) * v, .25 + R() * .7, Math.sin(a) * v, .4 + R() * .2, .1, .4 + R() * .2, col[0], col[1], col[2], .4); } }
   smoke(x, y, z, den = 0) { const c = lerp(.72, .035, den), t = R() * 6.283; this.e(x + Math.cos(t) * .08, y, z + Math.sin(t) * .08, .2 + (R() - .5) * .5, 1.1 + R() * .25, (R() - .5) * .5, 2 + R() * .4, .4, 1.6 + R() * .4, c, c * .985, c * .96, lerp(.22, .5, den)); }
+  may(x, y, z) { const c = .62 + R() * .16; this.e(x, y, z, (R() - .5) * .5, .12 + R() * .2, (R() - .5) * .5, 2.6 + R() * .8, 1.1, 2.6 + R() * .8, c, c, c * 1.02, .42); }
   flame(x, y, z, k = 1) { const t = R() * 6.283, r = R() * .16 * k; this.e(x + Math.cos(t) * r, y, z + Math.sin(t) * r, (R() - .5) * .5, 1.3 + R() * .9, (R() - .5) * .5, .36 + R() * .18, .5 * k, .15 * k, 1, .36 + R() * .1, .07, .68, .92); }
   spark(x, y, z, n = 6, v = 4, d = .25) { if (this.ctx.low) n = Math.ceil(n * .6); for (let i = 0; i < n; i++) { const a = R() * 6.283, h = R() * 1.4 - .25, c = Math.cos(h), s = v * (.55 + R() * .6); this.e(x, y, z, Math.cos(a) * c * s, Math.sin(h) * s + .8, Math.sin(a) * c * s, d * (.7 + R() * .6), .055, .03, 1.6, .85, .3, 1, 1, 9); } }
   flash(x, y, z, s = .5) { this.e(x, y, z, 0, 0, 0, .05, s, s * .8, 1.8, 1.25, .55, 1, 1); }
