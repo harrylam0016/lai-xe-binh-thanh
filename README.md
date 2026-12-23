@@ -1,6 +1,6 @@
 # Lái xe Bình Thạnh
 
-Game thế giới mở chạy trên trình duyệt, dựng phường Thạnh Mỹ Tây (Bình Thạnh cũ, TP.HCM) từ bản đồ thật.
+Game thế giới mở chạy trên trình duyệt, dựng cả quận Bình Thạnh cũ (TP.HCM) từ bản đồ thật.
 
 Chơi: https://hdminh.github.io/lai-xe-binh-thanh/
 
@@ -37,5 +37,7 @@ Rồi mở http://localhost:5181 .
 `tools/pho/*.json`, `game/data/pho.json`, `tools/photo.json`, `tools/sat.json`, `game/js/facts.js`: ghi chép bằng mắt khi đối chiếu ảnh đường phố và ảnh vệ tinh trên Google Maps. Không có ảnh nào trong kho này. Phần này không kèm quyền dùng lại, và sẽ được thay dần bằng ảnh tự chụp.
 
 Khu Landmark 81 và Vinhomes Central Park (`game/js/khu81.js`, `l81.js`, `l81san.js`, `cpark.js`, `vinhomes.js`, `loivao.js`) dựng bằng mã theo dữ liệu OpenStreetMap, nhìn theo ảnh trên Wikimedia Commons của Lê Minh Phát, Irene Kuo (CC BY 2.0), Tyto Albatraoz (CC BY 3.0), Mina Nauy, Caogiaan (CC BY-SA 3.0), Joefrance1995, Huỳnh Vĩ Nhơn (CC BY-SA 4.0). Không có ảnh nào trong kho này.
+
+Các trường, chợ, chùa, nhà thờ, cao ốc dựng riêng (`game/js/truong.js`, `caooc.js`, `truongpt.js`, `bachieu.js`, `vanlang.js`, `nhatho.js`) vẽ lại bằng mã theo hình bao OpenStreetMap, nhìn theo ảnh trên Wikimedia Commons, báo và trang của từng nơi. Màu, chi tiết là phỏng theo, có thể khác thực tế. Dự án không liên kết với trường hay đơn vị nào.
 
 Phông chữ Anton, Be Vietnam Pro, Grenze Gotisch: SIL Open Font License. three.js, earcut, clipper-lib: xem giấy phép của từng dự án.

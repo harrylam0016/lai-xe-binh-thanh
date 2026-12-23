@@ -7,7 +7,7 @@ float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(
 float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y);}
 float fbm(vec2 p){return vn(p)*.5+vn(p*2.03+7.)*.25+vn(p*4.1+3.)*.125+vn(p*8.2)*.0625;}
 float farShadow(){if(uFarOn<.5)return 1.;vec4 q=uFarM*vec4(vWP,1.);vec3 s=q.xyz*.5+.5;if(s.x<.01||s.y<.01||s.x>.99||s.y>.99)return 1.;float o=0.;const float e=1./2048.;for(int i=-1;i<=1;i++)for(int j=-1;j<=1;j++)o+=step(s.z-.0016,texture2D(uFarT,s.xy+vec2(i,j)*e*1.1).r);o/=9.;return mix(1.,o,smoothstep(48.,66.,distance(vWP.xz,uFocus.xz)));}
-vec3 lampLight(){vec3 c=texture2D(uLamp,(vWP.xz-uLampR.xy)*uLampR.zw).rgb;return c*(.3+.62*c)*uNight*1.05*(1.-.85*smoothstep(3.,12.,vWP.y))*(1.-smoothstep(12.,22.,vWP.y))*(.8+.2*smoothstep(0.,1.5,vWP.y));}\n`;
+vec3 lampLight(){vec2 lx=abs(vWP.xz-cameraPosition.xz);if(max(lx.x,lx.y)>1000.)return vec3(0.);vec3 c=texture2D(uLamp,(vWP.xz-uLampR.xy)*uLampR.zw).rgb;return c*(.3+.62*c)*uNight*1.05*(1.-.85*smoothstep(3.,12.,vWP.y))*(1.-smoothstep(12.,22.,vWP.y))*(.8+.2*smoothstep(0.,1.5,vWP.y));}\n`;
 export function patch(m, o = {}) {
   m.onBeforeCompile = s => {
     Object.assign(s.uniforms, U, o.uniforms || {});

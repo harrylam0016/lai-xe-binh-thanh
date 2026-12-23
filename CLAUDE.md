@@ -1,6 +1,6 @@
 # Lái xe Bình Thạnh
 
-Game thế giới mở kiểu GTA chạy trên web, dựng phường Thạnh Mỹ Tây (Bình Thạnh cũ) theo bản đồ và ảnh thật. Trả lời người dùng bằng tiếng Việt.
+Game thế giới mở kiểu GTA chạy trên web, dựng cả quận Bình Thạnh cũ (5 phường: Thạnh Mỹ Tây, Gia Định, Bình Thạnh, Bình Lợi Trung, Bình Quới; 25,7 km² kể cả lề) theo bản đồ và ảnh thật. Trả lời người dùng bằng tiếng Việt.
 
 Trang chơi công khai: https://hdminh.github.io/lai-xe-binh-thanh/ . Repo công khai; đẩy thay đổi trong `game/` lên `main` là trang tự cập nhật (`.github/workflows/pages.yml`). Không ghi link riêng, email, số điện thoại hay đường dẫn máy vào repo; tải lại dữ liệu bản đồ thì gỡ các thẻ liên hệ trước khi commit.
 
@@ -14,14 +14,15 @@ Trang chơi công khai: https://hdminh.github.io/lai-xe-binh-thanh/ . Repo công
 - Không lấy thêm dữ liệu từ Google Maps, Street View (trái điều khoản của họ). Phần đã có giữ lại, thay dần bằng ảnh tự chụp.
 - Xe tự lái phải đi đúng làn (ô tô bên trái, xe máy sát lề phải) và bật xi nhan trước khi chuyển làn, rẽ.
 - Hẻm chỉ cần có, chưa cần chi tiết.
+- Trường đại học, toà nhà nổi tiếng, chợ, chùa, nhà thờ: nhìn từ ngoài phải nhận ra ngay, không để khối trống. Không cần vào trong.
 - Dùng nguồn uy tín, mới nhất (2026); ảnh Street View phải xem ngày chụp.
 
 ## Cấu trúc
 - `game/`: trang chơi, không cần bước build. `index.html`, `js/*.js`, `data/*.json`. three.js 0.187.0 tải từ jsdelivr.
-- `data/osm.json`, `data/overture.json`, `data/places.json`: dữ liệu bản đồ gốc tải ngày 22/12/2026. Tải lại thì chạy `python3 tools/loc.py` trước khi commit: bỏ thẻ liên hệ, ảnh, địa chỉ nhà. `NHAY` trong `tools/build.mjs` bỏ các điểm nhạy cảm. `README.md` ghi giấy phép từng tệp.
-- `tools/build.mjs`: `data/` + `tools/*.json` -> `game/data/*.json` (khoảng 17 giây). Chạy lại mỗi khi sửa `tools/extra.json`.
+- `data/osm.json`, `data/overture.json`, `data/places.json`: dữ liệu bản đồ gốc tải ngày 22 và 23/12/2026 (`tools/fetch-osm.sh`). Tải lại thì chạy `python3 tools/loc.py` trước khi commit: bỏ thẻ liên hệ, ảnh, địa chỉ nhà. `NHAY` trong `tools/build.mjs` bỏ các điểm nhạy cảm. `README.md` ghi giấy phép từng tệp.
+- `tools/build.mjs`: `data/` + `tools/*.json` -> `game/data/*.json` (khoảng 3,5 phút, nên chạy nền). Chạy lại mỗi khi sửa `tools/extra.json` hoặc `game/js/mocdl.js`. Ranh: `inCu` khung phường cũ (giữ nguyên nhà, cây như trước), `inQ` trong quận, `WORLD` hợp của hai khung cộng lề 110 m.
 - `tools/extra.json`: chỉnh tay theo ảnh. `add` thêm nhà, `drop` bỏ nhà, `cap` chặn chiều cao, `nomed` bỏ dải phân cách, `widemed` thêm dải phân cách, `medroad` và `road` đổi thành mặt đường, `side` thêm vỉa hè, `lot` thêm sân nhựa, `slip` đường nhập chéo vào làn chính, `wid` bề rộng và `lan` số làn đường theo mã OSM, `noway` bỏ đường.
-- `tools/height2023.bin`: cao độ nhà đo từ vệ tinh (Google Open Buildings 2.5D, 2023). `tools/photo.json`: số tầng đếm từ ảnh, chỉ nhận khi lệch số đo không quá 4,2 m.
+- `tools/height2023.bin.gz` (lưới ghi trong `height2023.json`): cao độ nhà đo từ vệ tinh (Google Open Buildings 2.5D, 2023). `tools/photo.json`: số tầng đếm từ ảnh, chỉ nhận khi lệch số đo không quá 4,2 m.
 - `tools/anh-tham-chieu.json`: 127 vị trí ảnh Street View đã đối chiếu (toạ độ, hướng, tháng chụp). Không lưu ảnh.
 - `game/js/facts.js`: vạch đường, dải phân cách, cột điện, cây theo từng tuyến, kèm tháng chụp ảnh. Sửa ở đây trước khi sửa chỗ khác.
 - `wires.js` cột điện, bó cáp, dây rẽ vào nhà, tủ viễn thông (đường nào cột hai bên: `TWO`, bó cáp dày cỡ nào: `FAT`). `mattien.js` mặt tiền thật theo ảnh; dữ liệu đọc tay ở `tools/pho/*.json`, sửa xong chạy `node tools/pho.mjs`.
@@ -32,6 +33,11 @@ Trang chơi công khai: https://hdminh.github.io/lai-xe-binh-thanh/ . Repo công
 - Khu Landmark 81: `khu81.js` nạp `data/l81.json` (trích từ OSM bằng `node tools/l81.mjs`) rồi gọi bốn mảng, giữ tán cây xa và màu trời sau hoàng hôn quanh khu. Phải chạy trước `buildColliders` để `rails`, `pillars` có tác dụng.
   - `l81.js` tháp và đế (bảng cao từng ô `H`, bảng đèn `DEN`, bảng khe `KHE`); `l81san.js` quảng trường và hai cầu giàn (`isGian()`, `gian()` trong `footbridge.js`); `cpark.js` công viên, hồ nhạc nước (bảng `LOI` dùng số thứ tự trong `l81.json`, trích lại dữ liệu thì phải đối chiếu); `vinhomes.js` đường vào, cổng, biệt thự, cao ốc, khu kho (bảng `KHO`), bãi xe; `loivao.js` ranh khu (màu đường, đèn chuyển dần), cây xăng, nhà ven lối vào; `khuthay.js` khối thay khi thiếu `l81.json` hoặc một mảng lỗi.
   - Đường, nhà của khu chỉnh ở mục `vin` trong `tools/extra.json` (`doi` đổi cao và loại nhà, `mo` chỗ trống); nhà kiểu 10 là nhà do `vinhomes.js` vẽ. Mật độ xe trong khu: hệ số .028 trong `refresh()` của `traffic.js`, tăng lên thì nút tròn trước tháp dễ kẹt.
+- Công trình dựng riêng (trường đại học, cao ốc, chợ, chùa, nhà thờ, bến xe, cầu Bình Lợi; 132 nơi): `mocdl.js` chỉ có số liệu, dùng chung cho game và `build.mjs`. `MOC` khối thay nhà cũ (kiểu nhà 11), `DON` vùng dọn nhà và cây tự sinh, `CO`, `LOT` sân cỏ, sân nhựa, `CUXA` vùng cư xá Thanh Đa, `NANG` đường nhà ở rộng hơn hẻm, `NHOM` nhóm nghề để bốc biển hiệu. `mocosm.js` do `python3 tools/mocosm.py` sinh ra từ mã OSM.
+  - `nhalon.js` bộ công cụ (`Kit`): `K.mat(A trái, B phải)` nhìn từ đường vào, `K.quanh`, `K.khoi`, `K.doc` mái dốc, `K.chu` chữ bảng hiệu. Hàm dựng chạy hai kiểu: `K.mo = 0` lúc nạp chỉ lấy vật cản, cây, đèn, chữ; `K.mo = 1` khi người chơi tới gần mới dựng hình. `dung.js` món dùng chung: dãy lớp học, cổng trường, mái cong, vòm, tượng.
+  - `truong.js` các trường đại học và nhà cạnh; `caooc.js` cao ốc, chung cư, cư xá Thanh Đa (bảng `RIENG`); `truongpt.js` trường phổ thông; `bachieu.js` Lăng Ông, chợ Bà Chiểu, Mỹ thuật, bệnh viện; `vanlang.js` Văn Lang, Học viện Cán bộ, cầu Bình Lợi, cầu và đường sắt; `nhatho.js` nhà thờ, chùa, đình, bến xe, bảo tàng.
+  - Nhà kiểu 11 không được vẽ tự động: thêm mục vào `MOC` thì phải có hàm dựng, thiếu là thành khối vô hình có vật cản. `NL.L` là danh sách đang có, `hong` là cái bị lỗi.
+- Bản đồ rộng nên dựng dần: `blds.toi` dựng nhà theo ô 160 m quanh người chơi (nhà cao hơn 24 m có sẵn từ xa), `cuon.js` cuộn ảnh đèn và cấp đường theo người chơi, bản đồ nhỏ vẽ theo ô 320 m.
 - `ciiyard.js` sân trước CII Tower (bồn nước, cọ bạc, cổng xếp, vườn góc Nguyễn Văn Thương); `landmarks.js` CII Tower, Pearl Plaza, chợ, HUTECH; `stations.js` hai ga và cầu dây văng; `tau.js` tàu metro chạy theo lịch (90 giây một chuyến mỗi chiều, vị trí chỉ phụ thuộc đồng hồ `t`), toa có bên trong, cửa chắn sân ga; bước lên, đi trong toa, xuống ga nằm ở `dilai.js`; `ground.js` nắn ray cho khớp hai kè ga (`nanRay`); `park.js` Văn Thánh; `footbridge.js` cầu đi bộ; `roadside.js` rào tôn và quán lều; `traffic.js` xe và người, chia làn trong `lane()`; `gta.js` lên xuống xe, đội tuần tra, nhiệm vụ (`MISSIONS`); `player.js` các loại xe (`KINDS`) và nhân vật đi bộ (`walk`). `human.js` khung xương, dáng đi, da và vải của mọi người trong game; hình dạng tạc trong `tools/nguoi.mjs`, sửa xong chạy `node tools/nguoi.mjs` (khoảng 5 giây) để xuất `game/data/nguoi.bin`.
 
 Bảng dáng người (`ROW` trong `human.js`, cao 136 hàng): 0–58 dùng chung, 100–107 người bị kéo khỏi xe, 108–115 khách, 116–131 chơi chung, 132–134 ngồi bệt. Thêm dáng thì lấy hàng trống, đừng đè.
@@ -51,12 +57,14 @@ Toạ độ: mét, x về đông, z về nam, gốc 10.8025, 106.7165. `x = (lon
 
 ## Chỗ còn ước lượng
 - Sân CII Tower: vị trí bồn nước, hàng cọ, vườn đo trên ảnh vệ tinh 2026; bên trong bồn nước, bàn ghế và chiều cao vườn là ước lượng từ ảnh 05–06/2024.
-- Chiều cao CII Tower (98 m, chưa có số công bố) và Landmark 1–6 (168 m). Nhà phố có thể lệch một tầng. Khoảng 11.900 nhà trong khoảng trống là dựng theo quy luật.
+- Chiều cao CII Tower (98 m, chưa có số công bố) và Landmark 1–6 (168 m). Nhà phố có thể lệch một tầng. Nhà trong khoảng trống dựng theo quy luật, chỉ ở nơi vệ tinh đo cao hơn 2,4 m. Khối gộp cả dãy nhà của Microsoft được chia thành lưới nhà ống.
 - Tàu metro: màu sơn, nội thất toa, giờ chạy và quãng nghỉ ở ga là ước lượng; ngoài đời thưa hơn nhiều. Chi tiết trong ga, cầu thang, nhà hàng trong công viên Văn Thánh, vị trí quán lều. Tên quán có thật nhưng gắn vào mặt tiền gần nhất, có thể đã đổi.
 - Đèn ở ngã tư Ung Văn Khiêm và Nguyễn Gia Trí có thật (ảnh 05/2026), OSM chưa có thẻ nên thêm trong `tools/build.mjs`. Ung Văn Khiêm để hai chiều theo báo và ảnh, khác thẻ một chiều trên OSM.
 - Mặt tiền Nguyễn Gia Trí, Ung Văn Khiêm, Nguyễn Văn Thương và Điện Biên Phủ (đoạn Hàng Xanh tới cầu Văn Thánh), 838 mục, đọc từ ảnh 03–06/2026: vị trí lệch khoảng 1 m, số tầng có thể lệch một tầng, quán có thể đã đổi chủ. Các đường khác vẫn dựng theo quy luật.
 - Bên trong nhà, thực đơn, giá, tên công ty trong CII Tower, nhà ở, đài phát thanh đều là phỏng đoán hoặc hư cấu.
 - Khu Landmark 81: hai mặt tháp phía tây không có ảnh nên suy theo đối xứng, từng bậc cao có thể sai cỡ 10 m; đỉnh 461,2 m là số có nguồn. Bên trong đế, tượng, cổng, lối xuống hầm, bãi xe, vị trí kho và cột điện (ảnh 2019–2022) là ước lượng. Kiểu mái từng căn biệt thự chia ngẫu nhiên.
+- Công trình trong `mocdl.js`: màu và chi tiết đọc từ ảnh báo, trang của trường, Wikimedia Commons; chiều cao phần lớn đo từ vệ tinh. Chưa có ảnh thật rõ mặt ngoài: UKA Bình Thạnh (phối cảnh), Richmond City, nhà thờ Gia Định, chánh điện Bảo Minh, nhà đình Cầu Sơn, mặt sau HIU, các khối phụ Văn Lang, Học viện Cán bộ. Chưa dựng riêng vì thiếu ảnh hoặc vị trí: UBND quận cũ, Bệnh viện Ung Bướu, các trường THPT Võ Thị Sáu, Hoàng Hoa Thám, Phan Đăng Lưu, Trần Văn Giàu.
+- Đường ở các phường mới: bề rộng theo số làn OSM, đường có tên 6,2 m; biển hiệu bốc theo nhóm nghề của từng đường, tên quán thật chỉ gắn khi dữ liệu có.
 - Tông màu: trời đục nắng, ngả ấm; đường, vỉa hè, tường phải có bụi, vết vá, vệt ố. Không làm sạch bóng.
 - Vài đoạn rất hẹp (Trường Sa quanh -731,1606 và Phú Mỹ quanh -303,1452) ô tô khó qua.
 

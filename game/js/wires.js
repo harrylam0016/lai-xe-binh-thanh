@@ -9,7 +9,7 @@ import { noPole } from './facts.js';
 const CELL = 96, BL = [3, 3, 4];
 // duong co cot hai ben; con lai mot ben
 const TWO = new Set(['Nguyễn Gia Trí', 'Ung Văn Khiêm', 'Nguyễn Văn Thương']); // Nguyen Van Thuong: 01/2019, 05/2026
-const FAT = { 'Nguyễn Gia Trí': [.17, 11], 'Ung Văn Khiêm': [.14, 9], 'Nguyễn Văn Thương': [.13, 9], 'Võ Oanh': [.12, 8] }; // ban kinh bo cap, so soi roi
+const FAT = { 'Nguyễn Gia Trí': [.17, 11], 'Ung Văn Khiêm': [.14, 9], 'Nguyễn Văn Thương': [.13, 9], 'Võ Oanh': [.12, 8], 'Nguyễn Xí': [.13, 9], 'Ngô Tất Tố': [.12, 8], 'Phạm Viết Chánh': [.09, 6], 'Phan Văn Hân': [.11, 7], 'Nguyễn Cửu Vân': [.10, 6], 'Đinh Bộ Lĩnh': [.12, 8] }; // ban kinh bo cap, so soi roi
 
 class Net { // gom day thanh ong ba canh (soi le) hoac sau canh (bo cap), chi co vi tri va mau
   constructor() { this.p = []; this.c = []; this.i = []; }
@@ -30,7 +30,7 @@ export function buildWires(scene, { over, blocked, spots, col, lamps, pm, low })
   const PT = (e, s, off) => { const [x, z, ux, uz] = at(e, s); return [x - uz * off, z + ux * off, ux, uz]; };
   const span = (a, b) => { let k = 0; for (const t of [.25, .5, .75]) { const x = a.x + (b.x - a.x) * t, z = a.z + (b.z - a.z) * t; if (over(x, z, .4) !== null) return false; if (surf(x, z) === 6) k++; } return k < 2; };
   for (const e of W.roads) {
-    if (e.elev || e.cls < 1 || e.cls > 3 || e.link || e.len <= 30 || noPole(e.name, ...at(e, e.len / 2))) continue;
+    if (e.elev || e.cls < 1 || (e.cls > 3 && !/^(Đinh Bộ Lĩnh|Xô Viết Nghệ Tĩnh)$/.test(e.name)) || e.link || e.len <= 30 || noPole(e.name, ...at(e, e.len / 2))) continue;
     const s0 = e.cut[0] + 4, s1 = e.len - e.cut[1] - 4; if (s1 - s0 < 6) continue; let main = hash(e.gi, 3) < .5 ? -1 : 1; const two = TWO.has(e.name) && !e.ow;
     { const wet = q => { for (const s of [e.len * .25, e.len * .5, e.len * .75]) for (let o = e.w / 2 + 1; o < 18; o += 2) if (surf(...PT(e, s, q * o)) === 5) return true; return false; }; if (wet(main)) main = -main; } // khong dat cot sat bo kenh
     if (TWO.has(e.name)) main = at(e, 0)[2] * .3 - at(e, 0)[3] > 0 === (e.name === 'Nguyễn Gia Trí') ? 1 : -1; // day trung the: bo dong Nguyen Gia Tri

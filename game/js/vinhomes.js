@@ -5,7 +5,7 @@ import { GB, obox, fillPoly, rails, pillars, SWH, MDH } from './ground.js';
 import { beam3 } from './footbridge.js';
 import { patch, U } from './materials.js';
 import { MB, rgb, car } from './models.js';
-import { Scat, tintMat } from './props.js';
+import { Scat, tintMat, lampThem } from './props.js';
 import { TTK } from './facts.js';
 import { ranhTex, RANH_GLSL, loiVao } from './loivao.js';
 const hyp = Math.hypot, L_ = ['cs', 'cs2', 'bc', 'kt', 'sh', 'bw', 'bb', 'bt', 'bd', 'br', 'sl', 'wh', 'lv', 'tn', 'cc', 'cm', 'tt', 's2', 's3', 's4', 'bk', 'cx', 'hg', 'hs', 'vk'], F = Object.fromEntries(L_.map((k, i) => [k, i]));
@@ -266,7 +266,7 @@ export default function dung(k) {
   if (xeDau.length) { const m = car('sedan', 0, false), bo = v => m.t[v] > 3.5 && m.t[v] < 7.5, I = []; /* xe dau: bo cum den tron, mam banh con mot dia, con gan nua so tam giac */ for (let i = 0; i < m.i.length; i += 3) if (!bo(m.i[i])) I.push(m.i[i], m.i[i + 1], m.i[i + 2]); m.i = I; for (const e of [-1, 1]) { m.box(e * .64, .665, 2.17, .32, .1, .08, '#d5dade', 0); m.box(e * .6, .85, -2.2, .34, .1, .06, '#6e120c', 0); for (const z of [-1.35, 1.35]) m.add(new THREE.CircleGeometry(.215, 9), new THREE.Matrix4().makeRotationY(e * Math.PI / 2).setPosition(e * .912, .335, z), '#8f9498', 0); } const g = m.geo(), p = g.attributes.part; for (let i = 0; i < p.count; i++) if (p.getX(i) > 1.5) p.setX(i, 0); them([[g, sm, true, low ? 24 : 60]], xeDau, 170); } // xe dau tat den
   let gp = null; if (glow.length && props.glow) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(glow.flat(), 3)); gp = new THREE.Points(g, props.glow); gp.frustumCulled = false; scene.add(gp); }
   // quang sang mat dat: ve them vao ban do den chung
-  { const T = U.uLamp.value, c = T?.image; if (c?.getContext) { const g = c.getContext('2d'), R = U.uLampR.value, N = c.width; g.globalCompositeOperation = 'lighter'; for (const l of lamp) { const x = (l.x - R.x) * R.z * N, y = (l.z - R.y) * R.w * N, r = l.r * R.z * N, q2 = g.createRadialGradient(x, y, 0, x, y, r); for (const [t, v] of [[0, 1], [.25, .72], [.55, .32], [.8, .1], [1, 0]]) q2.addColorStop(t, `rgba(${l.c.map(e => e * v | 0).join()},1)`); g.fillStyle = q2; g.fillRect(x - r, y - r, r * 2, r * 2); } g.globalCompositeOperation = 'source-over'; T.needsUpdate = true; } }
+  lampThem(lamp);
   dem.lenh = out.reduce((s, t) => s + !!t.w + !!t.d + !!t.r, 0) + 5; dem.ms = Math.round(performance.now() - t0); dem.bt = nBT; dem.loai = { cao: cao.i.length / 3, caoD: caoD.i.length / 3 | 0, gd: gd.i.length / 3 | 0, w: 0, d: 0, r: 0, h: 0 }; for (const t of tiles.values()) { dem.loai[t.nm === 'h' ? 'h' : 'w'] += t.w.i.length / 3 | 0; dem.loai.d += t.d.i.length / 3 | 0; dem.loai.r += t.r.i.length / 3 | 0; } if (location.search.includes('dbg')) console.log('vinhomes', JSON.stringify(dem));
   let tv = 0; const kr = low ? .55 : 1;
   return { dem, glow, update(dt, cv, night) { if ((tv -= dt || .02) > 0) return; tv = .3; for (const t of out) { const d = Math.max(0, hyp(t.x - cv.x, t.z - cv.z) - 127); if (t.w) t.w.visible = d < (t.nm === 'h' ? 330 * kr : 1500); if (t.d) t.d.visible = d < 135 * kr; if (t.r) t.r.visible = d < 120 * kr; } const d0 = hyp(600 - cv.x, 950 - cv.z); if (mcd) mcd.visible = d0 < 1300; if (mp) mp.visible = d0 < 700; if (ms) ms.visible = d0 < 750; if (gp) gp.visible = night > .02 && d0 < 1000; } };

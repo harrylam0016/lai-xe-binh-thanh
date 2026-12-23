@@ -1,16 +1,16 @@
 # Loc du lieu goc truoc khi dua len kho cong khai (chay lai moi khi tai du lieu moi): python3 tools/loc.py
 # - osm.json: bo the anh, lien he, va moi gia tri tro toi mang xa hoi, so dien thoai, email
-# - places.json: chi giu co so ma tools/build.mjs co the dung (ten hop le, dung loai, nam tren 8 tuyen), thay dia chi bang ten duong
+# - places.json: chi giu co so ma tools/build.mjs co the dung (ten hop le, dung loai, nam tren cac tuyen trong bang Q), thay dia chi bang ten duong
 import json,re,os
 R=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 XAU=re.compile(r'zalo|facebook|fbcdn|instagram|tiktok|goo\.gl|t\.me/|[\w.]+@[\w-]+\.\w|(?<!\d)(\+?84|0)[ .]?\d{2,3}[ .]?\d{3}[ .]?\d{3,4}(?!\d)',re.I)
-KHOA=re.compile(r'^(image|wikimedia_commons|phone|fax|mobile|email|website|url|contact(:.*)?|delivery:website|operator:(phone|email|website))$')
+KHOA=re.compile(r'^(image|wikimedia_commons|phone|fax|mobile|email|website|url|contact(:.*)?|delivery:website|operator:(phone|email|website)|addr:housenumber)$')
 p=f'{R}/data/osm.json'; d=json.load(open(p)); n=0
 for e in d['elements']:
     t=e.get('tags') or {}
     for k in [k for k,v in t.items() if KHOA.match(k) or XAU.search(str(v))]: del t[k]; n+=1
 json.dump(d,open(p,'w'),ensure_ascii=False); print('osm.json bo',n,'the')
-Q={'Nguyễn Gia Trí':r'nguyễn gia trí|nguyen gia tri|đường d2|\bd2\b','Nguyễn Văn Thương':r'nguyễn văn thương|nguyen van thuong|đường d1','Ung Văn Khiêm':r'ung văn khiêm|ung van khiem','Xô Viết Nghệ Tĩnh':r'xô viết nghệ|xo viet nghe','Điện Biên Phủ':r'điện biên phủ|dien bien phu','Đường D5':r'đường d5|\bd5\b','Võ Oanh':r'võ oanh|vo oanh|đường d3','Tân Cảng':r'tân cảng|tan cang'}
+Q={'Nguyễn Gia Trí':r'nguyễn gia trí|nguyen gia tri|đường d2|\bd2\b','Nguyễn Văn Thương':r'nguyễn văn thương|nguyen van thuong|đường d1','Ung Văn Khiêm':r'ung văn khiêm|ung van khiem','Xô Viết Nghệ Tĩnh':r'xô viết nghệ|xo viet nghe','Điện Biên Phủ':r'điện biên phủ|dien bien phu','Đường D5':r'đường d5|\bd5\b','Võ Oanh':r'võ oanh|vo oanh|đường d3','Tân Cảng':r'tân cảng|tan cang','Phan Đăng Lưu':r'phan đăng lưu|phan dang luu','Bạch Đằng':r'bạch đằng|bach dang','Lê Quang Định':r'lê quang định|le quang dinh','Nơ Trang Long':r'nơ trang long|no trang long','Phan Văn Trị':r'phan văn trị|phan van tri','Lê Văn Duyệt':r'lê văn duyệt|le van duyet','Đinh Bộ Lĩnh':r'đinh bộ lĩnh|dinh bo linh','Nguyễn Xí':r'nguyễn xí|nguyen xi','Phạm Văn Đồng':r'phạm văn đồng|pham van dong','Chu Văn An':r'chu văn an|chu van an','Nguyễn Văn Đậu':r'nguyễn văn đậu|nguyen van dau','Đường Bùi Hữu Nghĩa':r'bùi hữu nghĩa|bui huu nghia','Hoàng Hoa Thám':r'hoàng hoa thám|hoang hoa tham'}
 LOAI=re.compile(r'restaurant|eatery|cafe|coffee|bar|beverage|food|bakery|dessert|pizza|noodle|tea|store|shop|beauty|salon|hotel|gym|fitness|bank|pharm|school|education|optic|dent|apparel|electronics|laundry|auto|flower|gift|lodging|mall|market')
 BO=re.compile(r'massage|spa\b|fwb|bar club|casino|vape|cầm đồ|vay |rút tiền|nhà riêng|nhà của|phòng khám|bác sĩ|\d{6}',re.I); CAT=re.compile(r'massage|casino|adult|tobacco|smok|doctor|clinic|pawn|loan',re.I)
 p=f'{R}/data/places.json'; L=json.load(open(p)); O=[]

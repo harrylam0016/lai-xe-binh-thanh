@@ -6,7 +6,7 @@ import { hash, inPoly, clamp } from './data.js';
 import { GB, obox, fillPoly, elevGrid, rails, pillars, onB } from './ground.js';
 import { beam3 } from './footbridge.js';
 import { MB, rgb } from './models.js';
-import { S, tintMat } from './props.js';
+import { S, tintMat, lampThem } from './props.js';
 import { patch, U } from './materials.js';
 import { walkRow, ROW } from './human.js';
 const { sin, cos, max, min, round, ceil, floor, abs, sign, sqrt, PI } = Math, hyp = Math.hypot, TAU = PI * 2, WL = -1.7;
@@ -278,12 +278,12 @@ export default function dung(k) {
 
   // ---- don nha pho, rao, cay sinh theo quy luat nam lac trong cong vien
   function donDep() {
-    const bo = [], bc = []; for (let i = W.bld.length - 1; i >= 0; i--) { const b = W.bld[i], n = b.p.length; let x = 0, z = 0; for (const p of b.p) { x += p[0] / n; z += p[1] / n; } if (x < 672 || x > 1062 || z < 536 || z > 1300 || !trongPK(x, z)) continue; bo.push(b); bc.push([x, z]); W.bld.splice(i, 1); for (let u = min(...b.p.map(p => p[0])) - .5; u < max(...b.p.map(p => p[0])) + .5; u += S.cell / 2) for (let v = min(...b.p.map(p => p[1])) - .5; v < max(...b.p.map(p => p[1])) + .5; v += S.cell / 2) { const k = floor((v - W.b[1]) / S.cell) * S.w + floor((u - W.b[0]) / S.cell); if (S.g[k] === 6 || S.g[k] === 7) S.g[k] = 4; } }
+    const bo = [], bc = []; for (let i = W.bld.length - 1; i >= 0; i--) { const b = W.bld[i], n = b.p.length; let x = 0, z = 0; for (const p of b.p) { x += p[0] / n; z += p[1] / n; } if (x < 672 || x > 1062 || z < 536 || z > 1300 || !trongPK(x, z)) continue; bo.push(b); bc.push([x, z]); W.bld.splice(i, 1); for (let u = min(...b.p.map(p => p[0])) - .5; u < max(...b.p.map(p => p[0])) + .5; u += S.cell / 2) for (let v = min(...b.p.map(p => p[1])) - .5; v < max(...b.p.map(p => p[1])) + .5; v += S.cell / 2) { const i2 = floor((u - W.b[0]) / S.cell), j2 = floor((v - W.b[1]) / S.cell), k = S.at(i2, j2); if (k === 6 || k === 7) S.dat(i2, j2, 4); } }
     const ganNha = (x, z, r) => bo.some((b, i) => abs(x - bc[i][0]) < 30 && abs(z - bc[i][1]) < 30 && (inPoly(b.p, x, z) || b.p.some((p, j) => { const q = b.p[(j + 1) % b.p.length], dx = q[0] - p[0], dz = q[1] - p[1], t = clamp(((x - p[0]) * dx + (z - p[1]) * dz) / (dx * dx + dz * dz || 1), 0, 1); return hyp(x - p[0] - dx * t, z - p[1] - dz * t) < r; })));
     const tennis = [1, 2].map(i => D.san[i].p.slice(0, -1)), sanT = (x, z) => tennis.some(P => { const m = [(P[0][0] + P[2][0]) / 2, (P[0][1] + P[2][1]) / 2]; return hyp(x - m[0], z - m[1]) < 24; }), trongLoi = (x, z) => trongPK(x, z) && !sanT(x, z);
     // luoi nha va rao cu: bo tam giac nam tron trong vung don
     const loc = (o, f) => { const g = o.geometry, P = g.attributes.position.array, I = g.index.array, out = []; g.boundingBox || g.computeBoundingBox(); const b = g.boundingBox; if (b.max.x < 672 || b.min.x > 1062 || b.max.z < 536 || b.min.z > 1400) return; for (let i = 0; i < I.length; i += 3) { const a = I[i] * 3, c = I[i + 1] * 3, d = I[i + 2] * 3; if (P[a] > 672 && P[a] < 1062 && P[a + 2] > 536 && f(P[a], P[a + 1], P[a + 2]) && f(P[c], P[c + 1], P[c + 2]) && f(P[d], P[d + 1], P[d + 2])) continue; out.push(I[i], I[i + 1], I[i + 2]); } if (out.length < I.length) g.setIndex(P.length / 3 > 65535 ? new THREE.Uint32BufferAttribute(out, 1) : new THREE.Uint16BufferAttribute(out, 1)); };
-    const nha = new Set(); for (const t of blds.tiles) for (const o of [t.w, t.d, t.s, t.r]) if (o?.geometry?.index) { nha.add(o); loc(o, (x, y, z) => ganNha(x, z, 2.2)); }
+    for (const b of bo) b.bo = 1; blds.lai(bo); const nha = new Set(blds.tiles.flatMap(t => [t.w, t.d, t.s, t.r]).filter(Boolean));
     for (const o of scene.children) if (o.isMesh && !o.isInstancedMesh && !nha.has(o) && (o.material === dmat || o.material === blds.rmat) && o.geometry.index) loc(o, (x, y, z) => y < 3.4 && y > -1.2 && trongLoi(x, z));
     const trongRao = r => r[4] === -1 && trongLoi(r[0], r[1]) && trongLoi(r[2], r[3]); for (let i = rails.length - 1; i >= 0; i--) if (trongRao(rails[i])) rails.splice(i, 1);
     const cu = new Set(); props.scat.forEach((s, i) => { if (!s.items || !s.grid) return; const giu = s.items.filter(t => { if (t.x < 672 || t.x > 1062 || t.z < 536 || t.z > 1400) return true; if (i < 3) { if ((t.y || 0) < .05 && trongLoi(t.x, t.z)) { cu.add(t.x.toFixed(3) + ',' + t.z.toFixed(3)); return false; } return true; } return !(trongLoi(t.x, t.z) && ganNha(t.x, t.z, 7)); }); if (giu.length < s.items.length) { s.items = giu; s.grid.clear(); for (const t of giu) { const q = floor(t.x / s.C) * 4096 + floor(t.z / s.C); (s.grid.get(q) || s.grid.set(q, []).get(q)).push(t); } } });
@@ -330,7 +330,7 @@ void main(){vec2 q=gl_PointCoord*2.-1.;float d=dot(q,q);if(d>1.)discard;float al
     let kich = 0; return Object.assign((dt, cv, night, gio) => { const d = hyp(cv.x - 780, cv.z - 1000); a.visible = d < 520; b.visible = d < 260; const bieu = gio >= 18 && gio < 22.5 ? 1 : gio >= 6 && gio < 18 ? .22 : 0; kich = dt > 0 && dt < .2 ? kich + clamp(bieu - kich, -dt * .4, dt * .4) : bieu; uK.value = kich; }, { kich: uK });
   }
   // vet sang tren mat dat va quang sang bong den
-  function veDen() { const c = U.uLamp.value?.image; if (c?.getContext) { const g = c.getContext('2d'), NN = c.width, kx = NN / (W.b[2] - W.b[0]), kz = NN / (W.b[3] - W.b[1]); g.globalCompositeOperation = 'lighter'; for (const [x, z, r0, R, G, B, deu] of sang) { const X = (x - W.b[0]) * kx, Y = (z - W.b[1]) * kz, r = r0 * kx, q = g.createRadialGradient(X, Y, 0, X, Y, r); for (const [t, v] of deu ? [[0, 1], [.62, .92], [.85, .4], [1, 0]] : [[0, 1], [.25, .72], [.55, .32], [.8, .1], [1, 0]]) q.addColorStop(t, `rgb(${R * v | 0},${G * v | 0},${B * v | 0})`); g.fillStyle = q; g.fillRect(X - r, Y - r, r * 2, r * 2); } U.uLamp.value.needsUpdate = true; }
+  function veDen() { lampThem(sang.map(([x, z, r, R, G, B, deu]) => ({ x, z, r, c: [R, G, B], k: deu ? 1 : 0 })));
     const p = []; for (const l of den) p.push(l.x, l.y + 3.05 * l.s, l.z); for (const [x, z] of cao) for (let i = 0; i < 5; i++) p.push(x + cos(i * 1.257) * .8, 17.6, z + sin(i * 1.257) * .8); const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.computeBoundingSphere(); const o = new THREE.Points(g, props.glow); o.frustumCulled = false; scene.add(o); }
   // bong den tren mat ho, mat song (anh 10): moi den mot vet sang nam tren mat nuoc, keo dai ve phia may quay, gon song cat thanh vach. Bo cao hon mat nuoc nen tu che phan lan len bo
   function dungBong() {

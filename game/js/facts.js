@@ -7,11 +7,11 @@ export const vinh = (x, z) => x > 296 && z > 560 && x < 780 && z < 1500 && x + z
 export function centre(n, x, z) {
   if (n === 'Nguyễn Gia Trí') return z < -560 ? 'dash' : 'solid';
   if (n === 'Đường 720A Điện Biên Phủ') return 'solid'; // anh 03: vach vang lien giua duong
-  if (n === 'Chu Văn An' || n === 'Ngô Tất Tố') return 'solid'; // Ngo Tat To 12/2018: vang lien. Vo Oanh 05/2019, Tan Cang 01/2019: khong co vach
+  if (n === 'Ngô Tất Tố') return 'solid'; // Ngo Tat To 12/2018: vang lien. Vo Oanh 05/2019, Tan Cang 01/2019: khong co vach
   if (n === 'Trường Sa') return x > -900 ? 'dash' : '';
   if (n === 'Nguyễn Văn Thương') return z < 0 ? 'dash' : ''; // 05/2026 va 01/2019: phia bac co vach vang dut; doan gan Dien Bien Phu 01/2019 khong thay vach
-  if (/^(Ung Văn Khiêm|Bùi Đình Tuý|Đường D5|Huỳnh Mẫn Đạt|Nguyễn Văn Lạc|Hẻm 602 Điện Biên Phủ|Trần Trọng Kim)$|^Đường (Vạn Hoa|720A)/.test(n)) return 'dash';
-  if (/^(Tầm Vu|Phạm Viết Chánh|Hoàng Sa|Nguyễn Xí)$|^Cầu /.test(n)) return 'white';
+  if (/^(Chu Văn An|Nguyễn Cửu Vân|Phan Văn Hân|Ung Văn Khiêm|Bùi Đình Tuý|Đường D5|Huỳnh Mẫn Đạt|Nguyễn Văn Lạc|Hẻm 602 Điện Biên Phủ|Trần Trọng Kim)$|^Đường (Vạn Hoa|720A)/.test(n)) return 'dash';
+  if (/^(Tầm Vu|Hoàng Sa|Nguyễn Xí)$|^Cầu /.test(n)) return 'white';
   return '';
 }
 // loai dai phan cach theo cho: rail = rao sat 2 thanh ngang sam mau; bars = rao song dung xam, dau tru do nau; pipe = ong thep xanh nhat; jersey = be tong; spike = rao sat dau nhon; hedge = bui cat thap; '' = chi co go
@@ -38,12 +38,12 @@ export const paint = [...Array.from({ length: 9 }, (_, i) => [...D(9.4 + i * 2.7
 export const zebra2 = [[...D(-.8, 12.7), ...B, 14, 3.3], [...D(46.4, 10.8), ...B, 13, 3.4]]; // loi vao CII Tower; mieng Nguyen Van Thuong rong 18 m
 export const darkYard = [[V(38, 10), V(38, -5), V(-4, -7), D(62, 2), D(38, 2), D(35, 18), D(41, 26)], [[-182, 148], [-134, 160], [-134, 176], [-182, 166]], [D(-8, 4), D(6.5, 4), D(6.5, 18), D(38, 18), D(41, 26), V(7, 7), V(36, 7), [160.8, 245], [123.3, 227.6], [103, 213], D(-34, 34), D(-34, 13), D(-8, 13)]];
 // mat do cay tren via he theo anh (1 = kin hang)
-const TD = { 'Đường Vạn Hoa 3': .9, 'Đường Vạn Hoa 4': .8, 'Đường Vạn Hoa 5': .8, 'Đường Vạn Hoa 6': .7, 'Đường 720A Điện Biên Phủ': .5, 'Xô Viết Nghệ Tĩnh': .06, 'Ung Văn Khiêm': .1, 'Võ Oanh': .12, 'Tân Cảng': .15, 'Nguyễn Văn Thương': .14, 'Nguyễn Gia Trí': .3, 'Đường D5': .3, 'Bạch Đằng': .1, 'Đinh Bộ Lĩnh': .2, 'Bùi Đình Tuý': .2, 'Quốc lộ 13': .1, 'Nguyễn Xí': .15, 'Ngô Tất Tố': .15, 'Nguyễn Văn Lạc': .3, 'Phan Văn Hân': .15, 'Phú Mỹ': .1, 'Phạm Viết Chánh': .35, 'Huỳnh Mẫn Đạt': .35, 'Chu Văn An': .3, 'Nguyễn Cửu Vân': .25, 'Điện Biên Phủ': .75, 'Nguyễn Hữu Cảnh': .4, 'Trường Sa': 1, 'Hoàng Sa': 1, 'Trần Trọng Kim': 1, 'Tầm Vu': .5 };
+const TD = { 'Đường Vạn Hoa 3': .9, 'Đường Vạn Hoa 4': .8, 'Đường Vạn Hoa 5': .8, 'Đường Vạn Hoa 6': .7, 'Đường 720A Điện Biên Phủ': .5, 'Xô Viết Nghệ Tĩnh': .06, 'Ung Văn Khiêm': .1, 'Võ Oanh': .12, 'Tân Cảng': .15, 'Nguyễn Văn Thương': .14, 'Nguyễn Gia Trí': .3, 'Đường D5': .3, 'Bạch Đằng': .1, 'Đinh Bộ Lĩnh': .35, 'Bùi Đình Tuý': .2, 'Quốc lộ 13': .1, 'Nguyễn Xí': .15, 'Ngô Tất Tố': .15, 'Nguyễn Văn Lạc': .45, 'Trần Quang Long': .8, 'Phan Văn Hân': .15, 'Phú Mỹ': .1, 'Phạm Viết Chánh': .35, 'Huỳnh Mẫn Đạt': .35, 'Chu Văn An': .5, 'Nguyễn Cửu Vân': .25, 'Điện Biên Phủ': .75, 'Nguyễn Hữu Cảnh': .4, 'Trường Sa': 1, 'Hoàng Sa': 1, 'Trần Trọng Kim': 1, 'Tầm Vu': .5 };
 export const treeD = n => TD[n] ?? (/^(Hẻm|Đường số)/.test(n) ? .15 : .35);
 export const slim = n => /Trường Sa|Hoàng Sa|Trần Trọng Kim|Tầm Vu/.test(n) || n === 'Điện Biên Phủ'; // cay cao, tan thua
 // khong co cot dien: khu Vinhomes, Saigon Pearl (cap ngam, 03/2026); Xo Viet Nghe Tinh phia bac Hang Xanh da ngam hoa (06/2024)
 export const noPole = (n, x, z) => ngtN(n, z) || (n === 'Xô Viết Nghệ Tĩnh' && x > -640 && z < 60 && z > -420) || n === 'Trần Trọng Kim' || (x > 255 && z > 600) || (x > 790 && z > 540); // khu Vinhomes di day ngam (anh 02, 13), ke ca doan dau dai lo va Duong so 9
-export const noBigTree = (x, z) => near(x, z, -462, -838, 52); // dao Xo Viet Nghe Tinh / QL13 / Nguyen Xi: co va bui thap (06/2024)
+export const noBigTree = (x, z) => near(x, z, -449, -822, 46); // dao Xo Viet Nghe Tinh / QL13 / Nguyen Xi: co va bui thap (06/2024)
 export const zebras = [['Nguyễn Văn Thương', 556, -136], ['Đinh Bộ Lĩnh', -788, -640], ['Nguyễn Xí', -432, -830], ['Trường Sa', -617, 1602]]; // 05/2026, 05/2024, 02/2015, 03/2026
 
 const segD = (x, z, a) => { let d = 1e9; for (let i = 1; i < a.length; i++) { const [x0, z0] = a[i - 1], [x1, z1] = a[i], X = x1 - x0, Z = z1 - z0, t = Math.max(0, Math.min(1, ((x - x0) * X + (z - z0) * Z) / (X * X + Z * Z))); d = Math.min(d, Math.hypot(x0 + X * t - x, z0 + Z * t - z)); } return d; };
