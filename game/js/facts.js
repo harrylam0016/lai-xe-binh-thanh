@@ -1,3 +1,4 @@
+import { W } from './data.js';
 // Dac diem tung duong, doc tu anh Google Street View (ghi thang/nam anh). Dung cho vach, dai phan cach, bo via, cay, cot dien.
 const near = (x, z, a, b, r) => Math.hypot(x - a, z - b) < r;
 // vach tim duong hai chieu, chi ke khi co anh chung minh: 'dash' vang dut, 'solid' vang lien, 'white' trang dut, '' khong ke.
@@ -21,7 +22,7 @@ export function median(n, x, z) {
   return '';
 }
 // bo via dai phan cach: mac dinh be tong tron; son do trang o Nguyen Huu Canh, Hang Xanh, doan Nguyen Gia Tri, doc cau Kinh va dau dao nho
-export const redKerb = (x, z, per) => !fig(x, z) && (per < 34 || near(x, z, -565, 118, 150) || (x > -330 && x < 800 && z > 60 && z < 420) || (x > -330 && x < 900 && z > 540 && z < 1640 && !(x > 480 && z > 900)) || (near(x, z, 60, -1270, 190)) || near(x, z, -809, 160, 45));
+export const redKerb = (x, z, per) => W.kh ? per < 34 : !fig(x, z) && (per < 34 || near(x, z, -565, 118, 150) || (x > -330 && x < 800 && z > 60 && z < 420) || (x > -330 && x < 900 && z > 540 && z < 1640 && !(x > 480 && z > 900)) || (near(x, z, 60, -1270, 190)) || near(x, z, -809, 160, 45));
 // dao cay da giua duong song hanh va lan chinh Dien Bien Phu, phia dong dau Nguyen Gia Tri: lat gach, bo via xam, khong rao (ve tinh 2026, 03/2025, 05/2026)
 const FIG = [[-131.6, 167.9], [-120, 171.4], [-108, 175.9], [-98, 180]]; export const fig = (x, z) => x > -137 && x < -92 && segD(x, z, FIG) < 3.6;
 // san truoc CII Tower (ve tinh 2026, Street View 05/2024, 06/2024). D(s, n): s doc duong song hanh Dien Bien Phu, n vao trong; V(k, m): k doc Nguyen Van Thuong, m sang phia toa nha
@@ -39,7 +40,7 @@ const TD = { 'Xô Viết Nghệ Tĩnh': .06, 'Ung Văn Khiêm': .1, 'Võ Oanh': 
 export const treeD = n => TD[n] ?? (/^(Hẻm|Đường số)/.test(n) ? .15 : .35);
 export const slim = n => /Trường Sa|Hoàng Sa|Trần Trọng Kim|Tầm Vu/.test(n) || n === 'Điện Biên Phủ'; // cay cao, tan thua
 // khong co cot dien: khu Vinhomes, Saigon Pearl (cap ngam, 03/2026); Xo Viet Nghe Tinh phia bac Hang Xanh da ngam hoa (06/2024)
-export const noPole = (n, x, z) => ngtN(n, z) || (n === 'Xô Viết Nghệ Tĩnh' && x > -640 && z < 60 && z > -420) || n === 'Trần Trọng Kim' || (x > 255 && z > 600);
+export const noPole = (n, x, z) => ngtN(n, z) || (n === 'Xô Viết Nghệ Tĩnh' && x > -640 && z < 60 && z > -420) || n === 'Trần Trọng Kim' || (x > 255 && x < 1100 && z > 600 && z < 1700);
 export const noBigTree = (x, z) => near(x, z, -462, -838, 52); // dao Xo Viet Nghe Tinh / QL13 / Nguyen Xi: co va bui thap (06/2024)
 export const zebras = [['Nguyễn Văn Thương', 556, -136], ['Đinh Bộ Lĩnh', -788, -640], ['Nguyễn Xí', -432, -830], ['Trường Sa', -617, 1602]]; // 05/2026, 05/2024, 02/2015, 03/2026
 

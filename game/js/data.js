@@ -1,22 +1,87 @@
 // Doc du lieu ban do (cm -> m) va cac ham hinh hoc dung chung.
-export const W = { roads: [], nodes: [], sig: [], tiles: [], bld: [], names: [], meta: {} };
+// W.b: khung loi Binh Thanh (khong doi); W.wb: khung the gioi; W.q2: phan quan 2 (null = khong co du lieu, chay nhu cu); W.kh: khoi dang dung trong worker (null = loi)
+export const W = { roads: [], nodes: [], sig: [], tiles: [], bld: [], names: [], meta: {}, q2: null, kh: null };
+const goc = new URL('../data/', import.meta.url).href; // duong dan tuyet doi: trang va worker nam khac thu muc
 const un = a => { const o = []; let x = 0, z = 0; for (let i = 0; i < a.length; i += 2) { x += a[i]; z += a[i + 1]; o.push([x / 100, z / 100]); } return o; };
+// mot ban ghi roads.json -> canh; chia nho doan cau dai de moi manh nam gon trong khoi
+const canh = (r, i, names, o = {}) => {
+  const p = un(r.p), cum = [0]; for (let k = 1; k < p.length; k++) cum.push(cum[k - 1] + Math.hypot(p[k][0] - p[k - 1][0], p[k][1] - p[k - 1][1]));
+  return { i, a: r.a, b: r.b, cls: r.c, link: r.k, ow: r.o, lanes: r.l, w: r.w / 100, name: names[r.n], car: !!(r.v & 1), bike: !!(r.v & 2), elev: r.t || 0, dap: !!r.d, h: r.h ? r.h.map(v => v / 100) : null, cut: [r.s[0] / 100, r.s[1] / 100], p, cum, len: cum[cum.length - 1], stop: [null, null], ...o };
+};
+const noiNut = e => { if (e.link && e.ow) { const a = W.nodes[e.a], b = W.nodes[e.b], p = e.p[0], q = e.p.at(-1); e.slip = Math.hypot(q[0] - b.x, q[1] - b.z) > 1.5 ? 2 : Math.hypot(p[0] - a.x, p[1] - a.z) > 1.5 ? 1 : 0; } W.nodes[e.a].e.push(e); if (e.b !== e.a) W.nodes[e.b].e.push(e); };
+// den giao thong: nhanh vao nga tu qua ngan thi doi vach dung ve doan duong ngay truoc no
+const den = (s, i) => {
+  const S = { i, x: s.c[0] / 100, z: s.c[1] / 100, extra: s.x, ap: s.a.map(a => ({ e: W.roads[a[0]], end: a[1], ph: a[2] })) }; S.two = S.ap.some(a => a.ph === 1);
+  S.ap = S.ap.flatMap(a => { const e = a.e; if (e.len > 12) return [a]; const n = a.end ? e.a : e.b, d = at(e, a.end ? 0 : e.len).slice(2, 4).map(v => a.end ? v : -v), up = W.nodes[n].e.filter(q => q !== e && q.len > 12 && q.cls >= 2 && !q.stop[q.b === n ? 1 : 0] && (q.b === n || !q.ow)).map(q => ({ e: q, end: q.b === n ? 1 : 0, ph: a.ph, sub: e.len })).filter(q => { const t = at(q.e, q.end ? q.e.len : 0), k = q.end ? 1 : -1; return (t[2] * d[0] + t[3] * d[1]) * k > .7; }); return up.length ? up : [a]; });
+  for (const a of S.ap) { const c = a.sub ? Math.max(1.5, a.e.cut[a.end] + 11.4 - a.sub) : a.e.cut[a.end] + 4.8; a.dist = Math.min(c, a.e.len * .8); a.e.stop[a.end] = { S, ph: a.ph, dist: a.dist }; } return S;
+};
+const V2 = L => (L || []).map(p => p.map(un)); // danh sach da giac [vong ngoai, lo...]
+export const docO = t => ({ i: t.i, j: t.j, r: V2(t.r), s: V2(t.s), m: V2(t.m), g: V2(t.g), a: V2(t.a), l: V2(t.l), w: V2(t.w), u: V2(t.u), c: V2(t.c) });
+export const docNha = (b, i) => ({ i, type: b[0], h: b[1] / 10, seed: b[2], p: un(b[3]), f: Array.isArray(b[4]) ? b[4] : [], name: b[5] || '', sn: b[6] === undefined ? undefined : b[6] >> 1, fd: b[6] === undefined ? 0 : b[6] & 1 });
+export const docRao = b => ({ k: b[0], h: b[1] / 100, p: un(b[2]) }), docTuyen = un;
+const docPoi = p => ({ x: p[0] / 100, z: p[1] / 100, name: p[2], kind: p[3] }), docCauBo = f => ({ h0: f[0] / 100, h1: f[1] / 100, w: f[2] / 100, k: f[3], p: un(f[4]) });
 export async function loadData(onP) {
-  let n = 0; const get = async f => { const r = await fetch('data/' + f); if (!r.ok) throw Error('Không tải được ' + f); const j = await r.json(); onP(++n / 4); return j; };
+  let n = 0; const get = async f => { const r = await fetch(goc + f); if (!r.ok) throw Error('Không tải được ' + f); const j = await r.json(); onP(++n / 4); return j; };
   const [meta, roads, ground, bld] = await Promise.all(['meta.json', 'roads.json', 'ground.json', 'buildings.json'].map(get));
-  W.pho = await fetch('data/pho.json').then(r => r.ok ? r.json() : null).catch(() => null);
-  const M = Object.assign({}, ...meta); W.meta = M; W.b = M.b; W.tile = M.tile; W.names = M.names; W.trees = M.trees; W.cross = M.cross; W.bus = M.bus; W.poi = M.poi.map(p => ({ x: p[0] / 100, z: p[1] / 100, name: p[2], kind: p[3] })); W.metro = M.metro.map(un); W.bar = (M.bar || []).map(b => ({ k: b[0], h: b[1] / 100, p: un(b[2]) })); W.fb = (M.fb || []).map(f => ({ h0: f[0] / 100, h1: f[1] / 100, w: f[2] / 100, k: f[3], p: un(f[4]) })); W.tr = (M.tr || []).map(p => p.map(un)); W.ward = un(M.ward || []); W.plat = M.plat.map(un); W.isl = (M.isl || []).map(un); W.hx = (M.hx || [0, 0]).map(v => v / 100);
+  W.pho = await fetch(goc + 'pho.json').then(r => r.ok ? r.json() : null).catch(() => null);
+  const M = Object.assign({}, ...meta); W.meta = M; W.b = M.b; W.tile = M.tile; W.names = M.names; W.trees = M.trees; W.cross = M.cross; W.bus = M.bus; W.poi = M.poi.map(docPoi); W.metro = M.metro.map(un); W.bar = (M.bar || []).map(docRao); W.fb = (M.fb || []).map(docCauBo); W.tr = (M.tr || []).map(p => p.map(un)); W.ward = un(M.ward || []); W.plat = M.plat.map(un); W.isl = (M.isl || []).map(un); W.hx = (M.hx || [0, 0]).map(v => v / 100);
   for (let i = 0; i < M.node.length; i += 2) W.nodes.push({ x: M.node[i] / 100, z: M.node[i + 1] / 100, e: [] });
-  W.roads = roads.map((r, i) => { const p = un(r.p), cum = [0]; for (let k = 1; k < p.length; k++) cum.push(cum[k - 1] + Math.hypot(p[k][0] - p[k - 1][0], p[k][1] - p[k - 1][1])); return { i, a: r.a, b: r.b, cls: r.c, link: r.k, ow: r.o, lanes: r.l, w: r.w / 100, name: M.names[r.n], car: !!(r.v & 1), bike: !!(r.v & 2), elev: r.t || 0, h: r.h ? r.h.map(v => v / 100) : null, cut: [r.s[0] / 100, r.s[1] / 100], p, cum, len: cum[cum.length - 1], stop: [null, null] }; });
-  W.roads.forEach(e => { if (e.link && e.ow) { const a = W.nodes[e.a], b = W.nodes[e.b], p = e.p[0], q = e.p.at(-1); e.slip = Math.hypot(q[0] - b.x, q[1] - b.z) > 1.5 ? 2 : Math.hypot(p[0] - a.x, p[1] - a.z) > 1.5 ? 1 : 0; } W.nodes[e.a].e.push(e); if (e.b !== e.a) W.nodes[e.b].e.push(e); });
-  W.sig = M.sig.map((s, i) => { const S = { i, x: s.c[0] / 100, z: s.c[1] / 100, extra: s.x, ap: s.a.map(a => ({ e: W.roads[a[0]], end: a[1], ph: a[2] })) }; S.two = S.ap.some(a => a.ph === 1); // nhanh vao nga tu qua ngan: doi vach dung ve doan duong ngay truoc no
-    S.ap = S.ap.flatMap(a => { const e = a.e; if (e.len > 12) return [a]; const n = a.end ? e.a : e.b, d = at(e, a.end ? 0 : e.len).slice(2, 4).map(v => a.end ? v : -v), up = W.nodes[n].e.filter(q => q !== e && q.len > 12 && q.cls >= 2 && !q.stop[q.b === n ? 1 : 0] && (q.b === n || !q.ow)).map(q => ({ e: q, end: q.b === n ? 1 : 0, ph: a.ph, sub: e.len })).filter(q => { const t = at(q.e, q.end ? q.e.len : 0), k = q.end ? 1 : -1; return (t[2] * d[0] + t[3] * d[1]) * k > .7; }); return up.length ? up : [a]; });
-    for (const a of S.ap) { const c = a.sub ? Math.max(1.5, a.e.cut[a.end] + 11.4 - a.sub) : a.e.cut[a.end] + 4.8; a.dist = Math.min(c, a.e.len * .8); a.e.stop[a.end] = { S, ph: a.ph, dist: a.dist }; } return S; });
-  W.tiles = ground.map(t => ({ i: t.i, j: t.j, r: t.r.map(p => p.map(un)), s: t.s.map(p => p.map(un)), m: t.m.map(p => p.map(un)), g: t.g.map(p => p.map(un)), a: (t.a || []).map(p => p.map(un)), l: t.l.map(p => p.map(un)), w: t.w.map(p => p.map(un)) }));
-  W.bld = bld.map((b, i) => ({ i, type: b[0], h: b[1] / 10, seed: b[2], p: un(b[3]), f: Array.isArray(b[4]) ? b[4] : [], name: b[5] || '', sn: b[6] === undefined ? undefined : b[6] >> 1, fd: b[6] === undefined ? 0 : b[6] & 1 })); W.sn = M.sn || []; W.std = M.std || []; W.pit = (M.pit || []).map(q => [q[0], un(q[1])]);
+  W.roads = roads.map((r, i) => canh(r, i, M.names));
+  W.roads.forEach(noiNut);
+  W.sig = M.sig.map(den);
+  W.tiles = ground.map(docO);
+  W.bld = bld.map(docNha); W.sn = M.sn || []; W.std = M.std || []; W.pit = (M.pit || []).map(q => [q[0], un(q[1])]);
   { const mk = /^Hẻm (152|176|178|132|96|72) Nguyễn Văn Thương|^Hẻm 121 Tân Cảng/; for (const e of W.roads) { const q = e.p[e.p.length >> 1], d1 = Math.hypot(q[0] - 470, q[1] - 40), d2 = Math.hypot(q[0] + 945, q[1] - 1125); e.mk = e.cls === 1 && !e.elev && ((mk.test(e.name) && d1 < 135) || (/^Phan Văn Hân/.test(e.name) && d2 < 120)) ? 1 : 0; if (e.mk) e.car = false; } }
-  return W;
+  await napToan(); return W;
 }
+
+// ---- quan 2: do thi toan vung noi vao SAU mang cu, phan bo dong cu thi danh dau tat ----
+export const ko = (i, j) => (i + 512) * 1024 + j + 512;
+async function napToan() { // ?q2=0: choi rieng ban Binh Thanh cu
+  W.wb = W.b; if (/[?&]q2=0/.test(location.search)) return; const t = await fetch(goc + 'q2/toan.json').then(r => r.ok ? r.json() : null).catch(() => null); if (!t?.khoi) return;
+  if (t.loi) { const d = [W.nodes.length, W.roads.length, W.names.length, W.bld.length || t.loi[3], W.sn?.length || 0, W.roads.reduce((h, e) => (h * 31 + e.a * 7 + e.b) | 0, 0)]; if (d.some((v, i) => v !== t.loi[i])) { console.error('Dữ liệu quận 2 dựng trên lõi khác (' + t.loi + ' / ' + d + '): chạy lại node tools/q2/build.mjs. Tạm chơi riêng phần lõi.'); return; } }
+  const x = t.tat || {}; W.wb = t.wb; W.q2 = { toan: t, b0: W.b, K: t.k || 480, o: new Set((x.o || []).map(q => ko(...q))), kh: new Set(t.khoi.map(q => ko(...q))), vanh: new Set((t.vanh || []).map(q => ko(...q))), khoi: t.khoi, vung: V2(t.vung), kd: t.kd || [], kn: t.kn || [], n: { node: W.nodes.length, road: W.roads.length, sig: W.sig.length, sn: W.sn?.length || 0, bld: W.bld.length } };
+  for (const [i, h] of t.cu || []) { const e = W.roads[i]; if (e && h.length === e.p.length) e.h = h.map(v => v / 100); } // dau cau cu ha doc xuong bo quan 2
+  for (const o of W.tiles) if (W.q2.o.has(ko(o.i, o.j))) o.tat = 1; for (const i of x.b || []) if (W.bld[i]) W.bld[i].tat = 1;
+  // vai o cu ve lan ra ngoai khung W.b: cho nao quan 2 dung lai thi cat bo phan lan (Sutherland-Hodgman, khung la hinh loi)
+  const b = W.b, ngoai = r => r.some(([x, z]) => (x < b[0] - .3 || z < b[1] - .3 || x > b[2] + .3 || z > b[3] + .3) && trongVung(x, z)), xen = r => { for (const [k, v, d] of [[0, b[0], 1], [0, b[2], -1], [1, b[1], 1], [1, b[3], -1]]) { const o = []; for (let i = 0; i < r.length; i++) { const p = r[i], q = r[(i + 1) % r.length], A = (p[k] - v) * d >= 0, B = (q[k] - v) * d >= 0; if (A) o.push(p); if (A !== B) { const t = (v - p[k]) / (q[k] - p[k]), s = [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t]; s[k] = v; o.push(s); } } r = o; if (r.length < 3) return []; } return r; };
+  for (const o of W.tiles) if (!o.tat) for (const k of ['r', 's', 'm', 'g', 'a', 'l', 'w']) if (o[k].some(p => ngoai(p[0]))) o[k] = o[k].map(p => ngoai(p[0]) ? p.map(xen).filter(r => r.length > 2) : p).filter(p => p.length);
+}
+// diem (x, z) do loi cu dung (true) hay do khoi quan 2 dung (false)
+export const cuaLoi = (x, z) => { const q = W.q2; if (!q) return true; const b = q.b0; return x >= b[0] && x < b[2] && z >= b[1] && z < b[3] ? !q.o.has(ko(Math.floor(x / W.tile), Math.floor(z / W.tile))) : !q.kh.has(ko(Math.floor(x / q.K), Math.floor(z / q.K))); };
+// manh hinh tai (x, z) co thuoc phan dang dung khong (moi manh dung dung mot lan)
+export const thuoc = (x, z) => W.kh ? W.kh.cua(x, z) : cuaLoi(x, z);
+export const khoiCo = (x, z) => !!W.q2 && W.q2.kh.has(ko(Math.floor(x / W.q2.K), Math.floor(z / W.q2.K))); // diem nam trong mot khoi co du lieu
+// (x, z) nam trong vung choi quan 2 (da tru loi). Canh xep theo hang 40 m cho nhanh
+let hangV = null; export const trongVung = (x, z) => { const q = W.q2; if (!q) return false; if (!hangV) { hangV = new Map(); for (const p of q.vung) for (const r of p) for (let i = 0, k = r.length - 1; i < r.length; k = i++) { const a = r[i], b = r[k]; if (a[1] !== b[1]) for (let h = Math.floor(Math.min(a[1], b[1]) / 40); h <= Math.floor(Math.max(a[1], b[1]) / 40); h++) { const l = hangV.get(h); l ? l.push(a, b) : hangV.set(h, [a, b]); } } } const l = hangV.get(Math.floor(z / 40)); let c = false; if (l) for (let i = 0; i < l.length; i += 2) { const a = l[i], b = l[i + 1]; if ((a[1] > z) !== (b[1] > z) && x < (b[0] - a[0]) * (z - a[1]) / (b[1] - a[1]) + a[0]) c = !c; } return c; };
+export const coKhoi = (i, j) => !!W.q2 && W.q2.kh.has(ko(i, j));
+// cat doan thang a-b thanh cac khuc thuoc phan dang dung (vach dai, dam metro vat ranh)
+export const catThuoc = (a, b, buoc = 2) => { if (!W.q2) return [[a, b]]; const l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.ceil(l / buoc)), o = [], P = t => t === 0 ? a : t === 1 ? b : [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]; let s = -1; for (let i = 0; i <= n; i++) { const q = i < n && thuoc(...P((i + .5) / n)); if (q && s < 0) s = i; if (!q && s >= 0) { o.push([P(s / n), P(i / n)]); s = -1; } } return o; };
+const chiaCau = e => { // chia nho doan cau: 36 m o giua (moi manh nam gon trong mot khoi), 4 m trong 60 m dau cuoi (cho nhanh nhap vao cau khac: lan can xet theo tung manh, manh dai la lan can choc ngang mat cau)
+  if (!e.h || e.elev >= 4) return e; const p = [e.p[0]], h = [e.h[0]], cum = [0];
+  for (let k = 1; k < e.p.length; k++) { const a = e.p[k - 1], b = e.p[k], l = Math.hypot(b[0] - a[0], b[1] - a[1]), c0 = e.cum[k - 1], T = [0]; while (T.at(-1) < l - .01) { const s = c0 + T.at(-1), d = Math.min(s, e.len - s); T.push(Math.min(l, T.at(-1) + (d < 60 ? 4 : Math.min(36, Math.max(4, e.len - 60 - s))))); if (l - T.at(-1) < 1.5) T[T.length - 1] = l; } const n = T.length - 1; for (let i = 1; i <= n; i++) { const t = T[i] / l; p.push(i === n ? b : [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]); h.push(e.h[k - 1] + (e.h[k] - e.h[k - 1]) * t); cum.push(c0 + T[i]); } } e.p = p; e.h = h; e.cum = cum; e.len = cum.at(-1); return e; };
+export function noiQ2() { // goi SAU khi dung xong loi cu
+  const q = W.q2, t = q?.toan; if (!t) return; q.toan = null; const x = t.tat || {}, n = q.n; W.names = W.names.concat(t.names || []);
+  for (let i = 0; i < t.node.length; i += 2) W.nodes.push({ x: t.node[i] / 100, z: t.node[i + 1] / 100, e: [] });
+  for (const i of x.e || []) { const e = W.roads[i]; e.tat = 1; e.car = e.bike = false; for (const v of [e.a, e.b]) W.nodes[v].e = W.nodes[v].e.filter(o => o !== e); } for (const i of x.sig || []) W.sig[i].tat = 1; for (const k of ['cross', 'bus', 'poi', 'fb', 'isl', 'pit', 'bar']) if (x[k]?.length && W[k]) { const S = new Set(x[k]); W[k] = W[k].filter((_, i) => !S.has(i)); }
+  const R = t.roads.map((r, i) => chiaCau(canh(r, n.road + i, W.names, { kd: q.kd[r.q] || null, y: r.y || 0 }))); W.roads = W.roads.concat(R); R.forEach(noiNut);
+  t.sig.forEach((s, i) => W.sig.push(den(s, n.sig + i))); W.sn = (W.sn || []).concat(t.sn || []); for (const k of ['cross', 'bus']) W[k] = W[k].concat(t[k] || []);
+  W.poi = W.poi.concat((t.poi || []).map(docPoi)); W.fb = W.fb.concat((t.fb || []).map(docCauBo)); W.tr = W.tr.concat(V2(t.tr)); W.isl = W.isl.concat((t.isl || []).map(un)); W.pit = (W.pit || []).concat((t.pit || []).map(p => [p[0], un(p[1])])); if (t.metro) W.metro = W.metro.concat(t.metro.map(un)); if (t.plat) W.plat = W.plat.concat(t.plat.map(un));
+  W.khu = (t.khu || []).map(k => ({ ...k, p: un(k.p) })); W.ga = t.ga || []; W.cua = t.cua || [];
+}
+export async function napDoThi() { // worker: chi can duong, nut, den, ten; khong nap o dat, nha cu
+  const [meta, roads] = await Promise.all(['meta.json', 'roads.json'].map(f => fetch(goc + f).then(r => r.json()))), M = Object.assign({}, ...meta); Object.assign(W, { meta: M, b: M.b, tile: M.tile, names: M.names, cross: [], bus: [], poi: [], metro: M.metro.map(un), bar: [], fb: [], tr: [], isl: [], sn: M.sn || [], std: [], pit: [], trees: [], pho: null, hx: [1e9, 1e9], plat: [] });
+  for (let i = 0; i < M.node.length; i += 2) W.nodes.push({ x: M.node[i] / 100, z: M.node[i + 1] / 100, e: [] }); W.roads = roads.map((r, i) => canh(r, i, M.names)); W.roads.forEach(noiNut); W.sig = M.sig.map(den); await napToan(); noiQ2(); return W;
+}
+// Dãy số lớn dần bằng mảng kiểu, để gom đỉnh. Mảng thường mỗi lần nới bỏ lại một bản cũ, rác lớn ấy V8 giữ tới lần dọn sau nên đội đỉnh bộ nhớ lúc tải. Chỉ có push, length; het() trả mảng vừa khít, dùng một lần
+const noi = ArrayBuffer.prototype.transfer ? (a, n) => new a.constructor(a.buffer.transfer(n * a.BYTES_PER_ELEMENT)) : (a, n) => { const b = new a.constructor(n); b.set(n < a.length ? a.subarray(0, n) : a); return b; };
+export class Day {
+  constructor(K) { this.a = new K(192); this.length = 0; }
+  push() { const k = arguments.length; let n = this.length; if (n + k > this.a.length) this.a = noi(this.a, Math.max(n + k, this.a.length * 2)); const A = this.a; for (let i = 0; i < k; i++) A[n++] = arguments[i]; this.length = n; }
+  het() { const a = noi(this.a, this.length); this.a = null; return a; }
+}
+export const docKhoi = async (i, j) => { const r = await fetch(goc + `q2/k/${i}_${j}.json`, { signal: AbortSignal.timeout?.(30000) }); /* treo thì bỏ, khoi.js tự thử lại */ if (!r.ok) throw Error(`khối ${i}_${j}: ${r.status}`); return r.json(); };
+
 // diem tren duong tai quang duong s; tra ve [x, z, ux, uz, h]
 const T = [0, 0, 1, 0, 0];
 export function at(e, s, o = T) { const c = e.cum, n = c.length; s = Math.max(0, Math.min(e.len, s)); let lo = 1, hi = n - 1; while (lo < hi) { const m = (lo + hi) >> 1; if (c[m] < s) lo = m + 1; else hi = m; } const a = e.p[lo - 1], b = e.p[lo], l = c[lo] - c[lo - 1] || 1e-6, t = (s - c[lo - 1]) / l; o[0] = a[0] + (b[0] - a[0]) * t; o[1] = a[1] + (b[1] - a[1]) * t; o[2] = (b[0] - a[0]) / l; o[3] = (b[1] - a[1]) / l; o[4] = e.h ? e.h[lo - 1] + (e.h[lo] - e.h[lo - 1]) * t : 0; return o; }
