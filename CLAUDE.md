@@ -1,12 +1,14 @@
 # Lái xe Bình Thạnh
 
-Game lái xe 3D chạy trên web, dựng phường Thạnh Mỹ Tây (Bình Thạnh cũ) theo bản đồ và ảnh thật. Trả lời người dùng bằng tiếng Việt.
+Game thế giới mở kiểu GTA chạy trên web, dựng phường Thạnh Mỹ Tây (Bình Thạnh cũ) theo bản đồ và ảnh thật. Trả lời người dùng bằng tiếng Việt.
 
 Trang chơi công khai: https://hdminh.github.io/lai-xe-binh-thanh/ . Repo công khai; đẩy thay đổi trong `game/` lên `main` là trang tự cập nhật (`.github/workflows/pages.yml`). Không ghi link riêng, email, số điện thoại hay đường dẫn máy vào repo; tải lại dữ liệu bản đồ thì gỡ các thẻ liên hệ trước khi commit.
 
 ## Người dùng muốn gì
 - Giống thật nhất có thể. Cái gì ngoài đời không có thì không tự thêm: vạch, dải phân cách, rào giữa cầu, hàng quán ở khúc cua.
 - Ưu tiên quanh CII Tower: Điện Biên Phủ, Nguyễn Văn Thương và chợ Văn Thánh, Nguyễn Gia Trí (cả đoạn nối dài), Ung Văn Khiêm, Pearl Plaza và cầu đi bộ, công viên Văn Thánh, ga metro Văn Thánh và Tân Cảng, ra tới Xô Viết Nghệ Tĩnh và ngã tư Hàng Xanh.
+- Chơi kiểu GTA: đi bộ, lấy xe bất kỳ, truy nã, nhiệm vụ. Chưa có súng. Nhân vật và cốt truyện hư cấu, không gắn việc xấu vào người hay cơ sở có thật.
+- Xe tự lái phải đi đúng làn (ô tô bên trái, xe máy sát lề phải) và bật xi nhan trước khi chuyển làn, rẽ.
 - Hẻm chỉ cần có, chưa cần chi tiết.
 - Dùng nguồn uy tín, mới nhất (2026); ảnh Street View phải xem ngày chụp.
 
@@ -18,7 +20,7 @@ Trang chơi công khai: https://hdminh.github.io/lai-xe-binh-thanh/ . Repo công
 - `tools/height2023.bin`: cao độ nhà đo từ vệ tinh (Google Open Buildings 2.5D, 2023). `tools/photo.json`: số tầng đếm từ ảnh, chỉ nhận khi lệch số đo không quá 4,2 m.
 - `tools/anh-tham-chieu.json`: 127 vị trí ảnh Street View đã đối chiếu (toạ độ, hướng, tháng chụp). Không lưu ảnh.
 - `game/js/facts.js`: vạch đường, dải phân cách, cột điện, cây theo từng tuyến, kèm tháng chụp ảnh. Sửa ở đây trước khi sửa chỗ khác.
-- `ciiyard.js` sân trước CII Tower (bồn nước, cọ bạc, cổng xếp, vườn góc Nguyễn Văn Thương); `landmarks.js` CII Tower, Pearl Plaza, chợ, HUTECH; `stations.js` hai ga và cầu dây văng; `park.js` Văn Thánh; `footbridge.js` cầu đi bộ; `roadside.js` rào tôn và quán lều; `traffic.js` xe và người.
+- `ciiyard.js` sân trước CII Tower (bồn nước, cọ bạc, cổng xếp, vườn góc Nguyễn Văn Thương); `landmarks.js` CII Tower, Pearl Plaza, chợ, HUTECH; `stations.js` hai ga và cầu dây văng; `park.js` Văn Thánh; `footbridge.js` cầu đi bộ; `roadside.js` rào tôn và quán lều; `traffic.js` xe và người, chia làn trong `lane()`; `gta.js` lên xuống xe, công an, nhiệm vụ (`MISSIONS`); `player.js` các loại xe (`KINDS`) và nhân vật đi bộ (`walk`).
 
 Toạ độ: mét, x về đông, z về nam, gốc 10.8025, 106.7165. `x = (lon - 106.7165) * 109362`, `z = (10.8025 - lat) * 110608`. Màu đỉnh là màu tuyến tính.
 

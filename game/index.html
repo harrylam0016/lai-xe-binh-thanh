@@ -68,6 +68,18 @@ body[data-s=play] #hud{display:block}
 #tc{display:none}
 #tc button{position:absolute;pointer-events:auto;touch-action:none;width:78px;height:78px;border-radius:50%;background:#ffffffd0;font-weight:800;font-size:15px}
 #tc button.on{background:var(--sun)}
+#rc{position:absolute;right:max(14px,env(safe-area-inset-right));top:calc(14px + env(safe-area-inset-top));display:flex;flex-direction:column;gap:8px;align-items:flex-end}#rc>#tr,#rc>#bt{position:static}
+#stars{font-size:21px;line-height:1.1;color:#d7261b;letter-spacing:1px}#stars.dim{opacity:.35}
+.bar{width:104px;height:7px;border-radius:4px;background:#d9dee8;overflow:hidden;margin-top:4px}.bar i{display:block;height:100%;width:100%;background:var(--green)}#vhw i{background:#2f6fd0}.bar i[data-l="1"]{background:var(--red)}
+.bars{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:600}.bars .bar{margin:0}
+#act{position:absolute;left:50%;translate:-50%;bottom:calc(112px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:9px;background:#0d1117e6;color:#fff;border-radius:7px;padding:8px 15px;font-weight:600;font-size:16px}#act[hidden]{display:none}#act.bad{background:var(--red)}
+#act kbd{font:800 15px/1 inherit;font-family:inherit;background:var(--sun);color:#111;border-radius:4px;padding:5px 9px}
+#sub{position:absolute;left:50%;translate:-50%;bottom:calc(34px + env(safe-area-inset-bottom));width:min(620px,56vw);text-align:center;color:#fff;font-size:18px;font-weight:600;line-height:1.35;text-shadow:0 1px 3px #000,0 0 10px #000c}#sub b{color:var(--sun)}
+#big{position:absolute;left:0;right:0;top:34%;text-align:center;color:#fff;font-weight:800;font-size:clamp(34px,7vw,84px);line-height:1.05;padding:0 16px;text-shadow:0 3px 18px #000b}#big[data-k=bust],#big[data-k=dead]{color:#ff5247}#big[data-k=win],#big[data-k=go]{color:var(--sun)}
+.foot #sp,.foot #tcl,.foot #tcr{display:none}#joy{display:none;position:absolute;left:18px;bottom:26px;width:128px;height:128px;border-radius:50%;background:#ffffff4d;box-shadow:inset 0 0 0 3px #ffffffb0;pointer-events:auto;touch-action:none}#joy i{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px;border-radius:50%;background:#ffffffe0}
+@media (pointer:coarse){.foot #joy{display:block}#act{bottom:calc(158px + env(safe-area-inset-bottom));font-size:15px}#sub{font-size:15px;width:min(560px,92vw);bottom:auto;top:58%}.foot #bh,.foot #br,.foot #bl{display:none}.bar{width:74px}}
+@media (pointer:coarse) and (orientation:portrait){.foot #map{bottom:calc(172px + env(safe-area-inset-bottom))}#act{bottom:calc(268px + env(safe-area-inset-bottom))}#sub{top:52%}}
+@media (pointer:coarse) and (orientation:landscape){#sub{top:auto;bottom:calc(136px + env(safe-area-inset-bottom));width:44vw}#act{bottom:calc(200px + env(safe-area-inset-bottom))}}
 @media (pointer:coarse){#tc{display:block}#tl .plate{font-size:16px}#tl{max-width:42vw}#map{width:112px;height:112px}
  #tb{right:112px;bottom:26px}#tg{right:16px;bottom:44px;width:92px!important;height:92px!important}#tcl{left:16px;bottom:34px}#tcr{left:106px;bottom:34px}
  #spd{font-size:46px}#lim{width:40px;height:40px;border-width:5px;font-size:15px}#bt{top:calc(126px + env(safe-area-inset-top))}}
@@ -86,22 +98,22 @@ body[data-s=play] #hud{display:block}
 <div id="hud">
  <div id="tl"><div class="plate" id="st">Thạnh Mỹ Tây</div><div id="job" hidden><div id="jt"></div><div id="jd"></div><div>Còn <span id="jl"></span></div></div></div>
  <div id="sig" hidden><i></i><b id="sn"></b></div>
- <div id="tr"><span id="clk"></span><span id="mny"></span><span id="pts"></span></div>
- <div id="toasts" role="status"></div><div id="fps" hidden></div>
+ <div id="rc"><div id="tr"><span id="clk"></span><span id="mny"></span><span id="pts"></span><span class="bars"><span>Máu</span><span class="bar"><i id="hpb"></i></span></span><span class="bars" id="vhw"><span>Xe</span><span class="bar"><i id="vhb"></i></span></span><span id="stars" hidden></span></div><div id="bt"><button id="be">Nhận cuốc</button><button id="bp">Tạm dừng</button><button id="bh" class="m">Còi</button><button id="bc" class="m">Góc nhìn</button><button id="bf" class="m">Xuống xe</button><button id="br" class="m">Về đường</button><button id="bl" class="m">Đèn xe</button></div></div>
+ <div id="big" hidden></div><div id="toasts" role="status"></div><div id="sub" role="status" hidden></div><div id="act" hidden></div><div id="fps" hidden></div>
  <canvas id="map" aria-label="Bản đồ nhỏ"></canvas>
  <div id="sp"><div id="lim" title="Tốc độ giới hạn"></div><div><div id="spd">0</div><small>km/h</small></div></div>
- <div id="bt"><button id="be">Nhận cuốc</button><button id="bp">Tạm dừng</button><button id="bh" class="m">Còi</button><button id="bc" class="m">Góc nhìn</button><button id="bv" class="m">Đổi xe</button><button id="br" class="m">Về đường</button><button id="bl" class="m">Đèn xe</button></div>
- <div id="tc"><button id="tcl" aria-label="Rẽ trái">Trái</button><button id="tcr" aria-label="Rẽ phải">Phải</button><button id="tb">Thắng</button><button id="tg">Ga</button></div>
+ <div id="tc"><div id="joy" aria-label="Cần điều khiển đi bộ"><i></i></div><button id="tcl" aria-label="Rẽ trái">Trái</button><button id="tcr" aria-label="Rẽ phải">Phải</button><button id="tb">Thắng</button><button id="tg">Ga</button></div>
 </div>
 <div id="menu">
- <div><h1>Lái xe Bình Thạnh</h1><p>Phường Thạnh Mỹ Tây, dựng lại từ bản đồ thật.</p></div>
+ <div><h1>Lái xe Bình Thạnh</h1><p>Phường Thạnh Mỹ Tây, dựng lại từ bản đồ thật. Đi bộ, lấy xe, làm nhiệm vụ, né công an.</p></div>
  <fieldset><legend>Xe</legend><div class="seg" id="mv"></div></fieldset>
  <fieldset><legend>Giờ chạy</legend><div class="seg" id="mh"></div></fieldset>
  <fieldset><legend>Điểm xuất phát</legend><div class="seg" id="mp"></div></fieldset>
  <div class="two"><fieldset><legend>Thời tiết</legend><div class="seg" id="mw"></div></fieldset><fieldset><legend>Âm thanh</legend><div class="seg" id="ms"></div></fieldset></div>
  <fieldset><legend>Hình ảnh</legend><div class="seg" id="mq"></div></fieldset><p id="lt2"></p>
- <button id="go">Lên xe</button>
- <details open><summary>Phím điều khiển</summary><dl><dt>W A S D</dt><dd>Ga, thắng, lái (hoặc phím mũi tên)</dd><dt>Space</dt><dd>Thắng gấp</dd><dt>H</dt><dd>Bóp còi, xe máy phía trước sẽ dạt ra</dd><dt>E</dt><dd>Nhận hoặc hủy cuốc</dd><dt>C / V</dt><dd>Đổi góc nhìn / đổi xe</dd><dt>R / M</dt><dd>Đưa xe về đường / phóng to bản đồ</dd><dt>T / N</dt><dd>Tua một giờ / bật tắt mưa</dd><dt>Q / F / L</dt><dd>Xi nhan trái / phải / đèn xe</dd><dt>Kéo chuột</dt><dd>Nhìn xung quanh</dd></dl></details>
+ <button id="go">Vào chơi</button>
+ <details open><summary>Phím điều khiển</summary><dl><dt>W A S D</dt><dd>Lái xe hoặc đi bộ (hoặc phím mũi tên)</dd><dt>F</dt><dd>Lên xe, xuống xe, lấy xe trên đường</dd><dt>Shift</dt><dd>Chạy nhanh khi đi bộ</dd><dt>Space</dt><dd>Thắng gấp, hoặc nhảy khi đi bộ</dd><dt>H</dt><dd>Bóp còi, xe máy phía trước sẽ dạt ra</dd><dt>E</dt><dd>Nhận nhiệm vụ (dấu ! trên bản đồ), nhận hoặc hủy cuốc</dd><dt>C</dt><dd>Đổi góc nhìn</dd><dt>R / M</dt><dd>Đưa xe về đường / phóng to bản đồ</dd><dt>T / N</dt><dd>Tua một giờ / bật tắt mưa</dd><dt>Q / X / L</dt><dd>Xi nhan trái / phải / đèn xe</dd><dt>Kéo chuột</dt><dd>Nhìn xung quanh</dd></dl></details>
+ <details><summary>Cách chơi</summary><p>Tới chỗ có dấu ! vàng để nhận nhiệm vụ. Lấy xe của người khác, tông người hay đâm xe công an sẽ bị truy nã từ 1 đến 5 sao. Muốn thoát thì chạy khuất tầm nhìn một lúc, hoặc ghé điểm S màu xanh để sơn lại xe. Đứng yên cạnh công an là bị bắt. Nhân vật, nhiệm vụ và điểm sơn xe đều hư cấu, không liên quan tới người hay cơ sở có thật.</p></details>
  <details><summary>Nguồn dữ liệu và giới hạn</summary><p>Đường, sông rạch, cầu, metro và đèn giao thông lấy từ © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>. Hình bao nhà từ <a href="https://overturemaps.org">Overture Maps</a> (gồm Google Open Buildings và Microsoft), giấy phép ODbL. Tên quán trên bảng hiệu ở các đường chính lấy từ Overture Maps và OpenStreetMap, gắn lên mặt tiền gần nhất nên có thể lệch số nhà hoặc đã đổi chủ. Chiều cao nhà lấy theo số đo vệ tinh năm 2023 (Google Open Buildings 2.5D), lệch khoảng một tầng; các tòa nhà lớn, cầu, chợ, công viên và nhà ga chỉnh theo ảnh chụp thật từ 2015 đến 06/2026. Khoảng 11.900 căn nhà lấp chỗ bản đồ còn trống, màu sơn, cây xanh, sạp và xe đẩy là ước lượng. Mức phạt mô phỏng theo Nghị định 168/2024, chỉ dùng để chơi.</p></details>
 </div>
 <script type="module" src="js/main.js"></script>
