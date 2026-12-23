@@ -1,5 +1,5 @@
 // Luu va tai tien do: tu luu, ba o luu tay, chuyen tu khoa cu, dat lai cho dung va xe. Noi duy nhat ghi 'van'.
-import { W } from './data.js';
+import { W, cuaLoi } from './data.js';
 import { KINDS, collide } from './player.js';
 import { MISSIONS } from './gta.js';
 import { surf } from './props.js';
@@ -9,7 +9,7 @@ const CAM = new Set(['foot', 'copbike', 'copcar', 'amb']), mau = c => Array.isAr
 // doc mot van da luu: thieu truong nao thi bo truong do, khong bao gio nem loi
 export function doc(o) {
   if (!vat(o)) return null; const n = Math.floor(so(o.n, 0, 0, MISSIONS.length)), money = Math.round(so(o.money, NaN)); if (o.v !== 2) return o.n > 0 || Number.isFinite(money) ? { v: 2, n, money: Number.isFinite(money) ? money : null, hour: 7.5, rain: 0, vt: null, xe: null, m: {}, cu: 1 } : null;
-  const p = o.vt, vt = vat(p) && [p.x, p.z, p.yaw].every(v => typeof v === 'number' && Number.isFinite(v)) && p.x > W.b[0] && p.x < W.b[2] && p.z > W.b[1] && p.z < W.b[3] ? { x: p.x, z: p.z, y: so(p.y, 0, -3, 400), yaw: p.yaw } : null, q = o.xe, xe = vat(q) && typeof q.kind === 'string' && Object.hasOwn(KINDS, q.kind) && !CAM.has(q.kind) ? { kind: q.kind, col: mau(q.col) ? q.col : null, hp: so(q.hp, 100, 0, 100), own: !!q.own, rec: Number.isInteger(q.rec) ? q.rec : null } : null;
+  const p = o.vt, vt = vat(p) && [p.x, p.z, p.yaw].every(v => typeof v === 'number' && Number.isFinite(v)) && p.x > W.wb[0] && p.x < W.wb[2] && p.z > W.wb[1] && p.z < W.wb[3] ? { x: p.x, z: p.z, y: so(p.y, 0, -3, 400), yaw: p.yaw } : null, q = o.xe, xe = vat(q) && typeof q.kind === 'string' && Object.hasOwn(KINDS, q.kind) && !CAM.has(q.kind) ? { kind: q.kind, col: mau(q.col) ? q.col : null, hp: so(q.hp, 100, 0, 100), own: !!q.own, rec: Number.isInteger(q.rec) ? q.rec : null } : null;
   return { v: 2, luc: so(o.luc, 0, 0), choi: so(o.choi, 0, 0), ten: typeof o.ten === 'string' ? o.ten.slice(0, 60) : '', n, money: Number.isFinite(money) ? money : null, hour: o.hour >= 0 && o.hour < 24 ? +o.hour : 7.5, rain: o.rain === 1 ? 1 : 0, vt, xe, m: vat(o.m) ? o.m : {}, cu: o.cu ? 1 : 0 };
 }
 
@@ -39,8 +39,8 @@ export default class Save {
     if (o && o.money !== null) G.money = o.money; else if (!Number.isFinite(G.money)) G.money = 5e6; if (o) gta.done = Math.min(MISSIONS.length, o.n); for (const m of ctx.mods) if (m.load && m !== this) { const d = o?.m?.[m.id]; try { m.load(vat(d) ? d : {}); } catch (e) { console.error(m.id + '.load', e); try { m.load({}); } catch { } } } gta.setStart(); }
   // dat lai cho dung va xe cua van dang giu
   khoiPhuc(o = this.van) { const { P, gta, ctx } = this, { sky, U, opt } = ctx; if (!o || window.claude?.hot?.data?.x !== undefined) return false; sky.hour = o.hour; const mua = opt.rain === 2 ? o.rain : opt.rain === 1 ? 1 : 0; sky.rain = sky.rainT = mua; if (U?.uWet) U.uWet.value = mua; gta.rec = null; gta.own = false; gta.hp = gta.vh = 100; P.inn = null; P.air = P.kd = P.swim = 0;
-    const v = o.vt, x = o.xe, hong = !v || surf(v.x, v.z) === 6 || (surf(v.x, v.z) === 5 && v.y < .5); if (x) { P.set(x.kind, x.col); gta.own = x.own; gta.rec = x.rec; gta.vh = x.hp; } else if (v) P.set('foot'); else { P.set('bike'); gta.own = true; } const c = P.cam;
-    if (hong) { const p = ctx.places[0]; ctx.place(p[1], p[2], undefined, p[3]); } else { P.x = v.x; P.z = v.z; P.yaw = v.yaw; const h = P.ground(v.x, v.z, v.y + .2, {}); P.y = Number.isFinite(h) && h > -2 ? h : 0; P.v = P.steer = P.pitch = P.roll = 0; if (P.K.foot && P.y < 1 && collide(P.x, P.z, P.y, .2, true)) { const q = gta.snap([P.x, P.z], true); P.x = q.x; P.z = q.z; P.y = q.y; } c.ox = c.oy = 0; c.sy = P.yaw; c.py = c.k = undefined; }
+    const v = o.vt, x = o.xe, hong = !v || (W.q2?.hong && !cuaLoi(v.x, v.z)) || surf(v.x, v.z) === 6 || (surf(v.x, v.z) === 5 && v.y < .5 && v.y > -2); if (x) { P.set(x.kind, x.col); gta.own = x.own; gta.rec = x.rec; gta.vh = x.hp; } else if (v) P.set('foot'); else { P.set('bike'); gta.own = true; } const c = P.cam;
+    if (hong) { const p = ctx.places[0]; ctx.place(p[1], p[2], undefined, p[3]); } else { P.x = v.x; P.z = v.z; P.yaw = v.yaw; const h = P.ground(v.x, v.z, v.y + .2, {}); P.y = Number.isFinite(h) && (h > -2 || v.y < -2) ? h : 0; /* duoi -2 la trong ham song */ P.v = P.steer = P.pitch = P.roll = 0; if (P.K.foot && P.y < 1 && collide(P.x, P.z, P.y, .2, true)) { const q = gta.snap([P.x, P.z], true); P.x = q.x; P.z = q.z; P.y = q.y; } c.ox = c.oy = 0; c.sy = P.yaw; c.py = c.k = undefined; }
     if (P.K.foot) c.sy = P.yaw; ctx.ui.layout(); donXe(ctx.traffic, P.x, P.z); return true; }
   onWin() { this.auto(true); } onRevive() { this.auto(true); }
   update(dt) { if ((this.t -= dt) <= 0) { this.t = 10; this.auto(); } }
