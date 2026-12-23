@@ -17,7 +17,7 @@ const stair = (g, f, s0, s1, t, w, y1, col, rail = true) => { const n = Math.rou
 // ================= GA CONG VIEN VAN THANH: khung be tong hai tang, mai ong thep xanh xam, dai kinh giua noc
 function vanThanh(g, Y) {
   const o = [-110.3, 712.7], u = [.7797, -.6262], f = frame(o, u), L = 137.5, W2 = 11, FL = 6.2, box = (s, t, y, l, h, w, k) => { const q = f.Q(s, t); obox(g, q[0], y, q[1], u[0], u[1], l, h, w, c(k)); };
-  STA.vt = { f, L, W2 };
+  STA.vt = { f, L, W2, mep: [[3.62, 0], [-3.62, 1]] }; // mep: cua chan san [lech, so ray], tau.js dung
   const free = (s, t, r) => { for (let k = 0; k < 6; k++) { const q = f.Q(s + Math.cos(k * 1.047) * r, t + Math.sin(k * 1.047) * r); if (surf(q[0], q[1]) === 1) return false; } return true; };
   box(0, 0, FL - .25, 104, .5, 21, 'floor'); box(0, 0, Y - 1.25, L, .5, 21.4, 'conc');
   for (let i = 0; i < 12; i++) { const s = -62.7 + i * 11.4; for (const t of [-7.4, 7.4]) { if (!free(s, t, .8)) continue; box(s, t, (Y - 1.5) / 2, 1.5, Y - 1.4, 1.5, 'conc'); box(s, t, 1.7, 1.62, 3.4, 1.62, 'clad'); if (Math.abs(s) < 52) box(s, t, 8.7, 1.6, 4.4, 1.6, 'clad'); const q = f.Q(s, t); pillars.push([q[0], q[1], 1.05, Y]); }
@@ -25,7 +25,7 @@ function vanThanh(g, Y) {
   for (const e of [-1, 1]) { box(0, e * 10.6, FL - .35, 104, .9, .5, 'conc'); box(0, e * 10.8, Y - .9, L, 1.3, .45, 'conc'); box(0, e * 10.3, FL + .75, 104, 1.1, .12, 'panel'); // tang sanh: lan can, vach kinh lui vao, tran vang
     for (let i = 0; i < 9; i++) { const s = -45.6 + i * 11.4; signQ(f, s, e * 8.4, FL + 2.15, 9.6, 3.2, 2, e); box(s, e * 8.25, FL + 2.1, 9.8, 3.4, .12, 'glass'); }
     box(0, e * 7.15, Y + .55, L - 2, 1.1, 7.3, 'floor'); box(0, e * 10.75, Y + 1.6, L - 1, 1.2, .16, 'panel'); box(0, e * 10.8, Y + 2.24, L - 1, .08, .22, 'steel'); // ke ga
-    for (let i = 0; i < 24; i++) { const s = -58.6 + i * 5.1; box(s, e * 3.62, Y + 1.85, 3.1, 1.5, .16, 'door'); box(s + 2.55, e * 3.62, Y + 1.8, 1.9, 1.4, .1, 'glass'); } }
+  }
   // mai: vo cong + giay ong ngang + dai kinh doc noc
   const R = 11.7, y0 = Y + 2.7, CR = 4.3, H = 66.5, F = a => [Math.cos(a) * R, y0 + Math.sin(a) * CR], N = 16, sh = (s0, s1, a0, a1, k, off = 0) => { const A = F(a0), B = F(a1), m = (a0 + a1) / 2, nx = Math.cos(m) * CR, ny = Math.sin(m) * R, l = Math.hypot(nx, ny), n = [nx / l, ny / l], P = (s, q, d) => { const p = f.Q(s, q[0]); return g.v(p[0], q[1] + off, p[1], f.v[0] * n[0] * d, n[1] * d, f.v[1] * n[0] * d, c(k)); }; g.quad(P(s0, A, 1), P(s0, B, 1), P(s1, B, 1), P(s1, A, 1)); g.quad(P(s1, A, -1), P(s1, B, -1), P(s0, B, -1), P(s0, A, -1)); };
   for (let i = 0; i < N; i++) { const a0 = i / N * Math.PI, a1 = (i + 1) / N * Math.PI, mid = i === 7 || i === 8; for (let j = 0; j < 24; j++) sh(-H + j * H / 12, -H + (j + 1) * H / 12, a0, a1, mid ? (j % 2 ? 'sky' : 'glass') : 'shell', mid ? .16 : 0); }
@@ -40,12 +40,12 @@ function vanThanh(g, Y) {
 // ================= GA TAN CANG: ga tren cao lon nhat tuyen, mai mang trang 9 nhip treo vom thep
 function tanCang(g, Y) {
   const o = [736.3, 434.6], u = [.9923, -.1236], f = frame(o, u), L = 138.6, FL = 6.2, box = (s, t, y, l, h, w, k) => { const q = f.Q(s, t); obox(g, q[0], y, q[1], u[0], u[1], l, h, w, c(k)); };
-  STA.tc = { f, L }; const free = (s, t, r) => { for (let k = 0; k < 6; k++) { const q = f.Q(s + Math.cos(k * 1.047) * r, t + Math.sin(k * 1.047) * r); if (surf(q[0], q[1]) === 1) return false; } return true; };
+  STA.tc = { f, L, mep: [[3.75, 0], [-3.75, 1], [12.1], [-12.1]] }; const free = (s, t, r) => { for (let k = 0; k < 6; k++) { const q = f.Q(s + Math.cos(k * 1.047) * r, t + Math.sin(k * 1.047) * r); if (surf(q[0], q[1]) === 1) return false; } return true; };
   box(0, 0, Y - 1.2, 134, .6, 37, 'conc'); box(0, 0, FL - .3, 118, .6, 34, 'floor');
   for (let i = 0; i < 10; i++) { const s = -64.8 + i * 14.4; for (const t of [-15.4, -5.4, 5.4, 15.4]) { if (!free(s, t, .9)) continue; const q = f.Q(s, t); cyl(g, q[0], q[1], .85, -.1, Y - 1.4, c('conc')); pillars.push([q[0], q[1], 1, Y]); } for (const [y, h] of [[Y - 1.5, 1.5], [FL - .6, 1.1]]) { if (y < 8 && Math.abs(s) > 60) continue; for (const [a, b] of [[-15.4, -5.4], [-5.4, 5.4], [5.4, 15.4]]) arch(g, f, s, a, b, y, .6, h, 1.1, c('conc')); for (const e of [-1, 1]) { const a = f.Q(s, e * 16.8); obox(g, a[0], y - .5, a[1], f.v[0], f.v[1], 2.8, 1, 1.1, c('conc')); } } }
   for (const e of [-1, 1]) { box(0, e * 18.4, Y - .9, 134, 1.4, .5, 'conc'); box(0, e * 18.5, Y + .75, 134, 1.8, .16, 'panel'); box(0, e * 17, FL - .35, 118, .9, .4, 'conc'); // mat ben: tam xam duc lo, o sang vang
     for (let i = 0; i < 8; i++) { const s = -50.4 + i * 14.4; if (i % 3 === 1) { signQ(f, s, e * 16.1, FL + 2.3, 11.6, 3.6, 2, e); box(s, e * 16, FL + 2.3, 12, 3.8, .12, 'glass'); } else for (let k = 0; k < 6; k++) box(s - 5 + k * 2, e * 16.6, FL + 2.4, 1.86, 4.4, .14, 'panel'); }
-    box(0, e * 8.6, Y + .55, 126, 1.1, 7.2, 'floor'); for (const k of [-1, 1]) for (let i = 0; i < 24; i++) { const s = -58.6 + i * 5.1; box(s, e * 8.6 + k * 3.5, Y + 1.85, 3.1, 1.5, .16, 'door'); box(s + 2.55, e * 8.6 + k * 3.5, Y + 1.8, 1.9, 1.4, .1, 'glass'); } }
+    box(0, e * 7.92, Y + .55, 126, 1.1, 8.6, 'floor'); }
   // tang tret dong kin sam mau va nha cho mai trang sat duong (anh 03/2025, anh ve tinh 2026)
   for (const e of [-1, 1]) for (let i = 0; i < 8; i++) { const s = -50.4 + i * 14.4, q = f.Q(s, e * 12.6); if (!free(s, e * 12.6, 1) || !free(s - 6, e * 12.6, .8) || !free(s + 6, e * 12.6, .8)) continue; box(s, e * 12.6, FL / 2 - .4, 13.4, FL - .8, .3, i % 3 === 1 ? 'glass' : 'dark'); for (let k = 0; k < 5; k++) box(s - 5.4 + k * 2.7, e * 12.85, FL / 2 - .4, .3, FL - .8, .25, 'conc'); box(s, e * 13, .5, 13.4, 1, .3, 'conc'); rails.push([f.Q(s - 6.7, e * 12.8)[0], f.Q(s - 6.7, e * 12.8)[1], f.Q(s + 6.7, e * 12.8)[0], f.Q(s + 6.7, e * 12.8)[1], -1, 4]); void q; }
   for (const [s, l] of [[-48.5, 15], [-31, 15]]) if (free(s, 21.4, 2) && free(s - l / 2, 22.6, .6) && free(s + l / 2, 22.6, .6)) { box(s, 21.4, 3.9, l, .28, 4.6, 'memb'); box(s, 19.9, 1.9, l - 1, 3.7, .14, 'glass'); for (const k of [-1, 1]) { box(s + k * (l / 2 - .5), 23.2, 1.9, .22, 3.8, .22, 'memb'); box(s + k * (l / 2 - .5), 21.4, 1.9, .14, 3.7, 3, 'glass'); } }

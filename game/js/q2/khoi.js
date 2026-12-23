@@ -17,7 +17,7 @@ import { napMoc } from './moc/index.js';
 const K = 480, PX = 512, SO = 9, KHONG = () => { };
 const lin = h => { const c = new THREE.Color(h); return [c.r, c.g, c.b]; };
 const bo0 = function () { this.array = null; }; // GPU giữ bản riêng, nhả mảng ở CPU ngay sau khi đẩy lên
-// ảnh biển hiệu quận 2: 12 x 48 ô, CHUNG ô đầu là bảng chung của signAtlas, SON là màu biển như ở đó
+// ảnh biển hiệu quận 2: 12 x 48 ô, CHUNG ô đầu là 60 bảng đầu trong GEN bảng chung của signAtlas (tho.js đánh số theo đó), SON là màu biển như ở đó
 const CHUNG = 60, BC = 12, BR = 48, SON = [['#c1261d', '#fff'], ['#c1261d', '#ffe25a'], ['#0d5cab', '#fff'], ['#f4c51d', '#b81d17'], ['#f5f5f0', '#c1261d'], ['#0f7a45', '#fff'], ['#1c1c1e', '#f4d58a'], ['#e8641b', '#fff'], ['#f5f5f0', '#0d5cab'], ['#5b2a1b', '#f5e6c8'], ['#ffd9e3', '#b0225a'], ['#12343b', '#fff']];
 
 // bản rỗng cho game không có dữ liệu quận 2: mọi lời gọi vẫn hợp lệ
@@ -69,7 +69,7 @@ export class Khoi {
     // bảng hiệu thật của quận 2 nằm ở atlas thứ hai. Cả vùng có hơn một nghìn tên mà ảnh chỉ đủ 516, nên ô cấp theo khối đang nạp (bienKhoi)
     const A = 4096 * this.q.sign, t = this.atlas = new THREE.DataTexture(new Uint8Array(4), 1, 1); t.image = { data: null, width: A, height: A }; t.source.dataReady = false; t.flipY = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.needsUpdate = true; this.renderer.initTexture(t); this.mat.s = signMaterial(t);
     this.bien = new Map(); this.oBien = Array.from({ length: BC * BR - CHUNG }, (_, i) => BC * BR - 1 - i); this.anhBien = new THREE.DataTexture(null, 1, 1); const c = document.createElement('canvas'); c.width = 512; c.height = 128; this.giay = c.getContext('2d', { willReadFrequently: true });
-    { const g = signAtlas(this.q.sign, []), s = g.image.width; for (let i = 0; i < CHUNG; i++) this.veBien(i, i === CHUNG - 1, q => q.drawImage(g.image, i % SGC * s / SGC, Math.floor(i / SGC) * s / SGR, s / SGC, s / SGR, 0, 0, 512, 128)); g.image.width = 1; }
+    { const g = signAtlas(this.q.sign, [], CHUNG / SGC), s = g.image.width / SGC; for (let i = 0; i < CHUNG; i++) this.veBien(i, i === CHUNG - 1, q => q.drawImage(g.image, i % SGC * s, Math.floor(i / SGC) * s / 4, s, s / 4, 0, 0, 512, 128)); g.image.width = 1; }
     this.tho = await THO.tho; for (const T of this.tho) T.nhan = d => this.nhan(T, d);
     this.moc = (await napMoc()).map(m => ({ ...m, on: null, xo: null })); const N = this.KM = { THREE, GB, obox, fillPoly, lin, hash, W, U, elevAt, surf, mat: { dmat: this.mat.d, fmat: this.mat.w, gmat: this.mat.g, wmat: this.mat.n, rmat: this.mat.r, smat: this.mat.s, kinh: this.mat.d } };
     for (const m of this.moc) { try { m.xo = m.xa ? [].concat(m.xa(N) || []).filter(Boolean) : []; for (const v of m.xo) this.scene.add(v); } catch (e) { console.error('mốc ' + m.id, e); m.xo = []; } }

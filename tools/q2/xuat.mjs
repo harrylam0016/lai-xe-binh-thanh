@@ -7,7 +7,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { WB, VUNG, TAT, KHOI, K, O, P, chu, docOsm, un } from './vung.mjs';
+import { WB, VUNG, LOI, TAT, KHOI, K, P, chu, docOsm, un } from './vung.mjs';
 
 const TAY = fileURLToPath(import.meta.url), DAY = path.dirname(TAY), GOC = path.resolve(DAY, '../..');
 export const TAM = path.join(GOC, 'tools/.tam/q2'), CU = path.join(GOC, 'game/data'), RA = path.join(GOC, 'game/data/q2');
@@ -59,26 +59,26 @@ export const rle = g => { const o = []; for (let i = 0; i < g.length;) { let n =
 // lớp theo thứ tự tô, mã raster
 export const LOP = [['g', 4], ['u', 11], ['c', 12], ['w', 5], ['s', 2], ['r', 1], ['m', 3]];
 
+const TRONG = /^(Mái cây xăng|Chỗ trống)$/; // như TRONG trong game/js/props.js: có trong dữ liệu nhà nhưng đi lại được bên dưới
 export function toTrang(k, tr, nha) { // k: các khối { t }, tr: máng hầm hở mới, nha: [[kiểu, vòng (m), mặt tiền]...] của quận 2
   const T = new Trang(WB[0] - LE * CE, WB[1] - LE * CE, (WB[2] - WB[0]) / CE + LE * 2, (WB[3] - WB[1]) / CE + LE * 2), V = L => (L || []).map(p => p.map(un));
-  const M = docMeta(), b = M.b, tatO = new Set(TAT.o.map(q => q.join())), tatB = new Set(TAT.b);
-  // lõi cũ (chỉ cần cho lề của khối sát lõi)
-  const cu = docJ(path.join(CU, 'ground.json')).filter(t => !tatO.has(t.i + ',' + t.j));
-  for (const t of cu) { const x0 = Math.max(b[0], t.i * O), z0 = Math.max(b[1], t.j * O), x1 = Math.min(b[2], (t.i + 1) * O), z1 = Math.min(b[3], (t.j + 1) * O); if (x1 > x0 && z1 > z0) T.to([[[x0, z0], [x1, z0], [x1, z1], [x0, z1]]], 0); }
+  const M = docMeta(), tatO = new Set(TAT.o.map(q => q.join())), tatB = new Set(TAT.b);
+  // lõi (chỉ cần cho lề của khối sát lõi): nền theo hình lõi còn giữ, như buildSurface tô theo W.the
+  const cu = docJ(path.join(CU, 'ground.json')).filter(t => !tatO.has(t.i + ',' + t.j)); for (const p of LOI) T.to(p, 0);
   const O2 = [...cu, ...k.flatMap(h => h.t)];
   for (const t of O2) for (const p of V(t.l)) if (!cu.includes(t)) T.to(p, 0);
   for (const [ten, ma] of LOP) for (const t of O2) for (const p of V(t[ten])) T.to(p, ma);
   for (const p of [...(M.tr || []), ...tr]) T.to(p.map(un), 10);
-  const N = docJ(path.join(CU, 'buildings.json')).filter((_, i) => !tatB.has(i)).map(q => [q[0], un(q[3]), Array.isArray(q[4]) ? q[4] : []]).concat(nha);
-  for (const n of N) if (n[0] !== 9) T.to([n[1]], 6);
-  for (const n of N) T.sanTruoc(...n);
+  const N = docJ(path.join(CU, 'buildings.json')).filter((_, i) => !tatB.has(i)).map(q => [q[0], un(q[3]), Array.isArray(q[4]) ? q[4] : [], TRONG.test(q[5] || '')]).concat(nha);
+  for (const n of N) if (n[0] !== 9 && !n[3]) T.to([n[1]], 6);
+  for (const n of N) T.sanTruoc(n[0], n[1], n[2]);
   return T;
 }
 
 // ---------- địa điểm OSM: cùng luật với build.mjs cũ, chỉ phần quận 2 ----------
 const MA_TOA = /^(?:(?:(?:block|khối|lô|nhà|tháp|toà|tòa|khu)\s*)?[a-z]{0,2}[\s.]?\d{0,3}[a-z]?(?:\s*[-,]\s*|$))+$/i;
 // điểm nhạy cảm (cơ quan công lực, ngoại giao, massage, phòng khám...): không hiện tên trên bản đồ
-const NHAY = (n, k = '') => /^(police|love_hotel|massage|tobacco|childcare|social_facility|nursing_home|doctors|viewpoint)$/.test(k) || /nhà riêng|công an|cảnh vệ|bộ tư lệnh|quân đội|lãnh sự|massage|vape|dưỡng lão|mồ côi/i.test(n);
+export const NHAY = (n, k = '') => /^(police|love_hotel|massage|tobacco|childcare|social_facility|nursing_home|doctors|viewpoint)$/.test(k) || /nhà riêng|công an|cảnh vệ|bộ tư lệnh|quân đội|lãnh sự|massage|vape|dưỡng lão|mồ côi/i.test(n);
 // chữ lấy nguyên từ nguồn có chỗ gõ sai: chỉ sửa chữ, không đổi số thứ tự tên
 const suaDuong = s => s.normalize('NFC').replace(/^(Đương|Dường|Đướng|đường)(?= )/, 'Đường').replace(/^(Hèm|Hem|Hém)(?= )/, 'Hẻm').replace('Nguyễn Địa Lộ', 'Nguyễn Địa Lô');
 const suaDiem = s => s.normalize('NFC').replace(/\p{Extended_Pictographic}\uFE0F?/gu, '').replace(/Qúa/g, 'Quá').replace(/Qùy/g, 'Quỳ').replace('Keò', 'Kèo').replace('Măt', 'Mặt').replace(/\s+/g, ' ').trim();

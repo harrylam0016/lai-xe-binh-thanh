@@ -1,12 +1,14 @@
 // Doc du lieu ban do (cm -> m) va cac ham hinh hoc dung chung.
-// W.b: khung loi Binh Thanh (khong doi); W.wb: khung the gioi; W.q2: phan quan 2 (null = khong co du lieu, chay nhu cu); W.kh: khoi dang dung trong worker (null = loi)
+// W.b: hop bao loi Binh Thanh; W.the: hinh that cua loi (da giac); W.cu: khung phuong cu; W.wb: khung the gioi; W.q2: phan quan 2 (null = khong co du lieu, chay nhu cu); W.kh: khoi dang dung trong worker (null = loi)
 export const W = { roads: [], nodes: [], sig: [], tiles: [], bld: [], names: [], meta: {}, q2: null, kh: null };
 const goc = new URL('../data/', import.meta.url).href; // duong dan tuyet doi: trang va worker nam khac thu muc
 const un = a => { const o = []; let x = 0, z = 0; for (let i = 0; i < a.length; i += 2) { x += a[i]; z += a[i + 1]; o.push([x / 100, z / 100]); } return o; };
-// mot ban ghi roads.json -> canh; chia nho doan cau dai de moi manh nam gon trong khoi
+// so gieo cua tung nha, tung duong (mau tuong, kieu cua, sap, bat tru, ben dung cot dien): thu tu trong tep cong do lech, de them bot nha o mot khu khong lam ca phuong doi dang. M.lech do tools/build.mjs ghi
+const gieo = (n, L = []) => { const g = new Int32Array(n); let j = 0, d = 0; for (let i = 0; i < n; i++) { while (j < L.length && L[j][0] <= i) d = L[j++][1]; g[i] = i + d; } return g; };
+// mot ban ghi roads.json -> canh; o.gi: so gieo, khong dua thi bang so thu tu
 const canh = (r, i, names, o = {}) => {
   const p = un(r.p), cum = [0]; for (let k = 1; k < p.length; k++) cum.push(cum[k - 1] + Math.hypot(p[k][0] - p[k - 1][0], p[k][1] - p[k - 1][1]));
-  return { i, a: r.a, b: r.b, cls: r.c, link: r.k, ow: r.o, lanes: r.l, w: r.w / 100, name: names[r.n], car: !!(r.v & 1), bike: !!(r.v & 2), elev: r.t || 0, dap: !!r.d, h: r.h ? r.h.map(v => v / 100) : null, cut: [r.s[0] / 100, r.s[1] / 100], p, cum, len: cum[cum.length - 1], stop: [null, null], ...o };
+  return { i, gi: i, a: r.a, b: r.b, cls: r.c, link: r.k, ow: r.o, lanes: r.l, w: r.w / 100, name: names[r.n], car: !!(r.v & 1), bike: !!(r.v & 2), elev: r.t || 0, dap: !!r.d, h: r.h ? r.h.map(v => v / 100) : null, cut: [r.s[0] / 100, r.s[1] / 100], p, cum, len: cum[cum.length - 1], stop: [null, null], ...o };
 };
 const noiNut = e => { if (e.link && e.ow) { const a = W.nodes[e.a], b = W.nodes[e.b], p = e.p[0], q = e.p.at(-1); e.slip = Math.hypot(q[0] - b.x, q[1] - b.z) > 1.5 ? 2 : Math.hypot(p[0] - a.x, p[1] - a.z) > 1.5 ? 1 : 0; } W.nodes[e.a].e.push(e); if (e.b !== e.a) W.nodes[e.b].e.push(e); };
 // den giao thong: nhanh vao nga tu qua ngan thi doi vach dung ve doan duong ngay truoc no
@@ -17,20 +19,21 @@ const den = (s, i) => {
 };
 const V2 = L => (L || []).map(p => p.map(un)); // danh sach da giac [vong ngoai, lo...]
 export const docO = t => ({ i: t.i, j: t.j, r: V2(t.r), s: V2(t.s), m: V2(t.m), g: V2(t.g), a: V2(t.a), l: V2(t.l), w: V2(t.w), u: V2(t.u), c: V2(t.c) });
-export const docNha = (b, i) => ({ i, type: b[0], h: b[1] / 10, seed: b[2], p: un(b[3]), f: Array.isArray(b[4]) ? b[4] : [], name: b[5] || '', sn: b[6] === undefined ? undefined : b[6] >> 1, fd: b[6] === undefined ? 0 : b[6] & 1 });
+export const docNha = (b, i, gi = i) => ({ i, gi, type: b[0], h: b[1] / 10, seed: b[2], p: un(b[3]), f: Array.isArray(b[4]) ? b[4] : [], name: b[5] || '', sn: b[6] === undefined ? undefined : b[6] >> 1, fd: b[6] === undefined ? 0 : b[6] & 1 });
 export const docRao = b => ({ k: b[0], h: b[1] / 100, p: un(b[2]) }), docTuyen = un;
 const docPoi = p => ({ x: p[0] / 100, z: p[1] / 100, name: p[2], kind: p[3] }), docCauBo = f => ({ h0: f[0] / 100, h1: f[1] / 100, w: f[2] / 100, k: f[3], p: un(f[4]) });
+const docThe = M => M.the ? M.the.map(p => [un(p)]) : null;
 export async function loadData(onP) {
   let n = 0; const get = async f => { const r = await fetch(goc + f); if (!r.ok) throw Error('Không tải được ' + f); const j = await r.json(); onP(++n / 4); return j; };
   const [meta, roads, ground, bld] = await Promise.all(['meta.json', 'roads.json', 'ground.json', 'buildings.json'].map(get));
   W.pho = await fetch(goc + 'pho.json').then(r => r.ok ? r.json() : null).catch(() => null);
-  const M = Object.assign({}, ...meta); W.meta = M; W.b = M.b; W.tile = M.tile; W.names = M.names; W.trees = M.trees; W.cross = M.cross; W.bus = M.bus; W.poi = M.poi.map(docPoi); W.metro = M.metro.map(un); W.bar = (M.bar || []).map(docRao); W.fb = (M.fb || []).map(docCauBo); W.tr = (M.tr || []).map(p => p.map(un)); W.ward = un(M.ward || []); W.plat = M.plat.map(un); W.isl = (M.isl || []).map(un); W.hx = (M.hx || [0, 0]).map(v => v / 100);
+  const M = Object.assign({}, ...meta); W.meta = M; W.b = M.b; W.tile = M.tile; W.names = M.names; W.trees = M.trees; W.cross = M.cross; W.bus = M.bus; W.poi = M.poi.map(docPoi); W.metro = M.metro.map(un); W.bar = (M.bar || []).map(docRao); W.fb = (M.fb || []).map(docCauBo); W.tr = (M.tr || []).map(p => p.map(un)); W.ward = un(M.ward || []); W.quan = un(M.quan || M.ward || []); W.phuong = (M.phuong || []).map(([n, p]) => [n, un(p)]); W.cu = M.cu || M.b; W.the = docThe(M); W.plat = M.plat.map(un); W.isl = (M.isl || []).map(un); W.hx = (M.hx || [0, 0]).map(v => v / 100);
   for (let i = 0; i < M.node.length; i += 2) W.nodes.push({ x: M.node[i] / 100, z: M.node[i + 1] / 100, e: [] });
-  W.roads = roads.map((r, i) => canh(r, i, M.names));
+  const gD = gieo(roads.length, M.lech?.duong), gN = gieo(bld.length, M.lech?.nha); W.roads = roads.map((r, i) => canh(r, i, M.names, { gi: gD[i] }));
   W.roads.forEach(noiNut);
   W.sig = M.sig.map(den);
   W.tiles = ground.map(docO);
-  W.bld = bld.map(docNha); W.sn = M.sn || []; W.std = M.std || []; W.pit = (M.pit || []).map(q => [q[0], un(q[1])]);
+  W.bld = bld.map((b, i) => docNha(b, i, gN[i])); W.sn = M.sn || []; W.std = M.std || []; W.pit = (M.pit || []).map(q => [q[0], un(q[1])]);
   { const mk = /^Hẻm (152|176|178|132|96|72) Nguyễn Văn Thương|^Hẻm 121 Tân Cảng/; for (const e of W.roads) { const q = e.p[e.p.length >> 1], d1 = Math.hypot(q[0] - 470, q[1] - 40), d2 = Math.hypot(q[0] + 945, q[1] - 1125); e.mk = e.cls === 1 && !e.elev && ((mk.test(e.name) && d1 < 135) || (/^Phan Văn Hân/.test(e.name) && d2 < 120)) ? 1 : 0; if (e.mk) e.car = false; } }
   await napToan(); return W;
 }
@@ -40,21 +43,28 @@ export const ko = (i, j) => (i + 512) * 1024 + j + 512;
 async function napToan() { // ?q2=0: choi rieng ban Binh Thanh cu
   W.wb = W.b; if (/[?&]q2=0/.test(location.search)) return; const t = await fetch(goc + 'q2/toan.json').then(r => r.ok ? r.json() : null).catch(() => null); if (!t?.khoi) return;
   if (t.loi) { const d = [W.nodes.length, W.roads.length, W.names.length, W.bld.length || t.loi[3], W.sn?.length || 0, W.roads.reduce((h, e) => (h * 31 + e.a * 7 + e.b) | 0, 0)]; if (d.some((v, i) => v !== t.loi[i])) { console.error('Dữ liệu quận 2 dựng trên lõi khác (' + t.loi + ' / ' + d + '): chạy lại node tools/q2/build.mjs. Tạm chơi riêng phần lõi.'); return; } }
-  const x = t.tat || {}; W.wb = t.wb; W.q2 = { toan: t, b0: W.b, K: t.k || 480, o: new Set((x.o || []).map(q => ko(...q))), kh: new Set(t.khoi.map(q => ko(...q))), vanh: new Set((t.vanh || []).map(q => ko(...q))), khoi: t.khoi, vung: V2(t.vung), kd: t.kd || [], kn: t.kn || [], n: { node: W.nodes.length, road: W.roads.length, sig: W.sig.length, sn: W.sn?.length || 0, bld: W.bld.length } };
+  const x = t.tat || {}, B = W.b, w = t.wb; W.wb = [Math.min(B[0], w[0]), Math.min(B[1], w[1]), Math.max(B[2], w[2]), Math.max(B[3], w[3])];
+  W.q2 = { toan: t, b0: B, K: t.k || 480, o: new Set((x.o || []).map(q => ko(...q))), lan: new Set((x.lan || []).map(q => ko(...q))), kh: new Set(t.khoi.map(q => ko(...q))), vanh: new Set((t.vanh || []).map(q => ko(...q))), khoi: t.khoi, vung: V2(t.vung), kd: t.kd || [], kn: t.kn || [], n: { node: W.nodes.length, road: W.roads.length, sig: W.sig.length, sn: W.sn?.length || 0, bld: W.bld.length } };
   for (const [i, h] of t.cu || []) { const e = W.roads[i]; if (e && h.length === e.p.length) e.h = h.map(v => v / 100); } // dau cau cu ha doc xuong bo quan 2
   for (const o of W.tiles) if (W.q2.o.has(ko(o.i, o.j))) o.tat = 1; for (const i of x.b || []) if (W.bld[i]) W.bld[i].tat = 1;
-  // vai o cu ve lan ra ngoai khung W.b: cho nao quan 2 dung lai thi cat bo phan lan (Sutherland-Hodgman, khung la hinh loi)
-  const b = W.b, ngoai = r => r.some(([x, z]) => (x < b[0] - .3 || z < b[1] - .3 || x > b[2] + .3 || z > b[3] + .3) && trongVung(x, z)), xen = r => { for (const [k, v, d] of [[0, b[0], 1], [0, b[2], -1], [1, b[1], 1], [1, b[3], -1]]) { const o = []; for (let i = 0; i < r.length; i++) { const p = r[i], q = r[(i + 1) % r.length], A = (p[k] - v) * d >= 0, B = (q[k] - v) * d >= 0; if (A) o.push(p); if (A !== B) { const t = (v - p[k]) / (q[k] - p[k]), s = [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t]; s[k] = v; o.push(s); } } r = o; if (r.length < 3) return []; } return r; };
-  for (const o of W.tiles) if (!o.tat) for (const k of ['r', 's', 'm', 'g', 'a', 'l', 'w']) if (o[k].some(p => ngoai(p[0]))) o[k] = o[k].map(p => ngoai(p[0]) ? p.map(xen).filter(r => r.length > 2) : p).filter(p => p.length);
+  // o giap ranh con dung (o lan, o vat mep hop) co manh ve thoi sang dat quan 2 hon .3 m thi cat bo phan thoi (Sutherland-Hodgman). O lan canh Le Duan, Ton Duc Thang: ranh la mep tay khung phuong cu
+  let b; const ngoai = r => r.some(([x, z]) => trongVung(x, z) && trongVung(x - .3, z) && trongVung(x + .3, z) && trongVung(x, z - .3) && trongVung(x, z + .3)), xen = r => { for (const [k, v, d] of [[0, b[0], 1], [0, b[2], -1], [1, b[1], 1], [1, b[3], -1]]) { const o = []; for (let i = 0; i < r.length; i++) { const p = r[i], q = r[(i + 1) % r.length], A = (p[k] - v) * d >= 0, B = (q[k] - v) * d >= 0; if (A) o.push(p); if (A !== B) { const t = (v - p[k]) / (q[k] - p[k]), s = [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t]; s[k] = v; o.push(s); } } r = o; if (r.length < 3) return []; } return r; };
+  for (const o of W.tiles) { const T = W.tile, x = o.i * T, z = o.j * T, l = W.q2.lan.has(ko(o.i, o.j)); if (o.tat || (!l && x >= B[0] && z >= B[1] && x + T <= B[2] && z + T <= B[3])) continue; b = l ? W.cu : B; for (const k of ['r', 's', 'm', 'g', 'a', 'l', 'w']) if (o[k].some(p => ngoai(p[0]))) o[k] = o[k].map(p => ngoai(p[0]) ? p.map(xen).filter(r => r.length > 2) : p).filter(p => p.length); }
 }
-// diem (x, z) do loi cu dung (true) hay do khoi quan 2 dung (false)
-export const cuaLoi = (x, z) => { const q = W.q2; if (!q) return true; const b = q.b0; return x >= b[0] && x < b[2] && z >= b[1] && z < b[3] ? !q.o.has(ko(Math.floor(x / W.tile), Math.floor(z / W.tile))) : !q.kh.has(ko(Math.floor(x / q.K), Math.floor(z / q.K))); };
+// diem (x, z) do loi cu dung (true) hay do khoi quan 2 dung (false). Ngoai hop bao thi theo khoi; trong hop: o 160 m da tat la cua quan 2, o vua loi vua quan 2 (lan) thi xet theo hinh. Chay duoc trong worker, khong can o dat cua loi
+export const cuaLoi = (x, z) => { const q = W.q2; if (!q) return true; const b = q.b0; if (x < b[0] || x >= b[2] || z < b[1] || z >= b[3]) return !q.kh.has(ko(Math.floor(x / q.K), Math.floor(z / q.K))); const k = ko(Math.floor(x / W.tile), Math.floor(z / W.tile)); return !q.o.has(k) && !(q.lan.has(k) && trongVung(x, z)); };
 // manh hinh tai (x, z) co thuoc phan dang dung khong (moi manh dung dung mot lan)
 export const thuoc = (x, z) => W.kh ? W.kh.cua(x, z) : cuaLoi(x, z);
-export const khoiCo = (x, z) => !!W.q2 && W.q2.kh.has(ko(Math.floor(x / W.q2.K), Math.floor(z / W.q2.K))); // diem nam trong mot khoi co du lieu
-// (x, z) nam trong vung choi quan 2 (da tru loi). Canh xep theo hang 40 m cho nhanh
-let hangV = null; export const trongVung = (x, z) => { const q = W.q2; if (!q) return false; if (!hangV) { hangV = new Map(); for (const p of q.vung) for (const r of p) for (let i = 0, k = r.length - 1; i < r.length; k = i++) { const a = r[i], b = r[k]; if (a[1] !== b[1]) for (let h = Math.floor(Math.min(a[1], b[1]) / 40); h <= Math.floor(Math.max(a[1], b[1]) / 40); h++) { const l = hangV.get(h); l ? l.push(a, b) : hangV.set(h, [a, b]); } } } const l = hangV.get(Math.floor(z / 40)); let c = false; if (l) for (let i = 0; i < l.length; i += 2) { const a = l[i], b = l[i + 1]; if ((a[1] > z) !== (b[1] > z) && x < (b[0] - a[0]) * (z - a[1]) / (b[1] - a[1]) + a[0]) c = !c; } return c; };
+// ham hoi diem trong danh sach da giac V. Canh xep theo hang 40 m cho nhanh
+const xepHang = V => { const H = new Map(); for (const p of V) for (const r of p) for (let i = 0, k = r.length - 1; i < r.length; k = i++) { const a = r[i], b = r[k]; if (a[1] !== b[1]) for (let h = Math.floor(Math.min(a[1], b[1]) / 40); h <= Math.floor(Math.max(a[1], b[1]) / 40); h++) { const l = H.get(h); l ? l.push(a, b) : H.set(h, [a, b]); } } return (x, z) => { const l = H.get(Math.floor(z / 40)); let c = false; if (l) for (let i = 0; i < l.length; i += 2) { const a = l[i], b = l[i + 1]; if ((a[1] > z) !== (b[1] > z) && x < (b[0] - a[0]) * (z - a[1]) / (b[1] - a[1]) + a[0]) c = !c; } return c; }; };
+let oV = null, oT = null; const trongThe = (x, z) => !W.the || (oT ||= xepHang(W.the))(x, z);
+export const trongVung = (x, z) => !!W.q2 && (oV ||= xepHang(W.q2.vung))(x, z); // (x, z) nam trong vung choi quan 2 (da tru loi)
 export const coKhoi = (i, j) => !!W.q2 && W.q2.kh.has(ko(i, j));
+// (x, z) nam trong mep the gioi (cho nguoi choi toi duoc). Khong co quan 2: ca hop W.b nhu cu. Co quan 2: trong hinh loi, trong vung quan 2, hoac phan nen edge.js lap trong hop (khoi 480 m khong thuoc vanh cua canh xa). Goi lan dau phai sau nhanXa (xa.js) vi can W.q2.vanh
+const trongM = (x, z) => { const b = W.q2.b0; return trongThe(x, z) || trongVung(x, z) || (x > b[0] && x < b[2] && z > b[1] && z < b[3] && !W.q2.vanh.has(ko(Math.floor(x / W.q2.K), Math.floor(z / W.q2.K)))); };
+// duong xe cua loi ra khoi mep roi vong vao lai (Hoang Sa quay dau o (-2857, 778)): chua loi rong hon duong 10 m moi ben, neu khong thi tuong chan ngang duong
+const loiRa = () => { const o = []; for (const e of W.roads) { if (e.i >= W.q2.n.road || !e.car) continue; const p = e.p, L = p.map(q => trongM(q[0], q[1])); if (L[0] && L.at(-1) && L.includes(false)) for (let k = 1; k < p.length; k++) if (!L[k] || !L[k - 1]) o.push([...p[k - 1], ...p[k], e.w / 2 + 10]); } return o; };
+let oL = null; export const trongMep = (x, z) => { if (!W.q2) { const b = W.b; return x > b[0] && x < b[2] && z > b[1] && z < b[3]; } return trongM(x, z) || (oL ||= loiRa()).some(([ax, az, bx, bz, r]) => { const dx = bx - ax, dz = bz - az, t = clamp(((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1), 0, 1); return Math.hypot(ax + dx * t - x, az + dz * t - z) < r; }); };
 // cat doan thang a-b thanh cac khuc thuoc phan dang dung (vach dai, dam metro vat ranh)
 export const catThuoc = (a, b, buoc = 2) => { if (!W.q2) return [[a, b]]; const l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.ceil(l / buoc)), o = [], P = t => t === 0 ? a : t === 1 ? b : [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]; let s = -1; for (let i = 0; i <= n; i++) { const q = i < n && thuoc(...P((i + .5) / n)); if (q && s < 0) s = i; if (!q && s >= 0) { o.push([P(s / n), P(i / n)]); s = -1; } } return o; };
 const chiaCau = e => { // chia nho doan cau: 36 m o giua (moi manh nam gon trong mot khoi), 4 m trong 60 m dau cuoi (cho nhanh nhap vao cau khac: lan can xet theo tung manh, manh dai la lan can choc ngang mat cau)
@@ -69,9 +79,9 @@ export function noiQ2() { // goi SAU khi dung xong loi cu
   W.poi = W.poi.concat((t.poi || []).map(docPoi)); W.fb = W.fb.concat((t.fb || []).map(docCauBo)); W.tr = W.tr.concat(V2(t.tr)); W.isl = W.isl.concat((t.isl || []).map(un)); W.pit = (W.pit || []).concat((t.pit || []).map(p => [p[0], un(p[1])])); if (t.metro) W.metro = W.metro.concat(t.metro.map(un)); if (t.plat) W.plat = W.plat.concat(t.plat.map(un));
   W.khu = (t.khu || []).map(k => ({ ...k, p: un(k.p) })); W.ga = t.ga || []; W.cua = t.cua || [];
 }
-export async function napDoThi() { // worker: chi can duong, nut, den, ten; khong nap o dat, nha cu
-  const [meta, roads] = await Promise.all(['meta.json', 'roads.json'].map(f => fetch(goc + f).then(r => r.json()))), M = Object.assign({}, ...meta); Object.assign(W, { meta: M, b: M.b, tile: M.tile, names: M.names, cross: [], bus: [], poi: [], metro: M.metro.map(un), bar: [], fb: [], tr: [], isl: [], sn: M.sn || [], std: [], pit: [], trees: [], pho: null, hx: [1e9, 1e9], plat: [] });
-  for (let i = 0; i < M.node.length; i += 2) W.nodes.push({ x: M.node[i] / 100, z: M.node[i + 1] / 100, e: [] }); W.roads = roads.map((r, i) => canh(r, i, M.names)); W.roads.forEach(noiNut); W.sig = M.sig.map(den); await napToan(); noiQ2(); return W;
+export async function napDoThi() { // worker: chi can duong, nut, den, ten; khong nap o dat, nha cu. Duong van lay so gieo theo lech nhu loadData de cot dien, day dien hai ben ranh khop nhau
+  const [meta, roads] = await Promise.all(['meta.json', 'roads.json'].map(f => fetch(goc + f).then(r => r.json()))), M = Object.assign({}, ...meta); Object.assign(W, { meta: M, b: M.b, the: docThe(M), cu: M.cu || M.b, tile: M.tile, names: M.names, cross: [], bus: [], poi: [], metro: M.metro.map(un), bar: [], fb: [], tr: [], isl: [], sn: M.sn || [], std: [], pit: [], trees: [], pho: null, hx: [1e9, 1e9], plat: [] });
+  for (let i = 0; i < M.node.length; i += 2) W.nodes.push({ x: M.node[i] / 100, z: M.node[i + 1] / 100, e: [] }); const gD = gieo(roads.length, M.lech?.duong); W.roads = roads.map((r, i) => canh(r, i, M.names, { gi: gD[i] })); W.roads.forEach(noiNut); W.sig = M.sig.map(den); await napToan(); noiQ2(); return W;
 }
 // Dãy số lớn dần bằng mảng kiểu, để gom đỉnh. Mảng thường mỗi lần nới bỏ lại một bản cũ, rác lớn ấy V8 giữ tới lần dọn sau nên đội đỉnh bộ nhớ lúc tải. Chỉ có push, length; het() trả mảng vừa khít, dùng một lần
 const noi = ArrayBuffer.prototype.transfer ? (a, n) => new a.constructor(a.buffer.transfer(n * a.BYTES_PER_ELEMENT)) : (a, n) => { const b = new a.constructor(n); b.set(n < a.length ? a.subarray(0, n) : a); return b; };

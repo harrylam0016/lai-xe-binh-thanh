@@ -8,3 +8,4 @@ for q in 'adebc':
         if k not in seen or len(json.dumps(e))>len(json.dumps(seen[k])): seen[k]=e
 json.dump({'osm_base':ts,'elements':list(seen.values())},open('data/osm.json','w'),ensure_ascii=False)
 print(len(seen),ts)
+print('Nho chay: python3 tools/loc.py de bo the lien he truoc khi commit')

@@ -1,10 +1,10 @@
 // Khung noi cac mang choi: nap module, goi theo thu tu, gom goi y va dau ban do, noi cac diem chen vao P, gta. main.js chi goi cac ham o day.
 import { MISSIONS } from './gta.js';
 import { surf } from './props.js';
-import { W, trongVung } from './data.js';
+import { W, trongMep } from './data.js';
 import { collide } from './player.js';
 import * as ARM from './arms.js';
-const TEN = ['fx', 'hud', 'life', 'garage', 'combat', 'npc', 'xe', 'interiors', 'dilai', 'jobs', 'story', 'radio', 'phone', 'bigmap', 'save', 'menu'];
+const TEN = ['fx', 'hud', 'life', 'garage', 'khach', 'combat', 'npc', 'xe', 'interiors', 'dilai', 'jobs', 'story', 'radio', 'phone', 'bigmap', 'save', 'menu'];
 const nap = Promise.all(TEN.map(t => import(`./${t}.js`).catch(e => { console.error('Không nạp được ' + t, e); return null; })));
 export async function lap(ctx) {
   const L = await nap, { P, G, gta, snd, sky } = ctx, mods = ctx.mods = []; gta.thoat.A = ARM; let ht = 0;
@@ -14,11 +14,11 @@ export async function lap(ctx) {
     if (gta.lock <= 0) for (const m of mods) { if (!m.prompts || (own && m !== own) || (P.inn && m.id !== P.inn.own)) continue; for (const p of goi(m, 'prompts') || []) (p.key === 'F' ? F : E).push(p); } ctx.hints.E = gan(E); ctx.hints.F = gan(F); };
   // ---- quan 2 dung theo khoi: dich chuyen tuc thoi thi giu man den toi khi quanh cho moi co mat dat (toi da 7 giay), roi dat lai chan cho khong nam trong nha
   const Q = ctx.khoi, san = (x, z) => !Q?.co || Q.sanSang(x, z), du = (x, z, r = 200) => !Q?.co || Q.quanh(x, z, r).every(q => { const b = Q.kh.get(q[0]); return b && (b.tt >= 4 || b.hong); }); let hen = 0, gh = 0, hs = null;
-  const datLai = () => { if (P.inn || gta.lock > 0) return; if (!san(P.x, P.z)) { hen = 1; return; } hen = 0; if (P.K.foot) { const s = surf(P.x, P.z); if (P.y < 1.5 && P.y > -2 && (s === 5 || s === 6 || s >= 8 || collide(P.x, P.z, P.y + .1, .25, true))) { const q = gta.snap([P.x, P.z], true); P.x = q.x; P.z = q.z; } } const h = P.ground(P.x, P.z, P.y + .3, {}); if (Number.isFinite(h) && (h > -9 || P.y < -2)) P.y = h; };
+  const datLai = () => { if (!Q?.co || P.inn || gta.lock > 0) return; if (!san(P.x, P.z)) { hen = 1; return; } hen = 0; if (P.K.foot) { const s = surf(P.x, P.z); if (P.y < 1.5 && P.y > -2 && (s === 5 || s === 6 || s >= 8 || collide(P.x, P.z, P.y + .1, .25, true))) { const q = gta.snap([P.x, P.z], true); P.x = q.x; P.z = q.z; } } const h = P.ground(P.x, P.z, P.y + .3, {}); if (Number.isFinite(h) && (h > -9 || P.y < -2)) P.y = h; };
   ctx.cho = (x, z, r = 220) => du(x, z, r) ? Promise.resolve() : Promise.race([Q.cho(x, z, r), new Promise(k => setTimeout(k, 7000))]).catch(() => { });
   Q?.khiNap?.((i, j) => { const s = gta.start, K = 480; if (s && !gta.m && Math.floor(s.x / K) === i && Math.floor(s.z / K) === j) gta.setStart(); }); // cho nhan viec o khoi vua nap: do lai cho dung that
   // bien vung choi la tuong vo hinh giua duong: sap toi thi bao mot cau
-  let bg = 0; const sapHet = dt => { if (!W.q2 || (bg -= dt) > 0 || P.inn || gta.lock > 0 || Math.abs(P.v) < 1) return; bg = .4; const k = Math.sign(P.v) * Math.max(12, Math.abs(P.v) * 1.6), x = P.x + Math.sin(P.yaw) * k, z = P.z + Math.cos(P.yaw) * k, b = W.b; if (trongVung(x, z) || (x > b[0] && x < b[2] && z > b[1] && z < b[3])) return; bg = 12; ctx.ui.toast('Phía trước hết vùng chơi, quay đầu nhé', 'info'); };
+  let bg = 0; const sapHet = dt => { if (!W.q2 || (bg -= dt) > 0 || P.inn || gta.lock > 0 || Math.abs(P.v) < 1) return; bg = .4; const k = Math.sign(P.v) * Math.max(12, Math.abs(P.v) * 1.6), x = P.x + Math.sin(P.yaw) * k, z = P.z + Math.cos(P.yaw) * k; if (trongMep(x, z)) return; bg = 12; ctx.ui.toast('Phía trước hết vùng chơi, quay đầu nhé', 'info'); };
   // đứng ở khối chưa tải được (mất mạng, mạng chậm): báo và chỉ cho đi chậm, kẻo chạy xuyên nhà trong cảnh xa; khối tới thì đặt lại chân
   let ct = 0, cb = 0; const choDat = dt => { cb -= dt; if (!Q?.co || P.inn || gta.lock > 0 || surf(P.x, P.z) !== 8 || mods.some(m => m.busy)) { ct = 0; return; } if ((ct += dt) < 1.5) return; hen = 1; if (Math.abs(P.v) > 3) P.v *= .8; if (cb <= 0) { cb = 12; ctx.ui.toast('Mạng chậm, khu này đang tải, chờ chút nhé', 'info'); } };
   ctx.san = san; ctx.choKhoi = () => { if (du(P.x, P.z, 150)) return false; const f = () => ctx.cho(P.x, P.z).then(datLai), c = ctx.hud?.cut; if (!c || c.call(ctx.hud, f, { out: .01, giu: 0 }) === false) f(); return true; };

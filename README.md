@@ -1,6 +1,6 @@
 # Lái xe Bình Thạnh
 
-Game thế giới mở chạy trên trình duyệt, dựng phường Thạnh Mỹ Tây (Bình Thạnh cũ, TP.HCM) và quận 2 cũ từ bản đồ thật, theo hiện trạng tháng 12/2026.
+Game thế giới mở chạy trên trình duyệt, dựng cả quận Bình Thạnh cũ và quận 2 cũ (TP.HCM) từ bản đồ thật, theo hiện trạng tháng 12/2026.
 
 Chơi: https://hdminh.github.io/lai-xe-binh-thanh/
 
@@ -51,6 +51,8 @@ Rồi mở http://localhost:5181 .
 `tools/pho/*.json`, `game/data/pho.json`, `tools/photo.json`, `tools/sat.json`, `game/js/facts.js`: ghi chép bằng mắt khi đối chiếu ảnh đường phố và ảnh vệ tinh trên Google Maps. Không có ảnh nào trong kho này. Phần này không kèm quyền dùng lại, và sẽ được thay dần bằng ảnh tự chụp.
 
 Khu Landmark 81 và Vinhomes Central Park (`game/js/khu81.js`, `l81.js`, `l81san.js`, `cpark.js`, `vinhomes.js`, `loivao.js`) dựng bằng mã theo dữ liệu OpenStreetMap, nhìn theo ảnh trên Wikimedia Commons của Lê Minh Phát, Irene Kuo (CC BY 2.0), Tyto Albatraoz (CC BY 3.0), Mina Nauy, Caogiaan (CC BY-SA 3.0), Joefrance1995, Huỳnh Vĩ Nhơn (CC BY-SA 4.0). Không có ảnh nào trong kho này.
+
+Các trường, chợ, chùa, nhà thờ, cao ốc dựng riêng (`game/js/truong.js`, `caooc.js`, `truongpt.js`, `bachieu.js`, `vanlang.js`, `nhatho.js`) vẽ lại bằng mã theo hình bao OpenStreetMap, nhìn theo ảnh trên Wikimedia Commons, báo và trang của từng nơi. Màu, chi tiết là phỏng theo, có thể khác thực tế. Dự án không liên kết với trường hay đơn vị nào.
 
 Quận 2 (`tools/q2/sua-*.json`, `tools/q2/moc-*.json`, `tools/q2/khu.mjs`, `game/js/q2/moc/*.js`): vị trí bến bãi, sân, công trường và một số công trình đo bằng mắt trên [Esri World Imagery](https://www.arcgis.com/home/item.html?id=10df2279f9684e4a9f6a7f08febac2a9) (Esri, Vantor, Earthstar Geographics và cộng đồng GIS); kiểu khu phố, mặt cắt đường và màu nước xem bằng mắt trên Google Maps; hình dáng công trình theo ảnh báo chí và ảnh trên Wikimedia Commons (phần lớn của Xuanphuocle, CC BY-SA 4.0; Virtual trip, CC BY 4.0); chiều cao tháp theo số công bố, nguồn ghi trong `tools/q2/tai-thap.mjs` và `tools/q2/cong-trinh.json`. Không có ảnh nào trong kho này. Dữ liệu thô rút gọn `data/q2/` không nằm ở nhánh chính, cách lấy lại ghi trong [tools/q2/THIET-KE.md](tools/q2/THIET-KE.md).
 

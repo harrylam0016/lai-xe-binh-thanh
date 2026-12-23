@@ -3,7 +3,7 @@
 Bình Thạnh (gọi là lõi) vẫn dựng một lần lúc mở như trước. Quận 2 cũ, dải nối quận 1 và vành ngoài là phần thêm: chia khối, nạp dần quanh người chơi. Hệ toạ độ chung: mét, x về đông, z về nam, gốc 10.8025, 106.7165. Mặt đất phẳng y = 0, mặt nước y = -1,7: đo trên lưới độ cao DeltaDTM thì 90% đất quận 2 nằm trong 2,2 tới 4,5 m, dốc trung vị 0,07%, nên không dựng gò. Cảm giác địa hình đến từ sông, rạch, bờ, đầm dừa nước, dốc cầu, hầm.
 
 ## 1. Nguyên tắc
-1. **Lõi giữ nguyên.** Quận 2 không sửa `game/data/*.json` của lõi. `?q2=0` trên địa chỉ chơi riêng bản Bình Thạnh, dùng để so hồi quy.
+1. **Lõi giữ nguyên.** Quận 2 không sửa `game/data/*.json` của lõi. `?q2=0` trên địa chỉ chơi riêng bản Bình Thạnh, dùng để so hồi quy: `W.q2` = null thì hình, lời, bản đồ, luật chơi phải y như bản chỉ có Bình Thạnh. Thêm gì cho quận 2 thì để sau điều kiện `W.q2`.
 2. **Khối 480 m** (3 x 3 ô 160 m, 640 x 640 ô raster 0,75 m): khối (i, j) phủ x từ 480i, z từ 480j.
 3. **Ba tầng**: toàn vùng nạp lúc mở (đồ thị đường, đèn, tên, địa điểm); cảnh xa luôn có (nền, khối nhà, khối cây, mốc lớn); khối chi tiết quanh ống kính, dựng trong Web Worker.
 4. **Dùng lại hàm dựng của lõi** (`buildGround`, `buildStreet`, `buildBuildings`...) trong worker. `W.kh` = null là lõi, `W.kh = { i, j, cua(x, z) }` là đang dựng khối: mọi hàm `get(x, z)` trả về thùng rác khi điểm không thuộc khối, nên mỗi mảnh hình thuộc đúng một khối theo vị trí. Đồ gắn cứng của Bình Thạnh chỉ chạy khi `W.kh === null`.
@@ -13,15 +13,16 @@ Bình Thạnh (gọi là lõi) vẫn dựng một lần lúc mở như trước.
 
 ## 2. Ranh giới
 Tính ở `tools/q2/vung.mjs` (chạy trực tiếp để in bảng kiểm, import để dùng).
-- `W.b` = khung lõi. `W.wb` = khung cả thế giới = [-2400, -2400, 10560, 7200] (chặn biên, lưu ván, bản đồ).
-- `cuaLoi(x, z)`: nằm trong `W.b` và ô 160 m chứa điểm không có trong `tat.o`. Còn lại, trong `vung`, là của quận 2.
-- Phần Thảo Điền, Thủ Thiêm nằm sẵn trong khung lõi (bờ đông sông Sài Gòn) do quận 2 dựng lại; ranh chạy theo ô 160 m giữa lòng sông. Chỉ tắt thứ nằm trọn ngoài phần lõi giữ lại; cạnh có dù một điểm trong lõi thì để nguyên tới nút cuối.
+- `W.b` = hộp bao của lõi, KHÔNG phải hình lõi: 10,7 km² trong hộp là vùng quận 2. `W.the` = hình lõi thật (đa giác), `W.cu` = khung phường cũ. `W.wb` = khung cả thế giới, hợp của `toan.wb` và `W.b`, nay là [-3840, -4320, 10560, 7200] (lưu ván, bản đồ).
+- `cuaLoi(x, z)`: ngoài hộp `W.b` thì là của lõi khi khối 480 m chứa điểm không có file. Trong hộp: ô 160 m có trong `tat.o` là của quận 2; ô trong `tat.lan` (vừa của lõi vừa của quận 2, nay 5 ô) thì xét theo `vung`; còn lại là của lõi. Chạy được trong worker. `kiem.mjs` so công thức này với ranh trên lưới 7 m.
+- `trongMep(x, z)`: chỗ người chơi tới được = hình lõi, hoặc `vung`, hoặc phần trong hộp `W.b` mà `edge.js` lót nền (khối 480 m không thuộc vành cảnh xa). Tường vô hình, luật chặn mép, câu nhắc hết vùng chơi, ván lưu đều hỏi hàm này.
+- Phần Thảo Điền, Thủ Thiêm nằm sẵn trong khung phường cũ (bờ đông sông Sài Gòn) do quận 2 dựng lại; ranh chạy theo ô 160 m giữa lòng sông, từ cửa Rạch Chiếc vòng quanh Thanh Đa, Bình Quới tới mép nam hộp lõi. Bờ Bình Quới, Thanh Đa theo lõi, bờ Thảo Điền theo quận 2. Chỉ tắt thứ nằm trọn ngoài phần lõi giữ lại; cạnh có dù một điểm trong lõi thì để nguyên tới nút cuối.
 - Cầu Sài Gòn 1, 2 và cầu Thủ Thiêm: cạnh cũ giữ nguyên tới nút cụt, cạnh mới nối tiếp từ đúng nút đó. Bảy cạnh cũ được hạ dốc khoảng 330 m cuối xuống mặt đất bằng trường `cu`; không áp `cu` thì đầu cầu thành bậc 11 m. 12 nút nối là `NOI`. 12 cạnh cũ có đoạn nằm trên đất quận 2 là `CANH_LO`: vẫn thuộc lõi, quận 2 chỉ tô mặt đường và raster.
 - Dải nối quận 1: Nguyễn Hữu Cảnh, Tôn Đức Thắng, bến Bạch Đằng, miệng hầm Võ Văn Kiệt, một đoạn Bến Vân Đồn, để cầu Ba Son và hầm Thủ Thiêm thành vòng khép kín.
 - Vùng chơi thò theo các cầu Rạch Chiếc, Nam Lý, Xây Dựng, Bà Cua, Phú Mỹ đủ để qua cầu rồi quay đầu. Chỗ đường xe cắt mép ngoài nằm trong `CUA_RA`.
 
 ## 3. Dữ liệu
-**Dựng lại**: `node tools/q2/build.mjs` (5 tới 10 phút, không cần mạng) chạy `xa.mjs --moc`, `duong`, `nen`, `nha`, `xa`, `xuat`, `kiem`, dừng ngay khi một bước hỏng. `--tu=nha` chạy từ một bước, `--chi=xuat,kiem` chỉ chạy các bước đó. Kết quả giữa chừng nằm ở `tools/.tam/q2/`; `Q2_TAM=<thư mục>` đổi chỗ này cho `duong`, `kiem-duong`, `nen` khi thử. Cùng đầu vào thì ra giống từng byte, cuối lần chạy in dấu md5 của cả bộ. Không sửa tay file trong `game/data/q2/`.
+**Dựng lại**: `node tools/q2/build.mjs` (5 tới 10 phút, không cần mạng) chạy `xa.mjs --moc`, `duong`, `nen`, `nha`, `xa`, `xuat`, `kiem`, dừng ngay khi một bước hỏng. `--tu=nha` chạy từ một bước, `--chi=xuat,kiem` chỉ chạy các bước đó, `--ra=<thư mục>` ghi bộ dữ liệu ra chỗ khác để thử. Kết quả giữa chừng nằm ở `tools/.tam/q2/`; `Q2_TAM=<thư mục>` đổi chỗ này cho `duong`, `kiem-duong`, `nen` khi thử. Cùng đầu vào thì ra giống từng byte, cuối lần chạy in dấu md5 của cả bộ. Không sửa tay file trong `game/data/q2/`.
 
 | Đổi gì | Chạy lại từ |
 |---|---|
@@ -47,7 +48,7 @@ Vòng và tuyến nén như của lõi: số nguyên cm, cặp đầu tuyệt đ
 { v:1, loi:[nút, cạnh, tên, nhà, biển, mã nối],  // dấu của lõi lúc dựng (dauLoi trong xuat.mjs)
   wb:[x0,z0,x1,z1] (m), k:480,
   vung:[[vòng ngoài, lỗ...], ...],            // vùng chơi (gồm mặt sông), đã trừ lõi
-  tat:{ o:[[i,j]...], e, b, tr, sig, bar, fb, poi, bus, cross, isl, pit },   // ô 160 m và chỉ số trong các bảng của lõi phải tắt
+  tat:{ o:[[i,j]...], lan:[[i,j]...], e, b, tr, sig, bar, fb, poi, bus, cross, isl, pit },   // ô 160 m quận 2 dựng trọn, ô lẫn hai bên, chỉ số trong các bảng của lõi phải tắt
   khoi:[[i,j]...],                              // các khối có file
   names, node:[x,z,...], roads, sig, cross, bus, poi, sn, fb, tr, isl, pit,   // cùng định dạng meta.json, roads.json, chỉ phần mới
   kd:[...], kn:[...],                           // kiểu đường, kiểu nhà
@@ -81,7 +82,7 @@ Vòng và tuyến nén như của lõi: số nguyên cm, cặp đầu tuyệt đ
 - `l + u + c + w +` máng, hố hầm = trọn phần ô thuộc vùng chơi. `l` nằm DƯỚI đường, vỉa hè, dải, cỏ, bãi nhựa; `r, s, m, g, a, u, c, w` không chồng nhau. Nước cắt dưới đường mặt đất, không cắt dưới cầu.
 - Mã raster: 0 đất, 1 đường, 2 vỉa hè, 3 dải phân cách, 4 cỏ, 5 nước, 6 nhà, 7 sân trước, 9 ngoài vùng, 10 hầm hở, 11 bụi rậm, đầm (đi được, chậm), 12 công trường. `surf()` trả 8 khi khối chưa nạp. Raster tô một lần cho cả thế giới rồi cắt, nên lề hai khối kề luôn khớp. Nhà mốc không có trong raster, mốc tự khai tường.
 - Vật liệu mặt đất (`k` trong ground.js, chỉ quận 2): 9 bụi rậm, đầm; 10 đất công trường; 11 bê tông dốc hầm; 12 bãi nhựa `a`; 13 mặt cầu bê tông mới đổ. Nhựa nằm ngoài vệt làn xe vẫn ra màu lòng đường nhờ `bigRoads` tô theo đa giác `r`.
-- Kiểu nhà: 0 tới 9 như lõi; 10 biệt thự, 11 nhà phố liền kề đồng bộ, 12 tháp có đế (đế và thân là hai bản ghi), 13 nhà xưởng, kho lớn, 14 khung bê tông đang xây.
+- Kiểu nhà trong khối: 0 tới 9 như lõi; từ 10 trở lên khác nghĩa với lõi (ở lõi 10 là nhà do `vinhomes.js` vẽ, 11 là khối của `mocdl.js`): 10 biệt thự, 11 nhà phố liền kề đồng bộ, 12 tháp có đế (đế và thân là hai bản ghi), 13 nhà xưởng, kho lớn, 14 khung bê tông đang xây.
 - Loại cây: 0 tán tròn, 1 thân thẳng cao, 2 tán rộng, 3 cau, cọ, 4 dừa, 5 dừa nước, 6 bụi, 7 cỏ lau, 8 cây vườn, 9 hoa, dây leo.
 - Thứ ghi trong file khối thuộc hẳn khối đó, mã không lọc lại theo vị trí. Thứ ghi trong `toan.json` thì chia theo vị trí. Ô lõi bị `W.b` cắt ngang: khối chỉ xuất phần ngoài khung.
 - Chân dốc cầu: `duong.mjs` trải nhựa dưới gầm dốc tới chỗ mặt dốc cao 1,3 m (`NHUA`), để tường dải phân cách cao 0,9 m không chắn ngang lòng dốc.
@@ -97,7 +98,7 @@ Vòng và tuyến nén như của lõi: số nguyên cm, cặp đầu tuyệt đ
 
 ## 4. Mã trong game (`game/js/q2/`)
 - `khoi.js` quản lý khối. `ctx.khoi`: `cho(x, z, r = 250, hien)` trả Promise khi mọi khối trong bán kính đã có va chạm và raster (`hien`: đã vẽ xong, kể cả mốc); `sanSang(x, z)`; `ghim(x, z, r)`, `boGhim()`; `khiNap(fn)`, `khiGo(fn)`; `daHien(i, j)`. Người chơi xa hơn tầm nạp thì đứng chờ, không rơi.
-- `tho.js` worker; `vat.js` raster, đèn, cây hàng, bờ, container, ảnh đèn đêm; `nha2.js` kiểu nhà 10 tới 14; `mat-dung-*.js` hoạ tiết mặt đứng; `cay.js` cây cỏ; `xa.js`, `xa-thap.js` cảnh xa; `ham.js` lòng hầm sông Sài Gòn; `ve-ban-do.js` bản đồ.
+- `tho.js` worker; `vat.js` raster, đèn, cây hàng, bờ, container, ảnh đèn đêm; `nha2.js` kiểu nhà 10 tới 14; `mat-dung-*.js` hoạ tiết mặt đứng; `cay.js` cây cỏ; `xa.js`, `xa-thap.js` cảnh xa; `ham.js` lòng hầm sông Sài Gòn; `ve-ban-do.js`, `ban-do-lon.js` bản đồ.
 - **File chạy trong worker phải `import` từ `'../three.js'`**, không dùng `'three'`: worker không có import map.
 - **Mốc** `moc/*.js` (danh sách gói ở `moc/index.js`): mảng `{ id, x, z, r, xa(K), gan(K) }`. `K = { THREE, GB, obox, fillPoly, lin, hash, W, U, elevAt, surf, mat }`. `xa` trả vật nhẹ luôn có trong cảnh. `gan` trả `{ o, rails:[[x0,z0,x1,z1,y0,y1]...], cot:[[x,z,r,yTren]...], den:[[x,z,bán kính,[r,g,b],cao chân]...] }`, có thể là hàm sinh: đặt `yield* nghi()` (`moc/nghi.js`) giữa các phần nặng, bước nào quá 2,2 ms thì nhường sang khung sau; ai gọi thẳng `gan` phải chạy `next()` tới hết. Vật liệu khai báo ở đầu module, không tạo trong lúc chơi. Bản gần hiện khi ống kính vào trong `max(r, 300) + 260` m, cất khi xa thêm 200 m, gỡ hẳn khi xa thêm 450 m; hỏi `m.on?.hien` để biết bản gần đang hiện.
 - Biển hiệu: ảnh biển có 516 ô tên, cấp theo khối đang nạp, khối gỡ thì trả ô; hết ô thì tạm dùng bảng chung (đếm ở `khoi.dl.hetBien`).
@@ -111,7 +112,7 @@ Vòng và tuyến nén như của lõi: số nguyên cm, cặp đầu tuyệt đ
 - Không nạp được `toan.json` hoặc không mở được worker thì game vẫn chạy với phần lõi. Ván lưu ở quận 2 lúc đó về điểm mặc định.
 - Khối treo quá 30 giây hoặc lỗi mạng thì 20 giây sau thử lại; người đứng ở khối chưa có đất chỉ đi chậm (`choDat` trong khung.js).
 - Lưới đẩy lên GPU xong là nhả mảng ở CPU, nên mất ngữ cảnh WebGL thì three không dựng lại được: `main.js` lưu ván rồi tải lại trang. Mất lần nữa trong 60 giây, hoặc trình duyệt không trả lại ngữ cảnh, thì hiện nút cho người chơi bấm.
-- Bản đồ nhỏ và lớn dùng chung lớp `BanDo` (`ve-ban-do.js`), vẽ theo ô 480 px, năm mức nét. Đổi định dạng `xa` thì sửa cả `veO`, `nhaXa`, `duongVanh`. Mã `q2-...` của địa danh trong bigmap.js nằm trong ván lưu, đừng đổi.
+- Có quận 2 thì bản đồ nhỏ và lớn dùng chung nền `BanDo` (`ve-ban-do.js`: vẽ dần theo ô 480 px, năm mức nét; `new MiniMap()` trả về lớp này), còn cách vẽ tên, dấu của bản đồ lớn lấy từ `BAN_DO_LON` (`ban-do-lon.js`), gán đè lên hàm cùng tên của `BigMap`. Không có quận 2 thì hai bản đồ chạy mã gốc trong game.js, bigmap.js. Đổi định dạng `xa` thì sửa cả `veO`, `nhaXa`, `duongVanh`. Mã `q2-...` của địa danh trong bigmap.js nằm trong ván lưu, đừng đổi.
 
 ## 5. Ngưỡng
 - Bán kính khối chi tiết: high 620 m, med 520 m, low 380 m; gỡ khi xa hơn thêm 160 m; nạp trước theo hướng chạy.
@@ -141,7 +142,8 @@ Sửa đường xong chạy `node tools/q2/kiem-duong.mjs` (liên thông, giao c
 **Là suy ra, chưa có số công bố**: hình dốc và cao độ giữa nhịp của phần lớn cầu; bề rộng từng làn trong hầm; cao độ cầu Phú Mỹ ở tháp; số sàn các toà đang xây (Narra, Opusk, Midtown); chiều cao toà ghi `nguonH` là W*, T, Q, E trong `cong-trinh.json`; mặt đứng phía không có ảnh của các mốc; chiều cao cẩu, container, bồn dầu ở Cát Lái; cột đèn cầu Thủ Thiêm (theo ảnh 2008 tới 2010); hướng, màu nước, kiểu bờ ở chỗ không ghi trong `bo`.
 
 ## 7. Phần chơi
-- **Chỉ thêm cuối, không chen**: `PLACES` (số thứ tự và mã `'om' + i` nằm trong ván lưu), `MISSIONS`, `RACES` (cuộc số 3 là cuộc đặc biệt, năm cuộc đầu mở quà). Điểm và nhiệm vụ quận 2 chỉ thêm khi có `W.q2`.
+- **Chỉ thêm cuối, không chen**: `PLACES` (Bình Thạnh) và `PLACES2` (quận 2, nối sau), `MISSIONS`, `RACES` (cuộc số 3 là cuộc đặc biệt, năm cuộc đầu mở quà). Điểm và nhiệm vụ quận 2 chỉ thêm khi có `W.q2`. Mã điểm xe ôm nằm trong ván lưu: nơi của Bình Thạnh là `om` + số thứ tự, nơi của quận 2 là `q2-` + số thứ tự đếm riêng trong phần quận 2 (bigmap.js chia bằng `cuaLoi`), nên thêm nơi ở Bình Thạnh không làm lệch mã quận 2.
+- **Lời và luật theo CLAUDE.md**: đội tuần tra hư cấu thay cho công an, đua thu phí dự thi (`phi`), không ghi tên cơ quan. Chỗ được thả ra (`DON2` trong gta.js) là điểm ven đường, cách mọi trụ sở có thật từ 500 m; chỗ ra viện (`VIEN2`) nằm trước bệnh viện nhưng không nêu tên.
 - **Dịch chuyển tức thời** phải nằm trong `hud.cut`: `khung.js` giữ màn đen tới khi khối quanh người nạp xong (tối đa 7 giây) rồi đặt lại chân. Chỗ không qua màn đen thì gọi `ctx.choKhoi()` sau khi đặt `P.x, P.z`.
 - **Đồ thị đường**: `e.lt` bit 1 xe máy, bit 2 ô tô, nghĩa là cạnh nằm trong mạng liền lớn nhất; chỉ có khi có `W.q2`. Xe tự lái không mọc trên đường có `lt` 0. `route()` trả `part` khi đích ở mảnh rời, tuyến chỉ tới chỗ gần nhất.
 - **Mốc cuộc đua** đặt giữa đoạn đường cấp 2 trở lên, đừng đặt ở nút.

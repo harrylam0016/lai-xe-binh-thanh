@@ -8,7 +8,7 @@ const cay = await import('./cay.js'); // nạp trước khi giả document để
 const { veNha } = await import('./nha2.js').catch(e => { console.warn('nha2.js', e); return {}; });
 self.document = { createElement: () => new OffscreenCanvas(1, 1) }; // chỉ để vẽ ảnh cấp đường
 const { W, docO, docNha, docRao, docTuyen, docKhoi, napDoThi, cuaLoi, hash } = await import('../data.js');
-const { GB, buildGround, prepElev, bigRoads, pillars, rails, onB } = await import('../ground.js');
+const { GB, buildGround, prepElev, bigRoadsKhoi, pillars, rails, onB } = await import('../ground.js');
 const { S, surf } = await import('../props.js');
 const { buildStreet } = await import('../street.js');
 const { buildBuildings } = await import('../buildings.js');
@@ -93,7 +93,7 @@ async function dung(i, j) {
   for (const k in day.vat) kq.vat[k] = day.vat[k]; V.cayCoi(kq, f, day); V.doVia(kq, spots); moc('cay');
   // trang va chạm 640 x 640, ảnh cấp đường, ảnh đèn
   const N = V.CANH, tr = gui(new Uint8Array(N * N)); for (let q = 0; q < N; q++) tr.set(trang.subarray((q + V.LE) * V.RONG + V.LE, (q + V.LE) * V.RONG + V.LE + N), q * N);
-  const big = gui(bigRoads([X, Z, X + K, Z + K])), den = gui(V.anhDen(kq.den, X, Z)); moc('anh');
+  const big = gui(bigRoadsKhoi([X, Z, X + K, Z + K])), den = gui(V.anhDen(kq.den, X, Z)); moc('anh');
   const vat = {}; for (const k of TEN) if (kq.vat[k].length) vat[k] = goiVat(kq.vat[k]); for (const c of kq.cay || []) gui(c.m);
   const ra = { k: 'xong', i, j, tr, big, den, vat, cay: kq.cay || [], tg: tuong(kq.cot), ngoi: gui(new Float32Array(kq.ngoi.flat())), quang: gui(new Float32Array(kq.quang.flat())),
     g: goi(g), n: kh.w ? goi(kh.w) : null, bong: kh.bong ? goi(kh.bong) : null, day: [goiDay(day.far), ...day.gan.map(goiDay)].filter(Boolean), xaDay: !!day.far?.i.length, o: [...o.values()].map(q => ({ x: q.x, z: q.z, w: goi(q.w), d: goi(q.d), s: goi(q.s), r: goi(q.r) })) };

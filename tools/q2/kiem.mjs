@@ -8,8 +8,8 @@ import path from 'node:path';
 import zlib from 'node:zlib';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { TAT, KHOI, VANH, K, O, W_B, chu, phanVung, un } from './vung.mjs';
-import { CE, LE, NR, docJ, docMeta, dauLoi } from './xuat.mjs';
+import { TAT, KHOI, VANH, K, O, W_B, WB, chu, phanVung, trongVung, un } from './vung.mjs';
+import { CE, LE, NR, docJ, docMeta, dauLoi, NHAY } from './xuat.mjs';
 import { GON } from './tho.mjs';
 
 const GOC = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..'), CU = path.join(GOC, 'game/data');
@@ -42,10 +42,10 @@ for (const [i, j] of T.khoi) { const f = path.join(RA, 'k', `${i}_${j}.json`); i
   });
   const tatE = new Set(TAT.e); for (const s of T.sig) for (const [c, dau] of s.a) if (!(c >= 0 && c < nE) || tatE.has(c) || ![0, 1].includes(dau)) e('đèn trỏ cạnh ' + c);
   for (const [c, h] of T.cu) if (!roadsCu[c] || un(roadsCu[c].p).length !== h.length) e('cu ' + c);
-  const dai = { o: null, e: roadsCu.length, b: bldCu.length, tr: M.trees.length, sig: M.sig.length, bar: M.bar.length, fb: M.fb.length, poi: M.poi.length, bus: M.bus.length, cross: M.cross.length, isl: M.isl.length, pit: M.pit.length };
+  const dai = { o: null, lan: null, e: roadsCu.length, b: bldCu.length, tr: M.trees.length, sig: M.sig.length, bar: M.bar.length, fb: M.fb.length, poi: M.poi.length, bus: M.bus.length, cross: M.cross.length, isl: M.isl.length, pit: M.pit.length };
   for (const k in dai) if (!Array.isArray(T.tat[k])) e('thiếu tat.' + k); else if (dai[k] !== null && T.tat[k].some(v => !(v >= 0 && v < dai[k]))) e('tat.' + k + ' vượt mảng cũ');
   for (const c of T.cua) if (!(c[1] >= M.sn.length && c[1] < nS) || Math.abs(Math.hypot(c[4], c[5]) - 1) > .01 || chu(c[2], c[3]) !== 2) e('cửa ' + JSON.stringify(c));
-  if (T.kd.some(k => k.cay)) e('kd.cay khác null: hàng cây sẽ trồng hai lần'); for (const p of T.poi) if (chu(p[0] / 100, p[1] / 100) !== 2) e('địa điểm ngoài vùng ' + p[2]);
+  if (T.kd.some(k => k.cay)) e('kd.cay khác null: hàng cây sẽ trồng hai lần'); for (const p of T.poi) if (chu(p[0] / 100, p[1] / 100) !== 2) e('địa điểm ngoài vùng ' + p[2]); else if (NHAY(p[2], p[3])) e('điểm nhạy cảm ' + p[2]); for (const s of T.sn) if (NHAY(s)) e('biển nhạy cảm ' + s);
   let nb = 0, nt = 0;
   for (const k of khoi.values()) {
     const ten = k.i + '_' + k.j, X = k.i * K, Z = k.j * K, xa = p => p.some(q => q[0] < X - 400 || q[0] > X + K + 400 || q[1] < Z - 400 || q[1] > Z + K + 400);
@@ -56,6 +56,14 @@ for (const [i, j] of T.khoi) { const f = path.join(RA, 'k', `${i}_${j}.json`); i
   }
   const G = docJ(path.join(RA, 'moc.json')); if (new Set(G.map(m => m.id)).size !== G.length) e('moc.json trùng id'); for (const m of G) if (![m.x, m.z, m.r].every(Number.isFinite)) e('mốc ' + m.id);
   xong('chỉ số', 'chiso', `nút ${nN}, cạnh ${nE}, tên ${nT}, biển ${nS}, nhà ${nb}, cây lẻ ${nt}, mốc ${G.length}`);
+}
+
+// ---------- ai dựng chỗ nào ----------
+{ // cuaLoi của game (data.js) chỉ có hộp lõi, tat.o, tat.lan, danh sách khối: phải ra đúng ranh của vung.mjs, lệch là chỗ trống hoặc hai lớp chồng nhau. Lưới 7 m
+  const o = new Set(T.tat.o.map(String)), lan = new Set((T.tat.lan || []).map(String)), kh = new Set(T.khoi.map(String)), f = Math.floor; let n = 0;
+  const loi = (x, z) => { if (!(x >= W_B[0] && x < W_B[2] && z >= W_B[1] && z < W_B[3])) return !kh.has(f(x / K) + ',' + f(z / K)); const k = f(x / O) + ',' + f(z / O); return o.has(k) ? false : lan.has(k) ? !trongVung(x, z) : true; };
+  for (let x = WB[0] + 3; x < WB[2]; x += 7) for (let z = WB[1] + 3; z < WB[3]; z += 7) { const c = chu(x, z); if (!c) continue; n++; if (loi(x, z) !== (c === 1)) sai('chu', (c === 1 ? 'lõi bị bỏ ' : 'quận 2 bị coi là lõi ') + x + ',' + z); }
+  xong('chia phần lõi, quận 2 trong game khớp ranh', 'chu', n + ' điểm');
 }
 
 // ---------- diện tích ô ----------
@@ -142,7 +150,9 @@ const trang = new Map();
 // ---------- bản cũ không đổi ----------
 {
   const F = ['tools/build.mjs', ...['meta', 'roads', 'ground', 'buildings'].map(f => `game/data/${f}.json`)]; let ghi = F.length + ' file';
-  try { const s = execFileSync('git', ['-C', GOC, 'status', '--porcelain', '--', ...F], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim(); if (s) sai('cu', s.replace(/\n/g, ', ')); } catch { ghi = 'bỏ qua: không gọi được git'; }
-  xong('build.mjs và bốn file dữ liệu cũ không đổi so với git', 'cu', ghi); void W_B;
+  // đang ghép dở (chưa commit merge) thì lõi phải giống nhánh được ghép vào
+  const git = (...a) => execFileSync('git', ['-C', GOC, ...a], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim(); let so = 'HEAD'; try { so = git('rev-parse', '-q', '--verify', 'MERGE_HEAD'); } catch { /* không ghép */ }
+  try { const s = git('diff', '--name-only', so, '--', ...F); if (s) sai('cu', s.replace(/\n/g, ', ')); } catch { ghi = 'bỏ qua: không gọi được git'; }
+  xong('build.mjs và bốn file dữ liệu lõi không đổi so với git', 'cu', ghi);
 }
 console.log(hong ? `\n${hong} mục HỎNG` : '\nmọi mục đạt'); process.exit(hong ? 1 : 0);

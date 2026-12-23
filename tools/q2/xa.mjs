@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import ClipperLib from 'clipper-lib';
-import { P, K, W_B, KHOI, VANH, VUNG, LOI, docOsm, vongOsm, laNuoc, un, chu, phanVung, phanVanh } from './vung.mjs';
+import { P, K, W_B, KHOI, VANH, VUNG, LOI, TAT, docOsm, vongOsm, laNuoc, un, chu, phanVung, phanVanh } from './vung.mjs';
 import { khuTai } from './khu.mjs';
 import { docNha, docMoc } from './nha.mjs';
 import { docNen } from './nen.mjs';
@@ -114,23 +114,31 @@ export function taoXa({ nen = docNen(), nha = docNha(), bao = () => { } } = {}) 
     for (const n of nenVanh) { if (n.b[0] > x + K || n.b[2] < x || n.b[1] > z + K || n.b[3] < z) continue; const c = giao(n.c, dat); if (!c.length) continue; m[n.q[0]].push(...c); if (n.q[1]) g.mang(daGiac(c).map(p => p.map(q => q.map(fromC))), n.q[2], n.q[1]); }
     for (const t in m) r[t] = m[t].length ? ps(gon(hop(m[t]), 2.5, 150)) : []; r.cay = g.xuat();
   }
-  // nền ngoài cùng: phần không thuộc khối nào, trừ dải nhà nền của edge.js quanh lõi (khung lõi nới 720 m)
+  // nền ngoài cùng: phần không thuộc khối nào, trừ dải nhà nền của edge.js quanh lõi (hộp lõi nới 720 m)
   const phu = hop([...KHOI, ...VANH].flatMap(([i, j]) => vuong(i * K, j * K, i * K + K, j * K + K))), ria = tru(tru(khungN, phu), vuong(W_B[0] - 720, W_B[1] - 720, W_B[2] + 720, W_B[3] + 720)), wR = giao(ria, W), ngoai = { w: ps(gon(wR, 6, 2000)), l: ps(tru(ria, gon(wR, 6, 2000))) };
   bao(`nền ${L.size} khối`);
 
-  // 3. đường ở vành: [rộng dm, cấp | 2 nếu là cầu, tuyến]. Đường trong vùng chơi thì game lấy từ W.roads
+  // 3. đường ở vành: [rộng dm, cấp | 2 nếu là cầu, tuyến]. Đường trong vùng chơi thì game lấy từ W.roads. Bỏ chỗ edge.js lo (có nhà nền), bỏ khúc cầu của lõi thò ra ngoài hình lõi (ground.js dựng trọn cầu)
+  const coK = new Set([...KHOI, ...VANH].map(q => q[0] + ',' + q[1])), cauL = new Map(), o10 = v => floor(v / 10);
+  for (const p of cauLoi()) for (let k = 1; k < p.length; k++) { const a = p[k - 1], b = p[k], n = max(1, Math.ceil(hypot(b[0] - a[0], b[1] - a[1]) / 2)); for (let u = 0; u <= n; u++) { const x = a[0] + (b[0] - a[0]) * u / n, z = a[1] + (b[1] - a[1]) * u / n, q = o10(x) + ',' + o10(z); if (chu(x, z) === 0) (cauL.get(q) || cauL.set(q, []).get(q)).push([x, z]); } }
+  const veO = (v, cau) => {
+    const [x, z] = v; if (chu(x, z) !== 0) return false;
+    if (x > W_B[0] - 720 && x < W_B[2] + 720 && z > W_B[1] - 720 && z < W_B[3] + 720 && !coK.has(floor(x / K) + ',' + floor(z / K))) return false;
+    if (cau) for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) if ((cauL.get(o10(x) + i + ',' + (o10(z) + j)) || []).some(q => hypot(q[0] - x, q[1] - z) < 4)) return false;
+    return true;
+  };
   const duong = []; for (const e of E) {
     const t = e.tags || {}; if (e.type !== 'way' || !e.geometry || t.tunnel === 'yes' || t.area === 'yes') continue; const b = beRong(t); if (!b) continue;
     const p = e.geometry.filter(Boolean).map(q => P(q.lon, q.lat)), xuat = l => { if (l.length < 2) return; const c = l.map(toC); let g = c.length > 3 ? moGian(c, 1.2) : c; if (t.bridge && t.bridge !== 'no') g = g.flatMap((q, i) => { if (!i) return [q]; const a = g[i - 1], n = max(1, round(hypot(q.X - a.X, q.Y - a.Y) / S / 25)); return Array.from({ length: n }, (_, k) => ({ X: a.X + (q.X - a.X) * (k + 1) / n, Y: a.Y + (q.Y - a.Y) * (k + 1) / n })); }); duong.push([round(b[0] * 10), b[1] | (t.bridge && t.bridge !== 'no' ? 2 : 0), g.map(fromC)]); };
-    let l = []; for (let k = 0; k < p.length; k++) { // cắt phần nằm ngoài vùng chơi, chia nhỏ 4 m quanh ranh
-      if (k) { const a = p[k - 1], q = p[k], d = hypot(q[0] - a[0], q[1] - a[1]), n = max(1, Math.ceil(d / 4)), ng = chu(...a) === 0, nq = chu(...q) === 0; if (ng && nq && d < 60) { l.push(q); continue; } for (let u = 1; u <= n; u++) { const v = [a[0] + (q[0] - a[0]) * u / n, a[1] + (q[1] - a[1]) * u / n]; if (chu(...v) === 0 && v[0] > NGOAI[0] && v[0] < NGOAI[2] && v[1] > NGOAI[1] && v[1] < NGOAI[3]) l.push(v); else { xuat(l); l = []; } } } else if (chu(...p[0]) === 0) l.push(p[0]);
+    const cau = t.bridge && t.bridge !== 'no'; let l = []; for (let k = 0; k < p.length; k++) { // cắt phần nằm ngoài vùng chơi, chia nhỏ 4 m quanh ranh
+      if (k) { const a = p[k - 1], q = p[k], d = hypot(q[0] - a[0], q[1] - a[1]), n = max(1, Math.ceil(d / 4)), ng = veO(a, cau), nq = veO(q, cau); if (ng && nq && d < 60) { l.push(q); continue; } for (let u = 1; u <= n; u++) { const v = [a[0] + (q[0] - a[0]) * u / n, a[1] + (q[1] - a[1]) * u / n]; if (veO(v, cau) && v[0] > NGOAI[0] && v[0] < NGOAI[2] && v[1] > NGOAI[1] && v[1] < NGOAI[3]) l.push(v); else { xuat(l); l = []; } } } else if (veO(p[0], cau)) l.push(p[0]);
     } xuat(l);
   }
   caoCau(duong); bao(`đường vành ${duong.length}`);
 
   // 4. hộp nhà: gom theo khối, cao trước thấp sau (game bớt dần nhà thấp khi ra xa)
   const mau = nha.mau, mi = new Map(mau.map((m, k) => [m, k])); if (mau.length > 256) throw Error('bảng màu quá 256');
-  const them = (r, x, z, l, w, a, chan, h, t, m, km) => { const g = -DEM_GOC, cx = x - r.i * K - g, cz = z - r.j * K - g; if (cx < 0 || cz < 0 || cx > 650 || cz > 650 || l < .5 || h < 1) return; r.nha.push([round(cx * 10) * 10, round(cz * 10) * 10, min(65535, max(1, round(l * 5)) * 20), min(65535, max(1, round(w * 5)) * 20), round(a / Math.PI * 256) & 255, round(h * 10), min(255, round(chan)), mi.get(t), mi.get(m) & 31 | km << 5]); };
+  const them = (r, x, z, l, w, a, chan, h, t, m, km) => { const g = -DEM_GOC, cx = x - r.i * K - g, cz = z - r.j * K - g; if (cx < 0 || cz < 0 || cx > 650 || cz > 650 || l < .5 || h < 1 || chu(x, z) === 1) return; r.nha.push([round(cx * 10) * 10, round(cz * 10) * 10, min(65535, max(1, round(l * 5)) * 20), min(65535, max(1, round(w * 5)) * 20), round(a / Math.PI * 256) & 255, round(h * 10), min(255, round(chan)), mi.get(t), mi.get(m) & 31 | km << 5]); };
   // chỗ có mốc dựng tay (moc-*.json) và tháp quận 1 (xa-thap.js) thì không dựng hộp; nha.mjs đã bỏ sẵn, lọc lại phòng khi nha.json cũ hơn file mốc
   const VM = [...docMoc().vong.map(v => v.p), ...XOA].map(p => ({ p, a: min(...p.map(q => q[0])), b: max(...p.map(q => q[0])), c: min(...p.map(q => q[1])), d: max(...p.map(q => q[1])) }));
   const trongMoc = (r, x, z) => { let c = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) if ((r[i][1] > z) !== (r[j][1] > z) && x < (r[j][0] - r[i][0]) * (z - r[i][1]) / (r[j][1] - r[i][1]) + r[i][0]) c = !c; return c; };
@@ -146,10 +154,11 @@ export function taoXa({ nen = docNen(), nha = docNha(), bao = () => { } } = {}) 
   });
   bao(`${nb} hộp nhà, ${nc} lưới cây`); return { json: { v: 1, dem: DEM_GOC, mau, nuoc: nen.nuoc, khoi, duong, ngoai }, bin };
 }
-// Cầu ở vành không có cao độ trong OSM: leo dốc 3,5% từ chỗ chạm đất, cầu ngắn thì thấp, cầu nối từ vùng chơi ra thì lấy đúng cao độ ở ranh.
+const duongLoi = () => { const tat = new Set(TAT.e); return JSON.parse(fs.readFileSync(path.join(GOC, 'game/data/roads.json'), 'utf8')).filter((r, i) => r.h && !tat.has(i)); }, cauLoi = () => duongLoi().map(r => un(r.p));
+// Cầu ở vành không có cao độ trong OSM: leo dốc 3,5% từ chỗ chạm đất, cầu ngắn thì thấp, cầu nối từ vùng chơi hay từ cầu của lõi ra thì lấy đúng cao độ ở chỗ nối.
 // Bỏ đoạn đã có mốc dựng tay (moc-cau.json). Kết quả ghi vào phần tử thứ tư của mỗi cầu: cao độ (dm) từng đỉnh.
 function caoCau(L) {
-  const q2 = JSON.parse(fs.readFileSync(path.join(GOC, 'tools/.tam/q2/duong.json'), 'utf8')).roads.filter(r => r.h), gan = []; for (const r of q2) { const p = un(r.p); for (const k of [0, p.length - 1]) gan.push([...p[k], r.h[k] / 100]); }
+  const q2 = JSON.parse(fs.readFileSync(path.join(GOC, 'tools/.tam/q2/duong.json'), 'utf8')).roads.filter(r => r.h).concat(duongLoi()), gan = []; for (const r of q2) { const p = un(r.p); for (const k of [0, p.length - 1]) gan.push([...p[k], r.h[k] / 100]); }
   const moc = JSON.parse(fs.readFileSync(path.join(GOC, 'tools/q2/moc-cau.json'), 'utf8')).flatMap(m => m.xoa || []), trong = (r, x, z) => { let c = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) if ((r[i][1] > z) !== (r[j][1] > z) && x < (r[j][0] - r[i][0]) * (z - r[i][1]) / (r[j][1] - r[i][1]) + r[i][0]) c = !c; return c; };
   const N = new Map(), kh = p => round(p[0] * 2) + ',' + round(p[1] * 2), nut = p => { const k = kh(p); if (!N.has(k)) N.set(k, { p, e: [], dat: 1e9, cao: 1e9, h: 0 }); return N.get(k); }, C2 = [], datN = new Set();
   for (const l of L) { const p = l[2]; if (!(l[1] & 2)) { for (const q of p) datN.add(kh(q)); continue; } let d = 0; for (let i = 1; i < p.length; i++) d += hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]); const a = nut(p[0]), b = nut(p.at(-1)); a.e.push([b, d]); b.e.push([a, d]); C2.push([l, a, b, d]); }

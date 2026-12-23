@@ -16,7 +16,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import ClipperLib from 'clipper-lib';
-import { P, VUNG, LOI, NOI, CANH_LO, CUA_RA, W_B, chu, docOsm, vongOsm, un } from './vung.mjs';
+import { P, VUNG, LOI, NOI, CANH_LO, chu, docOsm, vongOsm, un } from './vung.mjs';
 import { docTho } from './tho.mjs';
 import { boDau, rong, viaHe, kieuDuong, laHem, BANG_KD } from './kieu-duong.mjs';
 
