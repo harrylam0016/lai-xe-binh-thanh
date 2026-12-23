@@ -6,6 +6,9 @@ const C = h => new THREE.Color(h), K = [ // troi Sai Gon duc nang, chan troi mau
   [-18, '#0c0e17', '#3b2d24', '#3a2a20', '#2c2723', '#8fa5d0', .10, .16], [-6, '#1c2740', '#7a5a50', '#b8744c', '#5a4c50', '#8fa5d0', .12, .40], [0, '#6d7896', '#eda868', '#ffb468', '#e0a27c', '#ff9d58', 1.5, .95],
   [6, '#7a92a8', '#f0cd9c', '#ffd38e', '#f0d2ae', '#ffbd78', 3.1, 1.02], [18, '#6e97b6', '#e6dcc6', '#ffe8bc', '#f8efe0', '#ffe3b6', 3.8, .92], [60, '#6b9ac0', '#dcddd2', '#fff4dc', '#fffaf0', '#fff0d4', 4.4, 1.0]].map(k => [k[0], C(k[1]), C(k[2]), C(k[3]), C(k[4]), C(k[5]), k[6], k[7]]);
 const NC = C('#8d8fa8');
+// Co canh xa quan 2: suong gan giu nhu cu, tan cham hon o xa (con 58% o 1 km, 29% o 1,9 km, 19% o 2,4 km, 8% o 3,6 km; cu la 43, 5, 1, 0) de thay duoc duong chan troi quan 1. Goi truoc khi bien dich vat lieu
+// Lớp khói mù nằm thấp: ống kính lên cao thì nhìn xuống trong hơn (300 m còn 75%, 1200 m còn 55%)
+export function suongXa() { THREE.ShaderChunk.fog_fragment = THREE.ShaderChunk.fog_fragment.replace('float fogFactor = 1.0 - exp( - fogDensity * fogDensity * vFogDepth * vFogDepth );', 'float fogY = max( cameraPosition.y, 1. ) / 500., fogX = fogDensity * vFogDepth * max( .55, ( 1. - exp( - fogY ) ) / fogY ), fogFactor = 1. - exp( - fogX * fogX / sqrt( 1. + 1.6 * fogX * fogX ) );'); }
 export class Sky {
   constructor(renderer, scene, q) {
     this.r = renderer; this.scene = scene; this.hour = 7.5; this.rain = 0; this.rainT = 0; this.sun = new THREE.DirectionalLight(0xffffff, 3); this.sun.castShadow = true; const s = this.sun.shadow; s.mapSize.set(q.shadow, q.shadow); s.camera.near = 10; s.camera.far = 900; s.bias = -.0003; s.normalBias = .06; this.half = 62; Object.assign(s.camera, { left: -this.half, right: this.half, top: this.half, bottom: -this.half }); scene.add(this.sun, this.sun.target);
@@ -15,7 +18,9 @@ export class Sky {
       fragmentShader: `varying vec3 d;uniform vec3 top,hor,glo,clo,dir,uWarm;uniform float t,cov,star,disc;float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}float fb(vec2 p){float a=.5,s=0.;for(int i=0;i<5;i++){s+=a*n(p);p=p*2.03+vec2(3.1,1.7);a*=.5;}return s;}
 void main(){vec3 v=normalize(d);float y=max(v.y,0.);vec3 c=mix(hor,top,pow(smoothstep(0.,.75,y),.55));float s=max(dot(v,dir),0.);c+=glo*(pow(s,6.)*.18+pow(s,60.)*.35)*disc;
 if(v.y>.01){vec2 p=v.xz/(v.y+.12)*1.5+t*.004;float f=fb(p+fb(p*1.7)*.5);float m=smoothstep(1.-cov,1.-cov+.34,f+.18);float lit=clamp((fb(p+dir.xz*.18)-f)*2.2+.55,0.,1.);vec3 cc=mix(clo*.62+hor*.12,clo*1.08+glo*.12*disc,lit);c=mix(c,cc,m*smoothstep(.01,.16,v.y)*.94);if(star>0.){float st=step(.9975,h(floor(v.xz/(v.y+.3)*240.)));c+=st*star*(1.-m)*.7;}}
-c+=glo*smoothstep(.99975,.9999,s)*disc*14.;c=mix(c,hor,smoothstep(.0,-.12,v.y));gl_FragColor=vec4(c*uWarm,1.);}` });
+c+=glo*smoothstep(.99975,.9999,s)*disc*14.;c=mix(c,hor,smoothstep(.0,-.12,v.y));gl_FragColor=vec4(c*uWarm,1.);
+#include <colorspace_fragment>
+}` }); // mức thấp vẽ thẳng ra màn hình: đổi sang sRGB cho trời khớp màu sương, không thì chân trời gãy thành một vạch
     this.dome = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 20), mat); this.dome.frustumCulled = false; this.dome.renderOrder = -10; scene.add(this.dome);
     this.envScene = new THREE.Scene(); const d2 = new THREE.Mesh(this.dome.geometry, mat); d2.frustumCulled = false; this.envScene.add(d2); const gnd = new THREE.Mesh(new THREE.CircleGeometry(50, 20).rotateX(-Math.PI / 2), this.gm = new THREE.MeshBasicMaterial({ color: 0x777777 })); gnd.position.y = -1; this.envScene.add(gnd); this.pm = new THREE.PMREMGenerator(renderer); this.lastEnv = -99;
     // bong do tang xa
@@ -41,4 +46,7 @@ c+=glo*smoothstep(.99975,.9999,s)*disc*14.;c=mix(c,hor,smoothstep(.0,-.12,v.y));
   }
   bakeFar(f, dir) { const c = this.far; this.farPos.copy(f); this.farDir.copy(dir); c.position.copy(f).addScaledVector(dir, 1300); c.up.set(0, 1, 0); c.lookAt(f); c.updateMatrixWorld(); const s = this.scene, hid = [], r = this.r; for (const o of s.children) if (o.visible && !this.casterSet.has(o)) { o.visible = false; hid.push(o); } const vis = this.casters.map(o => o.visible); this.casters.forEach(o => o.visible = true); s.overrideMaterial = this.farMat; const sm = r.shadowMap.autoUpdate, rt = r.getRenderTarget(); r.shadowMap.autoUpdate = false; r.setRenderTarget(this.farRT); r.clear(); r.render(s, c); r.setRenderTarget(rt); r.shadowMap.autoUpdate = sm; s.overrideMaterial = null; hid.forEach(o => o.visible = true); this.casters.forEach((o, i) => o.visible = vis[i]); U.uFarM.value.multiplyMatrices(c.projectionMatrix, c.matrixWorldInverse); U.uFarOn.value = 1; }
   setCasters(a) { this.casters = a; this.casterSet = new Set(a); }
+  // khoi quan 2 nap / go: them bot vat do bong xa roi ve lai anh bong mot lan
+  themCasters(a) { for (const o of a) if (!this.casterSet.has(o)) { this.casterSet.add(o); this.casters.push(o); } this.farPos.x = 1e9; }
+  boCasters(a) { for (const o of a) this.casterSet.delete(o); this.casters = this.casters.filter(o => this.casterSet.has(o)); }
 }

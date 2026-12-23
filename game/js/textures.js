@@ -1,5 +1,5 @@
 // Moi texture trong game deu ve bang canvas luc tai trang: mat tien nha, bien hieu, mat duong, la cay.
-import * as THREE from 'three';
+import * as THREE from './three.js';
 export const rng = s => { let a = (s * 2654435761) >>> 0; return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
 const cv = (w, h = w) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d', { willReadFrequently: true })]; };
 const noiseOver = (g0, w, h, r, amt, cell = 1, a = .5) => { let g = g0; if (cell > 1) { const c = document.createElement('canvas'); c.width = Math.ceil(w / cell); c.height = Math.ceil(h / cell); g = c.getContext('2d'); noiseOver(g, c.width, c.height, r, amt, 1, a); g0.imageSmoothingEnabled = true; g0.imageSmoothingQuality = 'high'; g0.drawImage(c, 0, 0, w, h); return; } for (let y = 0; y < h; y += cell) for (let x = 0; x < w; x += cell) { const v = r(); g.fillStyle = v > .5 ? `rgba(255,255,255,${(v - .5) * amt * a})` : `rgba(0,0,0,${(.5 - v) * amt * a})`; g.fillRect(x, y, cell, cell); } };
@@ -71,6 +71,10 @@ const F = {
   roofN: D => { const { g, r } = D; for (let y = 0; y < 256; y += 16) for (let x = 0; x < 256; x += 16) { const v = 150 + r() * 50; D.box(x, y, 16, 16, `rgb(${v},${v * .45},${v * .3})`); g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(x, y + 13, 16, 3); g.fillRect(x + 14, y, 2, 16); } stain(D, 1.5); },
   roofM: D => { const { g, r } = D; for (let y = 0; y < 256; y += 16) for (let x = 0; x < 256; x += 16) { const v = 178 + r() * 66; D.wall(x, y, 16, 16, `rgb(${v},${v},${v})`); g.fillStyle = 'rgba(0,0,0,.34)'; g.fillRect(x, y + 13, 16, 3); g.fillRect(x + 14, y, 2, 16); } stain(D, 1.6); },
 };
+// Quan 2: moi file export default [{ k:'ten', ve(g, size, rng) }], noi vao CUOI nen chi so lop cu giu nguyen; thieu file thi bo qua.
+// g vua la ngu canh canvas (khung 256 x 256) vua mang san cac ham wall, box, glass, sh va mat na k.
+const THEM = (await Promise.all(['nha', 'thap'].map(k => import(`./q2/mat-dung-${k}.js`).then(m => m.default || []).catch(() => [])))).flat();
+for (const l of THEM) if (l?.k && l.ve && !F[l.k]) F[l.k] = D => { const g = D.g; g.g = g; g.k = D.k; g.r = D.r; g.box = D.box; g.wall = D.wall; g.glass = D.glass; g.sh = D.sh; try { l.ve(g, 256, D.r); } catch (e) { console.error('Lớp mặt đứng ' + l.k, e); } };
 export const FN = Object.keys(F), FI = Object.fromEntries(FN.map((k, i) => [k, i]));
 export const facadeTex = size => arrayTex(size, FN.map(k => F[k]));
 

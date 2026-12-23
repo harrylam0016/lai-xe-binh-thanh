@@ -1,5 +1,5 @@
 // Mo hinh xe va nguoi, dung bang hinh hoc. Huong mat: +z. part: 0 mau co dinh, 1 son xe, 2 ao, 3 non, 4 den pha, 5 den hau, 6/7 xi nhan trai/phai, 8 kinh, 9 kim loai, 10 quan
-import * as THREE from 'three';
+import * as THREE from './three.js';
 import { patch } from './materials.js';
 const M4 = new THREE.Matrix4(), V3 = THREE.Vector3;
 export class MB {
