@@ -27,7 +27,7 @@ export const MISSIONS = [
 const SPRAY = [[-60, -588], [470, 409], [-1003, 1000], [-556, 40]]; // diem son lai xe, chi danh dau tren duong, khong gan voi co so co that
 
 export class Gta {
-  constructor(o) { Object.assign(this, o); this.st = 0; this.ev = 0; this.hp = this.vh = 100; this.cd = {}; this.bt = 0; this.cops = this.traffic.extra; this.parked = this.traffic.parked; this.m = null; this.lock = 0; this.rq = 0; this.t = 0; this.subs = []; const s = this.store.get('gta', {}); this.done = s.n || 0; if (s.money !== undefined) { this.G.money = s.money; this.G.points = s.pts || 12; }
+  constructor(o) { Object.assign(this, o); this.st = 0; this.ev = 0; this.hp = this.vh = 100; this.cd = {}; this.bt = 0; this.cops = this.traffic.extra; this.parked = this.traffic.parked; this.m = null; this.lock = 0; this.rq = 0; this.t = 0; this.subs = []; const s = this.store.get('gta', {}); this.done = s.n || 0; if (s.money !== undefined) this.G.money = s.money;
     const { scene, mat, P, G } = this; this.I = { p0: new Inst(scene, scooter(1, 0), mat, 16), p1: new Inst(scene, scooter(1, 1), mat, 16), cp: new Inst(scene, copBike(1, false), mat, 28), cc: new Inst(scene, copCar(1), mat, 14) };
     this.fl = new THREE.InstancedMesh(new THREE.BoxGeometry(.4, .13, .2), new THREE.MeshBasicMaterial({ toneMapped: false }), 56); this.fl.frustumCulled = false; this.fl.count = 0; for (let i = 0; i < 56; i++) this.fl.setColorAt(i, new THREE.Color(1, 1, 1)); scene.add(this.fl);
     const beam = c => { const m = new THREE.Mesh(new THREE.CylinderGeometry(1.15, 1.15, 9, 24, 1, true).translate(0, 4.5, 0), G.beam.material.clone()); m.material.vertexShader = m.material.vertexShader.replace('/30.', '/9.'); m.material.uniforms = { t: G.beam.material.uniforms.t, c: { value: new THREE.Color(c).multiplyScalar(.42) } }; m.visible = false; scene.add(m); return m; };
@@ -37,7 +37,7 @@ export class Gta {
   snap(p, foot) { if (!foot) { const n = nearest(p[0], p[1], 0, e => e.cls >= 1 && !e.elev && e.bike, 90); if (n) { const t = at(n.e, clamp(n.s, 2, n.e.len - 2)), o = n.e.ow ? n.e.w * .28 : n.e.w * .27 * (n.lat < 0 ? -1 : 1); return { x: t[0] - t[3] * o, z: t[1] + t[2] * o, y: t[4] }; } } const ok = (x, z) => { const v = surf(x, z); return v !== 6 && v !== 5 && v !== 1 && !collide(x, z, .1, .5, true); }; for (let r = 0; r < 26; r += .8) for (let k = 0; k < 16; k++) { const x = p[0] + Math.cos(k * .3927) * r, z = p[1] + Math.sin(k * .3927) * r; if (ok(x, z)) return { x, z, y: surf(x, z) === 2 ? .16 : 0 }; } return { x: p[0], z: p[1], y: 0 }; }
   say(who, text, t = 5.5) { this.subs.push([who, text, t]); }
   big(t, k, s = 2.6) { const e = this.$('big'); e.textContent = t; e.dataset.k = k; e.hidden = false; this.bigT = s; }
-  save() { this.store.set('gta', { n: this.done, money: Math.round(this.G.money), pts: this.G.points }); }
+  save() { this.store.set('gta', { n: this.done, money: Math.round(this.G.money) }); }
   get foot() { return !!this.P.K.foot; }
   setStart() { const m = MISSIONS[this.done]; if (!m) { this.start = null; this.mk.visible = false; return; } this.start = this.snap(m.at, true); this.mk.position.set(this.start.x, this.start.y, this.start.z); this.mk.visible = !this.m; }
   hurt(d) { if (this.lock > 0) return; this.hp -= Math.max(0, d); this.hr = 7; this.fx = .5; if (this.hp <= 0) { this.hp = 0; this.end('dead'); } }

@@ -69,7 +69,7 @@ for (const e of D) {
 const EXTRA = [[10.8076, 106.7164]];
 // ---------- fit widths of parallel carriageways so real medians survive ----------
 { const EXN = JSON.parse(fs.readFileSync(new URL('./extra.json', import.meta.url))).node || []; for (const [x, z, X, Z] of EXN) { let b = null, bd = 3; for (const [id, p] of nodePos) { const d = Math.hypot(p[0] - x, p[1] - z); if (d < bd) { bd = d; b = id; } } if (b !== null) nodePos.set(b, [X, Z]); else console.log('khong thay nut', x, z); } } // EX.node: doi nut duong theo anh chup
-// EX.noway: bo duong noi bo da rao cong; EX.slip: duong nhap / tach cheo ben phai lan chinh; EX.wid: be rong do theo anh ve tinh
+// EX.noway: bo duong noi bo da rao cong; EX.slip: duong nhap / tach cheo ben phai lan chinh; EX.wid, EX.lan: be rong, so lan do theo anh ve tinh
 const EX0 = JSON.parse(fs.readFileSync(new URL('./extra.json', import.meta.url))), GEO = new Map(); { for (const id of [...(EX0.noway || []), ...(EX0.slip || []).flatMap(q => q.drop || [])]) { const i = ways.findIndex(w => w.id === id); if (i < 0) console.log('khong thay duong', id); else ways.splice(i, 1); }
   let nv = -9e5; for (const q of EX0.slip || []) { const [nm, c, X, Z] = q.on; let na = null, d0 = 4; for (const w of ways) for (const id of w.ids) { const p = nodePos.get(id), d = Math.hypot(p[0] - q.a[0], p[1] - q.a[1]); if (d < d0) { d0 = d; na = id; } }
     let b = null, bd = 6; for (const w of ways) { if (w.name !== nm || w.cls !== c || w.link || w.elev) continue; for (let i = 1; i < w.ids.length; i++) { const p = nodePos.get(w.ids[i - 1]), r = nodePos.get(w.ids[i]), dx = r[0] - p[0], dz = r[1] - p[1], t = Math.max(.02, Math.min(.98, ((X - p[0]) * dx + (Z - p[1]) * dz) / (dx * dx + dz * dz || 1))), x = p[0] + dx * t, z = p[1] + dz * t, d = Math.hypot(x - X, z - Z); if (d < bd) { bd = d; b = [w, i, [x, z]]; } } }
@@ -87,7 +87,7 @@ for (const w of corr) {
       L.push(dl); R.push(dr); } }
   const med = a => a.sort((x, y) => x - y)[Math.floor(a.length * .35)] ?? 99; w.hl = med(L); w.hr = med(R);
 }
-for (const w of corr) { const lim = Math.min(w.hl, w.hr); if (lim < 40) { const nw = Math.max(w.lanes * 2.9, Math.min(2 * lim, w.lanes * 3.9 + 1)); w.w0 = w.w; w.w = +nw.toFixed(2); } } for (const w of ways) if (EX0.wid?.[w.id]) w.w = EX0.wid[w.id];
+for (const w of corr) { const lim = Math.min(w.hl, w.hr); if (lim < 40) { const nw = Math.max(w.lanes * 2.9, Math.min(2 * lim, w.lanes * 3.9 + 1)); w.w0 = w.w; w.w = +nw.toFixed(2); } } for (const w of ways) { if (EX0.wid?.[w.id]) w.w = EX0.wid[w.id]; if (EX0.lan?.[w.id]) w.lanes = EX0.lan[w.id]; }
 
 // ---------- graph ----------
 const use = new Map(); for (const w of ways) w.ids.forEach((id, i) => use.set(id, (use.get(id) || 0) + (i === 0 || i === w.ids.length - 1 ? 1 : 2)));
@@ -103,7 +103,14 @@ for (const n of nodes.values()) { if (n.e.length !== 2 || signals.has(n.id)) con
   p.ids = pi.concat(qi.slice(1)); p.a = pa; p.b = qb; qb.e[qb.e.indexOf(q)] = p; n.e = []; dead.add(q); merged++; }
 let E = edges.filter(e => !dead.has(e));
 // ---------- elevations ----------
-for (const e of E) { const g = GEO.get(e.w.id) || e.ids.map(id => nodePos.get(id)); e.pts = g; e.len = g.slice(1).reduce((s, p, i) => s + hyp(p[0] - g[i][0], p[1] - g[i][1]), 0); }
+for (const e of E) e.pts = GEO.get(e.w.id) || e.ids.map(id => nodePos.get(id));
+// cho duong doi mot chieu nhap vao duong hai chieu: OSM chum ca hai chieu vao mot nut, xe hai chieu se dam vao nhau. Tach dau hai nhanh ra dung nua duong cua minh
+{ const at0 = (g, r) => { let a = r ? g.at(-1) : g[0], L = 0; const n = g.length; for (let i = 1; i < n; i++) { const b = r ? g[n - 1 - i] : g[i], l = hyp(b[0] - a[0], b[1] - a[1]); if (L + l > 16) { const t = (16 - L) / l; return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]; } L += l; a = b; } return a; }; let k = 0;
+  for (const n of new Set(E.flatMap(e => [e.a, e.b]))) { const big = E.filter(e => (e.a === n || e.b === n) && e.w.cls >= 2 && !e.w.link), inn = big.filter(e => e.w.ow && e.b === n), out = big.filter(e => e.w.ow && e.a === n), two = big.filter(e => !e.w.ow); if (inn.length !== 1 || out.length !== 1 || two.length !== 1 || [inn[0], out[0], two[0]].some(e => e.w.elev || GEO.has(e.w.id))) continue;
+    const [c, d] = n.p, A = at0(inn[0].pts, 1), B = at0(out[0].pts, 0), T = at0(two[0].pts, two[0].b === n), u = (p => { const l = hyp(...p) || 1; return [p[0] / l, p[1] / l]; }), a = u([A[0] - c, A[1] - d]), b = u([B[0] - c, B[1] - d]), t = u([c - T[0], d - T[1]]); if (a[0] * b[0] + a[1] * b[1] < .5 || (a[0] + b[0]) * t[0] + (a[1] + b[1]) * t[1] < 1) continue;
+    const h = w => Math.min(w, two[0].w.w / 2) / 2, R = [-t[1], t[0]], far = p => hyp(p[0] - c, p[1] - d) > 7.5, hi = h(inn[0].w.w), ho = h(out[0].w.w); const pi = inn[0].pts.slice(0, -1), po = out[0].pts.slice(1); inn[0].pts = [...pi.filter((p, i) => i === 0 || far(p)), [c - R[0] * hi, d - R[1] * hi]]; out[0].pts = [[c + R[0] * ho, d + R[1] * ho], ...po.filter((p, i) => i === po.length - 1 || far(p))]; k++; }
+  console.log('tach dau duong doi', k); }
+for (const e of E) e.len = e.pts.slice(1).reduce((s, p, i) => s + hyp(p[0] - e.pts[i][0], p[1] - e.pts[i][1]), 0);
 { const el = E.filter(e => e.w.elev && !e.w.dip), seen = new Set();
   for (const s of el) { if (seen.has(s)) continue; const comp = [], q = [s]; seen.add(s);
     while (q.length) { const e = q.pop(); comp.push(e); for (const n of [e.a, e.b]) for (const o of n.e) if (o.w.elev && !o.w.dip && !seen.has(o)) { seen.add(o); q.push(o); } }

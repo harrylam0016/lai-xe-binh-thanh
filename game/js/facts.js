@@ -38,8 +38,8 @@ export const darkYard = [[V(38, 10), V(38, -5), V(-4, -7), D(62, 2), D(38, 2), D
 const TD = { 'Xô Viết Nghệ Tĩnh': .06, 'Ung Văn Khiêm': .1, 'Võ Oanh': .12, 'Tân Cảng': .15, 'Nguyễn Văn Thương': .14, 'Nguyễn Gia Trí': .3, 'Đường D5': .3, 'Bạch Đằng': .1, 'Đinh Bộ Lĩnh': .2, 'Bùi Đình Tuý': .2, 'Quốc lộ 13': .1, 'Nguyễn Xí': .15, 'Ngô Tất Tố': .15, 'Nguyễn Văn Lạc': .3, 'Phan Văn Hân': .15, 'Phú Mỹ': .1, 'Phạm Viết Chánh': .35, 'Huỳnh Mẫn Đạt': .35, 'Chu Văn An': .3, 'Nguyễn Cửu Vân': .25, 'Điện Biên Phủ': .75, 'Nguyễn Hữu Cảnh': .4, 'Trường Sa': 1, 'Hoàng Sa': 1, 'Trần Trọng Kim': 1, 'Tầm Vu': .5 };
 export const treeD = n => TD[n] ?? (/^(Hẻm|Đường số)/.test(n) ? .15 : .35);
 export const slim = n => /Trường Sa|Hoàng Sa|Trần Trọng Kim|Tầm Vu/.test(n) || n === 'Điện Biên Phủ'; // cay cao, tan thua
-// khong co cot dien: khu Vinhomes, Saigon Pearl (cap ngam, 03/2026)
-export const noPole = (n, x, z) => ngtN(n, z) || n === 'Trần Trọng Kim' || (x > 255 && z > 600);
+// khong co cot dien: khu Vinhomes, Saigon Pearl (cap ngam, 03/2026); Xo Viet Nghe Tinh phia bac Hang Xanh da ngam hoa (06/2024)
+export const noPole = (n, x, z) => ngtN(n, z) || (n === 'Xô Viết Nghệ Tĩnh' && x > -640 && z < 60 && z > -420) || n === 'Trần Trọng Kim' || (x > 255 && z > 600);
 export const noBigTree = (x, z) => near(x, z, -462, -838, 52); // dao Xo Viet Nghe Tinh / QL13 / Nguyen Xi: co va bui thap (06/2024)
 export const zebras = [['Nguyễn Văn Thương', 556, -136], ['Đinh Bộ Lĩnh', -788, -640], ['Nguyễn Xí', -432, -830], ['Trường Sa', -617, 1602]]; // 05/2026, 05/2024, 02/2015, 03/2026
 
