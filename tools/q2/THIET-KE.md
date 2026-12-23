@@ -81,7 +81,7 @@ Vòng và tuyến nén như của lõi: số nguyên cm, cặp đầu tuyệt đ
 ```
 - `l + u + c + w +` máng, hố hầm = trọn phần ô thuộc vùng chơi. `l` nằm DƯỚI đường, vỉa hè, dải, cỏ, bãi nhựa; `r, s, m, g, a, u, c, w` không chồng nhau. Nước cắt dưới đường mặt đất, không cắt dưới cầu.
 - Mã raster: 0 đất, 1 đường, 2 vỉa hè, 3 dải phân cách, 4 cỏ, 5 nước, 6 nhà, 7 sân trước, 9 ngoài vùng, 10 hầm hở, 11 bụi rậm, đầm (đi được, chậm), 12 công trường. `surf()` trả 8 khi khối chưa nạp. Raster tô một lần cho cả thế giới rồi cắt, nên lề hai khối kề luôn khớp. Nhà mốc không có trong raster, mốc tự khai tường.
-- Vật liệu mặt đất (`k` trong ground.js, chỉ quận 2): 9 bụi rậm, đầm; 10 đất công trường; 11 bê tông dốc hầm; 12 bãi nhựa `a`; 13 mặt cầu bê tông mới đổ. Nhựa nằm ngoài vệt làn xe vẫn ra màu lòng đường nhờ `bigRoads` tô theo đa giác `r`.
+- Vật liệu mặt đất (`k` trong ground.js, chỉ quận 2): 9 bụi rậm, đầm; 10 đất công trường; 11 bê tông dốc hầm; 12 bãi nhựa `a`; 13 mặt cầu bê tông mới đổ. Nhựa nằm ngoài vệt làn xe vẫn ra màu lòng đường nhờ `bigRoadsKhoi` tô theo đa giác `r`.
 - Kiểu nhà trong khối: 0 tới 9 như lõi; từ 10 trở lên khác nghĩa với lõi (ở lõi 10 là nhà do `vinhomes.js` vẽ, 11 là khối của `mocdl.js`): 10 biệt thự, 11 nhà phố liền kề đồng bộ, 12 tháp có đế (đế và thân là hai bản ghi), 13 nhà xưởng, kho lớn, 14 khung bê tông đang xây.
 - Loại cây: 0 tán tròn, 1 thân thẳng cao, 2 tán rộng, 3 cau, cọ, 4 dừa, 5 dừa nước, 6 bụi, 7 cỏ lau, 8 cây vườn, 9 hoa, dây leo.
 - Thứ ghi trong file khối thuộc hẳn khối đó, mã không lọc lại theo vị trí. Thứ ghi trong `toan.json` thì chia theo vị trí. Ô lõi bị `W.b` cắt ngang: khối chỉ xuất phần ngoài khung.
@@ -103,10 +103,10 @@ Vòng và tuyến nén như của lõi: số nguyên cm, cặp đầu tuyệt đ
 - **Mốc** `moc/*.js` (danh sách gói ở `moc/index.js`): mảng `{ id, x, z, r, xa(K), gan(K) }`. `K = { THREE, GB, obox, fillPoly, lin, hash, W, U, elevAt, surf, mat }`. `xa` trả vật nhẹ luôn có trong cảnh. `gan` trả `{ o, rails:[[x0,z0,x1,z1,y0,y1]...], cot:[[x,z,r,yTren]...], den:[[x,z,bán kính,[r,g,b],cao chân]...] }`, có thể là hàm sinh: đặt `yield* nghi()` (`moc/nghi.js`) giữa các phần nặng, bước nào quá 2,2 ms thì nhường sang khung sau; ai gọi thẳng `gan` phải chạy `next()` tới hết. Vật liệu khai báo ở đầu module, không tạo trong lúc chơi. Bản gần hiện khi ống kính vào trong `max(r, 300) + 260` m, cất khi xa thêm 200 m, gỡ hẳn khi xa thêm 450 m; hỏi `m.on?.hien` để biết bản gần đang hiện.
 - Biển hiệu: ảnh biển có 516 ô tên, cấp theo khối đang nạp, khối gỡ thì trả ô; hết ô thì tạm dùng bảng chung (đếm ở `khoi.dl.hetBien`).
 - `thap-bang.js`: trường `don` của từng tháp là khoảng cột mái đón cách tường (m, mặc định 3,4); đường sát tháp đổi thì soi lại.
-- Cầu cạn metro từ x > 1345 do `moc/ga.js` vẽ (`METRO_TU`), lõi vẽ tới đúng mặt cắt đó; đổi số này phải đổi `buildMetro` trong ground.js.
+- Metro: cầu cạn từ x > 1345 do `moc/ga.js` vẽ (`METRO_TU`), lõi vẽ tới đúng mặt cắt đó; đổi số này phải đổi `buildMetro` trong ground.js. Tàu, lịch chạy, toa dùng chung `tau.js`; ba ga quận 2 ghi vào `STA` bằng `dangKyGa(STA, W)`, gọi trước `new Traffic`. `STA[id].ben` là bên mở cửa tàu (1 = trái, ga An Phú có ke giữa), `veCua` là hàm ga tự vẽ cửa chắn, `W.q2.hetRay` là chỗ tàu chạy tới rồi dừng.
 - Cầu, hầm có mốc tự dựng thì khai ở cuối `moc/cau.js`: `KHONG_TRU` (lõi không cắm trụ), `KHONG_DEN` (khối không đặt cột đèn), `HAM` (dốc hầm sông).
 - Cột đèn (`denDuong` trong vat.js) đứng ở dải phân cách hoặc vỉa hè theo `kd.den`; chỗ dải ngăn đã phá thì dời ra vỉa hè ngoài cùng bên phải.
-- Đèn đêm của khối nằm trong cửa sổ lặp 1920 m: muốn thêm đèn thì trả `den` từ mốc, đừng ghi thẳng vào `uLampQ`.
+- Đèn đêm có hai ảnh: `uLamp` cuộn theo người chơi là của lõi, `uLampQ` lặp mỗi 1920 m là của khối. Muốn thêm đèn ở quận 2 thì trả `den` từ mốc, đừng ghi thẳng vào `uLampQ`.
 - `suongXa()` trong sky.js thay đoạn sương của three trước khi biên dịch. Vật liệu tự viết sương riêng phải bỏ qua khi `THREE.ShaderChunk.fog_fragment.includes('sqrt(')`.
 - Biên vùng chơi là tường vô hình `bienVung()` trong xa.js.
 - Không nạp được `toan.json` hoặc không mở được worker thì game vẫn chạy với phần lõi. Ván lưu ở quận 2 lúc đó về điểm mặc định.

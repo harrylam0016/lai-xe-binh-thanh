@@ -222,13 +222,13 @@ function hinhNen(d, KH, duong) {
   for (const k of KH) for (const p of k.w || []) for (const r of p) r.forEach((a, i) => { const q = khoa(a, r[(i + 1) % r.length]); dem.set(q, (dem.get(q) || 0) + 1); }); // cạnh chung của hai mảnh nước (ranh vùng chơi giữa sông) không phải bờ
   // chỗ vành giáp thứ do nơi khác vẽ thì lót một dải thấp hơn 3 cm cho khỏi hở: mép hình lõi (đường chéo, lõi ghi cm, vành ghi dm) .4 m; cạnh khối giáp nền của edge.js (ô 12 m không khớp lưới 480 m, hở tới 6 m) 6,2 m, là nước thì thêm mặt bờ
   const coK = new Set(KH.map(k => ko(k.i, k.j))), giapNen = (k, a, c) => { if (!(a[0] > b[0] - 720 && a[0] < b[2] + 720 && a[1] > b[1] - 720 && a[1] < b[3] + 720)) return null; for (const t of [0, 1]) { const v = a[t] - (t ? k.j : k.i) * K, h = abs(v) < .15 ? -1 : abs(v - K) < .15 ? 1 : 0; if (h && abs(a[t] - c[t]) < .15 && !coK.has(t ? ko(k.i, k.j + h) : ko(k.i + h, k.j))) return t ? [0, h] : [h, 0]; } return null; };
-  const lot = (g2, k, ps, y, e, nuoc) => { for (const p of ps || []) for (const r of p) r.forEach((a, i) => {
-    const c = r[(i + 1) % r.length]; if (trenMep(a, c)) return dai(g2, a, c, .4, y, y, e); const h = giapNen(k, a, c); if (!h) return;
+  const lot = (g2, k, ps, y, e, nuoc, chiMep) => { for (const p of ps || []) for (const r of p) r.forEach((a, i) => {
+    const c = r[(i + 1) % r.length]; if (trenMep(a, c)) return dai(g2, a, c, .4, y, y, e); const h = !chiMep && giapNen(k, a, c); if (!h) return;
     const l = hypot(c[0] - a[0], c[1] - a[1]) || 1, u = (c[0] - a[0]) / l * 6, v = (c[1] - a[1]) / l * 6, A = [a[0] - u, a[1] - v], C = [c[0] + u, c[1] + v]; dai(g2, A, C, 6.2, y, y, e); if (!nuoc) return;
     const s = v * h[0] - u * h[1] > 0 ? -1 : 1, B = (q, y) => g.v(q[0] + h[0] * 6.1, y, q[1] + h[1] * 6.1, -h[0], .2, -h[1], [k.a0, k.a1, 2]), q = [B(A, Y), B(A, -2.1), B(C, -2.1), B(C, Y)]; s > 0 ? g.quad(q[0], q[3], q[2], q[1]) : g.quad(...q);
   }); };
   for (const k of KH) {
-    const e = [k.a0, k.a1, 0], bo = [k.a0, k.a1, 2]; if (k.n) { lot(g, k, k.l, Y - .03, e); lot(n, k, k.w, -1.73, e, 1); } for (const p of k.l || []) fillPoly(g, p, Y, e); for (const p of k.w || []) { fillPoly(n, p, -1.7, e);
+    const e = [k.a0, k.a1, 0], bo = [k.a0, k.a1, 2]; if (k.n) { lot(g, k, k.l, Y - .03, e); lot(n, k, k.w, -1.73, e, 1); } else lot(n, k, k.w, -1.73, [HIEN, HIEN, 0], 0, 1); /* khối trong vùng: khe sợi tóc giữa mặt sông của lõi và của khối, dọc đường ranh chéo ở cửa Rạch Chiếc, luôn hiện */ for (const p of k.l || []) fillPoly(g, p, Y, e); for (const p of k.w || []) { fillPoly(n, p, -1.7, e);
       for (const r of p) for (let i = 0; i < r.length; i++) { const a = r[i], c = r[(i + 1) % r.length]; if (bien(a, c)) continue; const l = hypot(c[0] - a[0], c[1] - a[1]) || 1, x = (c[1] - a[1]) / l, z = -(c[0] - a[0]) / l, s = trongNuoc(p, (a[0] + c[0]) / 2 + x * .4, (a[1] + c[1]) / 2 + z * .4) ? 1 : -1, A = g.v(a[0], Y, a[1], x * s, .2, z * s, bo), A1 = g.v(a[0], -2.1, a[1], x * s, .2, z * s, bo), C1 = g.v(c[0], -2.1, c[1], x * s, .2, z * s, bo), C = g.v(c[0], Y, c[1], x * s, .2, z * s, bo); s > 0 ? g.quad(A, C, C1, A1) : g.quad(A, A1, C1, C); } }
   }
   const NG = [HIEN, HIEN, 4]; for (const p of d.ngoai.l) fillPoly(g, p.map(un), Y, NG); for (const p of d.ngoai.w) fillPoly(n, p.map(un), -1.7, NG);
