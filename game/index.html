@@ -6,7 +6,7 @@
 <meta name="claude:search" content="Game lái xe 3D mô phỏng phường Thạnh Mỹ Tây, Bình Thạnh, Sài Gòn, dựng từ bản đồ thật: Điện Biên Phủ, Ung Văn Khiêm, Nguyễn Gia Trí, Nguyễn Văn Thương, ngã tư Hàng Xanh. Người chơi lái xe tay ga, sedan, taxi hoặc xe buýt, gặp đèn đỏ đếm ngược, kẹt xe giờ cao điểm, mưa, ban đêm, nhận cuốc giao đồ ăn và chở khách. Saigon driving simulator, open world city.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@500;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Be+Vietnam+Pro:wght@500;600;800&family=Grenze+Gotisch:wght@700&display=swap" rel="stylesheet">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js"}}</script>
 <style>
 :root{color-scheme:light;--blue:#123f8c;--ink:#12203a;--paper:#fff;--sun:#ffc21a;--red:#d7261b;--green:#0b8f52;--pad:max(14px,env(safe-area-inset-left))}
@@ -40,70 +40,17 @@ legend{padding:0;margin-bottom:6px;font-weight:600;font-size:14px}
 details{font-size:14px}summary{cursor:pointer;font-weight:600;min-height:32px}
 dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:6px 0 0}dt{font-weight:600}dd{margin:0}
 #menu a{color:var(--blue)}
-#hud{position:fixed;inset:0;pointer-events:none;display:none;padding:calc(14px + env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) calc(14px + env(safe-area-inset-bottom)) var(--pad)}
-body[data-s=play] #hud{display:block}
-.plate{position:absolute;background:var(--blue);color:#fff;border-radius:5px;box-shadow:inset 0 0 0 2px var(--blue),inset 0 0 0 4px #fff;padding:9px 16px;font-weight:800;font-size:19px;line-height:1.2;max-width:min(330px,46vw)}
-#tl{position:absolute;display:flex;flex-direction:column;gap:8px;align-items:flex-start}#tl .plate{position:static}
-#job{background:#fff;border-radius:6px;padding:9px 14px;max-width:min(330px,60vw);box-shadow:0 2px 10px #0004}
-#jt{font-weight:800;font-size:17px;line-height:1.2}#jd{font-size:14px}#jl{font-weight:800;font-variant-numeric:tabular-nums}#jl[data-l="1"]{color:var(--red)}
-#tr{position:absolute;right:max(14px,env(safe-area-inset-right));display:grid;justify-items:end;gap:2px;background:#fff;border-radius:6px;padding:8px 14px;box-shadow:0 2px 10px #0004;font-variant-numeric:tabular-nums;font-size:14px}
-#clk{font-weight:800;font-size:24px;line-height:1.1}#mny{font-weight:600}
-#sig{position:absolute;left:50%;translate:-50%;display:flex;align-items:center;gap:12px;background:#0d1117;border-radius:10px;padding:8px 16px;color:#fff}
-#sig i{width:26px;height:26px;border-radius:50%}
-#sig b{font-size:34px;line-height:1;font-weight:800;font-variant-numeric:tabular-nums;min-width:1.3em;text-align:center}
-#sig[data-c="0"] i{background:#ff3b2d}#sig[data-c="0"] b{color:#ff6257}#sig[data-c="1"] i{background:#ffb400}#sig[data-c="1"] b{color:#ffc53a}#sig[data-c="2"] i{background:#19d37b}#sig[data-c="2"] b{color:#3fe597}
-#map{position:absolute;left:var(--pad);bottom:calc(14px + env(safe-area-inset-bottom));width:200px;height:200px;border-radius:50%;box-shadow:0 0 0 4px #fff,0 3px 14px #0006}
-.big #map{width:min(560px,80vw);height:min(560px,70vh);border-radius:10px}
-#sp{position:absolute;right:max(18px,env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:14px;color:#fff;text-shadow:0 2px 8px #000a}
-#spd{font-size:76px;font-weight:800;line-height:.9;font-variant-numeric:tabular-nums}
-#sp small{display:block;font-size:15px;text-align:right}
-#lim{width:50px;height:50px;border-radius:50%;background:#fff;border:6px solid var(--red);color:#111;display:grid;place-content:center;font-weight:800;font-size:18px;text-shadow:none}
-#toasts{position:absolute;left:50%;translate:-50%;top:calc(84px + env(safe-area-inset-top));display:grid;gap:6px;justify-items:center;width:min(560px,92vw)}
-.toast{background:#fff;border-radius:6px;padding:9px 16px;font-weight:600;text-align:center;box-shadow:0 2px 12px #0005;transition:opacity .35s}
-.toast.bad{background:var(--red);color:#fff}.toast.good{background:var(--green);color:#fff}.toast.out{opacity:0}
-#fps{position:absolute;right:14px;top:120px;background:#000a;color:#fff;font-size:13px;padding:3px 8px;border-radius:4px}
-#bt{position:absolute;right:max(14px,env(safe-area-inset-right));top:calc(112px + env(safe-area-inset-top));display:grid;gap:6px;justify-items:end}
-#bt button{pointer-events:auto;min-height:44px;padding:0 14px;border-radius:6px;background:#ffffffe8;font-weight:600;font-size:14px;box-shadow:0 1px 6px #0003}
-#be{background:var(--sun)!important}
-#tc{display:none}
-#tc button{position:absolute;pointer-events:auto;touch-action:none;width:78px;height:78px;border-radius:50%;background:#ffffffd0;font-weight:800;font-size:15px}
-#tc button.on{background:var(--sun)}
-#rc{position:absolute;right:max(14px,env(safe-area-inset-right));top:calc(14px + env(safe-area-inset-top));display:flex;flex-direction:column;gap:8px;align-items:flex-end}#rc>#tr,#rc>#bt{position:static}
-#stars{font-size:21px;line-height:1.1;color:#d7261b;letter-spacing:1px}#stars.dim{opacity:.35}
-.bar{width:104px;height:7px;border-radius:4px;background:#d9dee8;overflow:hidden;margin-top:4px}.bar i{display:block;height:100%;width:100%;background:var(--green)}#vhw i{background:#2f6fd0}.bar i[data-l="1"]{background:var(--red)}
-.bars{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:600}.bars .bar{margin:0}
-#act{position:absolute;left:50%;translate:-50%;bottom:calc(112px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:9px;background:#0d1117e6;color:#fff;border-radius:7px;padding:8px 15px;font-weight:600;font-size:16px}#act[hidden]{display:none}#act.bad{background:var(--red)}
-#act kbd{font:800 15px/1 inherit;font-family:inherit;background:var(--sun);color:#111;border-radius:4px;padding:5px 9px}
-#sub{position:absolute;left:50%;translate:-50%;bottom:calc(34px + env(safe-area-inset-bottom));width:min(620px,56vw);text-align:center;color:#fff;font-size:18px;font-weight:600;line-height:1.35;text-shadow:0 1px 3px #000,0 0 10px #000c}#sub b{color:var(--sun)}
-#big{position:absolute;left:0;right:0;top:34%;text-align:center;color:#fff;font-weight:800;font-size:clamp(34px,7vw,84px);line-height:1.05;padding:0 16px;text-shadow:0 3px 18px #000b}#big[data-k=bust],#big[data-k=dead]{color:#ff5247}#big[data-k=win],#big[data-k=go]{color:var(--sun)}
-.foot #sp,.foot #tcl,.foot #tcr{display:none}#joy{display:none;position:absolute;left:18px;bottom:26px;width:128px;height:128px;border-radius:50%;background:#ffffff4d;box-shadow:inset 0 0 0 3px #ffffffb0;pointer-events:auto;touch-action:none}#joy i{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px;border-radius:50%;background:#ffffffe0}
-@media (pointer:coarse){.foot #joy{display:block}#act{bottom:calc(158px + env(safe-area-inset-bottom));font-size:15px}#sub{font-size:15px;width:min(560px,92vw);bottom:auto;top:58%}.foot #bh,.foot #br,.foot #bl{display:none}.bar{width:74px}}
-@media (pointer:coarse) and (orientation:portrait){.foot #map{bottom:calc(172px + env(safe-area-inset-bottom))}#act{bottom:calc(268px + env(safe-area-inset-bottom))}#sub{top:52%}#big{top:41%}}
-@media (pointer:coarse) and (orientation:landscape){#sub{top:auto;bottom:calc(136px + env(safe-area-inset-bottom));width:44vw}#act{bottom:calc(200px + env(safe-area-inset-bottom))}}
-@media (pointer:coarse){#tc{display:block}#tl .plate{font-size:16px}#tl{max-width:42vw}#map{width:112px;height:112px}
- #tb{right:112px;bottom:26px}#tg{right:16px;bottom:44px;width:92px!important;height:92px!important}#tcl{left:16px;bottom:34px}#tcr{left:106px;bottom:34px}
- #spd{font-size:46px}#lim{width:40px;height:40px;border-width:5px;font-size:15px}#bt{top:calc(126px + env(safe-area-inset-top))}}
-@media (pointer:coarse) and (orientation:portrait){#map{bottom:calc(140px + env(safe-area-inset-bottom))}#sp{bottom:150px}#toasts{left:14px;translate:none;top:calc(178px + env(safe-area-inset-top));width:calc(100vw - 150px);justify-items:start}.toast{text-align:left}#job{max-width:calc(100vw - 160px)}#tl{max-width:calc(100vw - 160px)}}
-@media (pointer:coarse) and (orientation:landscape){#map{left:50%;translate:-50%}#sp{right:auto;left:calc(50% + 76px);bottom:20px}#tr{display:flex;align-items:baseline;gap:14px}#clk{font-size:19px}#bt{top:calc(66px + env(safe-area-inset-top));grid-auto-flow:column;grid-template-rows:repeat(3,auto)}#toasts{top:calc(74px + env(safe-area-inset-top));width:max(210px,calc(100vw - 620px))}#job{max-width:270px}}
-@media (pointer:coarse) and (max-width:384px){#tc button{width:70px;height:70px}#tcl{left:10px}#tcr{left:86px}#tb{right:104px}#tg{right:10px;width:86px!important;height:86px!important}}
-@media (pointer:fine){#bt .m{display:none}}
-@media (max-width:720px){#sig{top:64px}#menu{gap:14px;padding-inline:18px}}
-@media (max-height:520px){#bt{grid-auto-flow:column;grid-template-rows:repeat(3,auto)}}
+#hud{position:fixed;inset:0;pointer-events:none;display:none}body[data-s=play] #hud{display:block}
+@media (max-width:720px){#menu{gap:14px;padding-inline:18px}}
 @media (prefers-reduced-motion:reduce){.toast,#bar{transition:none}}
 </style>
+<link rel="stylesheet" href="css/hud.css">
+<link rel="stylesheet" href="css/menu.css">
 </head>
 <body>
 <canvas id="c" tabindex="-1" aria-label="Khung cảnh 3D phường Thạnh Mỹ Tây"></canvas>
-<div id="load"><h1>Lái xe Bình Thạnh</h1><div class="track"><div id="bar"></div></div><p id="lt" role="status">Đang khởi động</p></div>
-<div id="hud">
- <div id="tl"><div class="plate" id="st">Thạnh Mỹ Tây</div><div id="job" hidden><div id="jt"></div><div id="jd"></div><div>Còn <span id="jl"></span></div></div></div>
- <div id="sig" hidden><i></i><b id="sn"></b></div>
- <div id="rc"><div id="tr"><span id="clk"></span><span id="mny"></span><span class="bars"><span>Máu</span><span class="bar"><i id="hpb"></i></span></span><span class="bars" id="vhw"><span>Xe</span><span class="bar"><i id="vhb"></i></span></span><span id="stars" hidden></span></div><div id="bt"><button id="be">Nhận cuốc</button><button id="bp">Tạm dừng</button><button id="bh" class="m">Còi</button><button id="bc" class="m">Góc nhìn</button><button id="bf" class="m">Xuống xe</button><button id="br" class="m">Về đường</button><button id="bl" class="m">Đèn xe</button></div></div>
- <div id="big" hidden></div><div id="toasts" role="status"></div><div id="sub" role="status" hidden></div><div id="act" hidden></div><div id="fps" hidden></div>
- <canvas id="map" aria-label="Bản đồ nhỏ"></canvas>
- <div id="sp"><div id="lim" title="Tốc độ giới hạn"></div><div><div id="spd">0</div><small>km/h</small></div></div>
- <div id="tc"><div id="joy" aria-label="Cần điều khiển đi bộ"><i></i></div><button id="tcl" aria-label="Rẽ trái">Trái</button><button id="tcr" aria-label="Rẽ phải">Phải</button><button id="tb">Thắng</button><button id="tg">Ga</button></div>
-</div>
+<div id="load"><svg aria-hidden="true" viewBox="0 0 1200 560" preserveAspectRatio="xMidYMax slice"><defs><linearGradient id="ls" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b3a73"/><stop offset=".55" stop-color="#c9657a"/><stop offset=".8" stop-color="#f8b067"/></linearGradient></defs><path fill="url(#ls)" d="M0 0h1200v560H0z"/><circle cx="470" cy="316" r="44" fill="#ffe2a0"/><path fill="#6d4a76" d="M0 420H0V420H234V308H288V134H396V308H402V316H450V312H474V316H498V321H558V339H624V341H660V336H708V365H756V420H1098V361H1116V355H1158V361H1182V420H1188V361H1200V420z"/><path fill="#2c2247" d="M0 420H0V420H6V415H12V411H24V410H42V408H72V411H78V403H84V400H108V411H120V408H138V404H156V408H174V404H186V400H198V392H216V399H222V396H246V392H252V383H282V390H288V368H294V360H354V358H366V340H408V392H414V388H438V384H450V388H456V396H492V395H504V392H528V396H534V392H558V375H582V377H618V333H660V307H720V308H762V396H786V399H798V396H810V392H822V400H834V392H858V388H876V392H882V396H906V367H924V355H960V367H966V331H996V356H1014V363H1026V368H1104V404H1110V400H1116V396H1128V400H1152V404H1170V399H1176V396H1194V399H1200V420z"/><path fill="#171327" d="M0 418h1200v142H0z"/><path fill="none" stroke="#0d0a18" stroke-width="2.2" d="M-20 236Q180 300 372 214T770 226T1220 210M-20 250Q190 326 372 228T770 240T1220 226M-20 268Q170 330 372 246T770 256T1220 244"/><path fill="#0d0a18" d="M366 170h12v390h-12zM764 180h12v380h-12zM340 210h64v6h-64zM738 220h64v6h-64z"/></svg><div class="lg"><b>LÁI XE</b><strong>BÌNH THẠNH</strong><small>P. THẠNH MỸ TÂY</small></div><div class="track"><div id="bar"></div></div><p id="lt" role="status">Đang khởi động</p><p id="tip"></p></div>
+<div id="hud"></div>
 <div id="menu">
  <div><h1>Lái xe Bình Thạnh</h1><p>Phường Thạnh Mỹ Tây, dựng lại từ bản đồ thật. Đi bộ, lấy xe, làm nhiệm vụ, né công an.</p></div>
  <fieldset><legend>Xe</legend><div class="seg" id="mv"></div></fieldset>
@@ -113,8 +60,8 @@ body[data-s=play] #hud{display:block}
  <fieldset><legend>Hình ảnh</legend><div class="seg" id="mq"></div></fieldset><p id="lt2"></p>
  <button id="go">Vào chơi</button>
  <details open><summary>Phím điều khiển</summary><dl><dt>W A S D</dt><dd>Lái xe hoặc đi bộ (hoặc phím mũi tên)</dd><dt>F</dt><dd>Lên xe, xuống xe, lấy xe trên đường</dd><dt>Shift</dt><dd>Chạy nhanh khi đi bộ</dd><dt>Space</dt><dd>Thắng gấp, hoặc nhảy khi đi bộ</dd><dt>H</dt><dd>Bóp còi, xe máy phía trước sẽ dạt ra</dd><dt>E</dt><dd>Nhận nhiệm vụ (dấu ! trên bản đồ), nhận hoặc hủy cuốc</dd><dt>C</dt><dd>Đổi góc nhìn</dd><dt>R / M</dt><dd>Đưa xe về đường / phóng to bản đồ</dd><dt>T / N</dt><dd>Tua một giờ / bật tắt mưa</dd><dt>Q / X / L</dt><dd>Xi nhan trái / phải / đèn xe</dd><dt>Kéo chuột</dt><dd>Nhìn xung quanh</dd></dl></details>
- <details><summary>Cách chơi</summary><p>Tới chỗ có dấu ! vàng để nhận nhiệm vụ. Lấy xe của người khác, tông người hay đâm xe công an sẽ bị truy nã từ 1 đến 5 sao. Muốn thoát thì chạy khuất tầm nhìn một lúc, hoặc ghé điểm S màu xanh để sơn lại xe. Đứng yên cạnh công an là bị bắt. Nhân vật, nhiệm vụ và điểm sơn xe đều hư cấu, không liên quan tới người hay cơ sở có thật.</p></details>
- <details><summary>Nguồn dữ liệu và giới hạn</summary><p>Đường, sông rạch, cầu, metro và đèn giao thông lấy từ © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>. Hình bao nhà từ <a href="https://overturemaps.org">Overture Maps</a> (gồm Google Open Buildings và Microsoft), giấy phép ODbL. Tên quán trên bảng hiệu ở các đường chính lấy từ Overture Maps và OpenStreetMap, gắn lên mặt tiền gần nhất nên có thể lệch số nhà hoặc đã đổi chủ. Chiều cao nhà lấy theo số đo vệ tinh năm 2023 (Google Open Buildings 2.5D), lệch khoảng một tầng; các tòa nhà lớn, cầu, chợ, công viên và nhà ga chỉnh theo ảnh chụp thật từ 2015 đến 06/2026. Khoảng 11.900 căn nhà lấp chỗ bản đồ còn trống, màu sơn, cây xanh, sạp và xe đẩy là ước lượng. Mức phạt mô phỏng theo Nghị định 168/2024, chỉ dùng để chơi.</p></details>
+ <details><summary>Cách chơi</summary><p>Tới chỗ có dấu ! vàng để nhận nhiệm vụ. Lấy xe của người khác, tông người hay đâm xe công an sẽ bị truy nã từ 1 đến 5 sao. Muốn thoát thì chạy khuất tầm nhìn một lúc, hoặc ghé điểm S màu xanh để sơn lại xe. Đứng yên cạnh công an là bị bắt. Nhân vật, nhiệm vụ, người bán vũ khí, nhà ở, đài phát thanh và điểm sơn xe đều hư cấu, không liên quan tới người hay cơ sở có thật.</p></details>
+ <details><summary>Nguồn dữ liệu và giới hạn</summary><p>Đường, sông rạch, cầu, metro và đèn giao thông lấy từ © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>. Hình bao nhà từ <a href="https://overturemaps.org">Overture Maps</a> (gồm Google Open Buildings và Microsoft), giấy phép ODbL. Tên quán trên bảng hiệu ở các đường chính lấy từ Overture Maps và OpenStreetMap, gắn lên mặt tiền gần nhất nên có thể lệch số nhà hoặc đã đổi chủ. Chiều cao nhà lấy theo số đo vệ tinh năm 2023 (Google Open Buildings 2.5D), lệch khoảng một tầng; các tòa nhà lớn, cầu, chợ, công viên và nhà ga chỉnh theo ảnh chụp thật từ 2015 đến 06/2026. Khoảng 11.900 căn nhà lấp chỗ bản đồ còn trống, màu sơn, cây xanh, sạp và xe đẩy là ước lượng. Bên trong nhà, thực đơn, giá tiền và công việc trong game là phỏng đoán, không phải thông tin của cơ sở có thật.</p></details>
 </div>
 <script type="module" src="js/main.js"></script>
 </body>
