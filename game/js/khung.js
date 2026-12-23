@@ -1,7 +1,7 @@
 // Khung noi cac mang choi: nap module, goi theo thu tu, gom goi y va dau ban do, noi cac diem chen vao P, gta. main.js chi goi cac ham o day.
 import { MISSIONS } from './gta.js';
 import * as ARM from './arms.js';
-const TEN = ['fx', 'hud', 'life', 'garage', 'combat', 'npc', 'xe', 'interiors', 'dilai', 'jobs', 'story', 'radio', 'phone', 'bigmap', 'save', 'menu'];
+const TEN = ['fx', 'hud', 'life', 'garage', 'khach', 'combat', 'npc', 'xe', 'interiors', 'dilai', 'jobs', 'story', 'radio', 'phone', 'bigmap', 'save', 'menu'];
 const nap = Promise.all(TEN.map(t => import(`./${t}.js`).catch(e => { console.error('Không nạp được ' + t, e); return null; })));
 export async function lap(ctx) {
   const L = await nap, { P, G, gta, snd, sky } = ctx, mods = ctx.mods = []; gta.thoat.A = ARM; let ht = 0;
