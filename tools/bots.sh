@@ -1,0 +1,3 @@
+S="$(cd "$(dirname "$0")" && pwd)/.tam"; mkdir -p "$S"
+bot(){ sed "s/LEVEL/$1/;s/HOUR/$2/;s/KIND/$3/;s/PLACE\]/$4]/;s/VMAX/$5/;s/SECS/$6/" tools/bot.js | tr '\n' ' ' | sed 's/|/¦/g'; }
+(node tools/play.mjs "$S" 960 540 "k0|$(bot 1 12 bike 0 10 150)|1"  </dev/null >"$S/k.txt" 2>&1) & (node tools/play.mjs "$S" 960 540 "l0|$(bot 1 12 car 1 9 150)|1" </dev/null >"$S/l.txt" 2>&1) & (node tools/play.mjs "$S" 960 540 "m0|$(bot 1 17.4 bike 2 9 150)|1" </dev/null >"$S/m.txt" 2>&1) & (node tools/play.mjs "$S" 960 540 "o0|$(bot .7 20 bus 1 8 150)|1" </dev/null >"$S/o.txt" 2>&1) & wait; cat "$S/k.txt" "$S/l.txt" "$S/m.txt" "$S/o.txt" | grep -v load; python3 tools/sheet.py "$S" sheet k0 l0 m0 o0

@@ -1,0 +1,3 @@
+const D=await import('/js/data.js').catch(()=>({}));resume();G.money=2e7;const o=[];const L=[...document.querySelectorAll('#mp button')];
+for(let i=0;i<L.length;i++){L[i].click();const X=P.x,Z=P.z,Y=P.yaw;for(const k of ['bike','car','taxi','bus','suv']){try{P.set(k);}catch(e){continue;}P.x=X;P.z=Z;P.yaw=Y;P.v=0;P.steer=0;K.KeyS=K.KeyA=K.KeyD=0;K.KeyW=1;let vm=0;for(let j=0;j<120;j++){traffic.v.forEach(v=>{if(Math.hypot(v.x-P.x,v.z-P.z)<16)v.x+=500;});tick(1/30);vm=Math.max(vm,P.v);}K.KeyW=0;const d=Math.hypot(P.x-X,P.z-Z);if(d<12||!isFinite(d))o.push([L[i].textContent,k,d.toFixed(1),vm.toFixed(1),X.toFixed(0),Z.toFixed(0)].join(' '));}}
+return {diem:L.length,kem:o};

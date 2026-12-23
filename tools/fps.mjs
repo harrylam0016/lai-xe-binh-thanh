@@ -1,0 +1,9 @@
+// chay vong lap that, giu ga, do khoang cach khung hinh
+import puppeteer from './node_modules/puppeteer-core/lib/puppeteer/puppeteer-core.js';
+const [q, w, h, url] = [process.argv[2], +process.argv[3], +process.argv[4], process.argv[5] || 'http://localhost:5181/'];
+const b = await puppeteer.launch({ executablePath: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', headless: true, args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'] });
+const p = await b.newPage(); const err = []; p.on('pageerror', e => err.push(e.message)); await p.setViewport({ width: w, height: h });
+await p.goto(url + '?q=' + q); await p.waitForFunction('window.ready', { timeout: 45000 }); await p.click('#go'); await new Promise(r => setTimeout(r, 5000));
+const go = async (keys, ms) => { for (const k of keys) await p.keyboard.down(k); const r = await p.evaluate(ms => new Promise(res => { const d = []; let l = performance.now(); const e = l + ms, f = t => { const n = performance.now(); d.push(n - l); l = n; n < e ? requestAnimationFrame(f) : res(d.slice(1)); }; requestAnimationFrame(f); }), ms); for (const k of keys) await p.keyboard.up(k); r.sort((a, b) => a - b); return { fps: Math.round(1000 * r.length / r.reduce((a, b) => a + b, 0)), p50: +r[r.length >> 1].toFixed(1), p95: +r[Math.floor(r.length * .95)].toFixed(1), p99: +r[Math.floor(r.length * .99)].toFixed(1), toc: await p.evaluate(() => document.getElementById('spd').textContent) }; };
+const o = { q, toi: await go(['KeyW'], 5000), lui: await go(['KeyS'], 3000), toi_lai: await go(['KeyW'], 3000) }; o.canvas = await p.evaluate(() => document.getElementById('c').width + 'x' + document.getElementById('c').height); o.loi = err.slice(0, 3);
+console.log(JSON.stringify(o)); await Promise.race([b.close(), new Promise(r => setTimeout(r, 3000))]); process.exit(0);

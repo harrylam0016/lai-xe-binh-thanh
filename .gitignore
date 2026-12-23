@@ -1,0 +1,7 @@
+node_modules/
+.DS_Store
+# Bản dữ liệu cũ, tools/build.mjs không đọc tới
+data/old/
+data/new/
+# Ảnh và số liệu tạm của các bài kiểm tra
+tools/.tam/
