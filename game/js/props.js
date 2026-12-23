@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { W, at, hash, clamp } from './data.js';
 import { GB, obox, pillars, SWH, elevAt } from './ground.js';
 import { patch, U } from './materials.js';
-import { MB, Inst, scooter, person, rgb } from './models.js';
+import { MB, Inst, scooter, rgb } from './models.js';
 import { treeD, slim, noPole, noBigTree, bareMed, treeMed, treeRow, ngtN, fig, yard, bigTrees } from './facts.js';
 import { leafTex, digitAtlas, plateAtlas, glowTex, rng } from './textures.js';
 export const lampN = { n: 3072 };

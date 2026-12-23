@@ -20,7 +20,7 @@ Trang chơi công khai: https://hdminh.github.io/lai-xe-binh-thanh/ . Repo công
 - `tools/height2023.bin`: cao độ nhà đo từ vệ tinh (Google Open Buildings 2.5D, 2023). `tools/photo.json`: số tầng đếm từ ảnh, chỉ nhận khi lệch số đo không quá 4,2 m.
 - `tools/anh-tham-chieu.json`: 127 vị trí ảnh Street View đã đối chiếu (toạ độ, hướng, tháng chụp). Không lưu ảnh.
 - `game/js/facts.js`: vạch đường, dải phân cách, cột điện, cây theo từng tuyến, kèm tháng chụp ảnh. Sửa ở đây trước khi sửa chỗ khác.
-- `ciiyard.js` sân trước CII Tower (bồn nước, cọ bạc, cổng xếp, vườn góc Nguyễn Văn Thương); `landmarks.js` CII Tower, Pearl Plaza, chợ, HUTECH; `stations.js` hai ga và cầu dây văng; `park.js` Văn Thánh; `footbridge.js` cầu đi bộ; `roadside.js` rào tôn và quán lều; `traffic.js` xe và người, chia làn trong `lane()`; `gta.js` lên xuống xe, công an, nhiệm vụ (`MISSIONS`); `player.js` các loại xe (`KINDS`) và nhân vật đi bộ (`walk`).
+- `ciiyard.js` sân trước CII Tower (bồn nước, cọ bạc, cổng xếp, vườn góc Nguyễn Văn Thương); `landmarks.js` CII Tower, Pearl Plaza, chợ, HUTECH; `stations.js` hai ga và cầu dây văng; `park.js` Văn Thánh; `footbridge.js` cầu đi bộ; `roadside.js` rào tôn và quán lều; `traffic.js` xe và người, chia làn trong `lane()`; `gta.js` lên xuống xe, công an, nhiệm vụ (`MISSIONS`); `player.js` các loại xe (`KINDS`) và nhân vật đi bộ (`walk`). `human.js` khung xương, dáng đi, da và vải của mọi người trong game; hình dạng tạc trong `tools/nguoi.mjs`, sửa xong chạy `node tools/nguoi.mjs` (khoảng 5 giây) để xuất `game/data/nguoi.bin`.
 
 Toạ độ: mét, x về đông, z về nam, gốc 10.8025, 106.7165. `x = (lon - 106.7165) * 109362`, `z = (10.8025 - lat) * 110608`. Màu đỉnh là màu tuyến tính.
 
