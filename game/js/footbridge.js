@@ -1,7 +1,7 @@
 // Hai cau bo hanh qua Dien Bien Phu, dung theo anh:
 //  - truoc Pearl Plaza (Google 05/2019, 05/2024, 03/2026): dam be tong, tru chu V tren dai phan cach, bon hoa giay hai ben, den cau trang, bac do nau co ram dat xe o giua
 //  - vao ga Tan Cang: mat cau be tong co mai vom trang
-import * as THREE from 'three';
+import * as THREE from './three.js';
 import { obox, GB, rails, pillars, SWH, MDH } from './ground.js';
 import { surf } from './props.js';
 import { hash } from './data.js';

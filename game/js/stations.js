@@ -1,5 +1,5 @@
 // Hai ga metro va cau dam canh day vang, dung theo anh (03/2026, 03/2025, 11/2018, anh ga mo cua) va vet mai tren anh ve tinh 2026.
-import * as THREE from 'three';
+import * as THREE from './three.js';
 import { obox, GB, pillars, rails } from './ground.js';
 import { beam3 } from './footbridge.js';
 import { surf } from './props.js';

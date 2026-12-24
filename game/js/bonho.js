@@ -4,7 +4,7 @@
 //  - GH, LuoiHop: luoi chi thay khi o gan, cat duoi dang danh sach hop (12 so moi hop thay cho 24 dinh), toi gan moi nan thanh dinh, di xa thi bo.
 //  - dayDan: moi khung hinh dua len GPU vai hinh con nam o CPU, de luc quay may khong khung va heap JS nhe dan.
 // Mat ngu canh WebGL (dien thoai thieu bo nho, may ngu lau) thi khong con ban CPU de dung lai: main.js luu van roi tai lai trang.
-import * as THREE from 'three';
+import * as THREE from './three.js';
 const { round, hypot } = Math;
 const RONG = new Map(), rong = a => { const C = a.constructor; let r = RONG.get(C); if (!r) RONG.set(C, r = new C(0)); return r; };
 const nhaRa = a => { const b = a.buffer; if (b.transfer && a.byteLength === b.byteLength) b.transfer(0); }; // tra bo nho cua mang ngay, khong doi don rac (Safari 17.4, Chrome 114 tro len; may cu thi doi don rac)

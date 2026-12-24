@@ -1,3 +1,4 @@
+import { W } from './data.js';
 // Dac diem tung duong, doc tu anh Google Street View (ghi thang/nam anh). Dung cho vach, dai phan cach, bo via, cay, cot dien.
 const near = (x, z, a, b, r) => Math.hypot(x - a, z - b) < r;
 // khu Vinhomes Central Park, Landmark 81 va duong 720A: dai giua trong bui cat tia do vinhomes.js dung, bo via da xam, hai ben hang cay (anh Wikimedia 2019-2022, OSM 2026)
@@ -25,7 +26,7 @@ export function median(n, x, z) {
   return '';
 }
 // bo via dai phan cach: mac dinh be tong tron; son do trang o Nguyen Huu Canh, Hang Xanh, doan Nguyen Gia Tri, doc cau Kinh va dau dao nho
-export const redKerb = (x, z, per) => !fig(x, z) && !vinh(x, z) && (per < 34 || near(x, z, -565, 118, 150) || (x > -330 && x < 800 && z > 60 && z < 420) || (x > -330 && x < 900 && z > 540 && z < 1640 && !(x > 480 && z > 900)) || (near(x, z, 60, -1270, 190)) || near(x, z, -809, 160, 45));
+export const redKerb = (x, z, per) => W.kh ? per < 34 : !fig(x, z) && !vinh(x, z) && (per < 34 || near(x, z, -565, 118, 150) || (x > -330 && x < 800 && z > 60 && z < 420) || (x > -330 && x < 900 && z > 540 && z < 1640 && !(x > 480 && z > 900)) || (near(x, z, 60, -1270, 190)) || near(x, z, -809, 160, 45));
 // dao cay da giua duong song hanh va lan chinh Dien Bien Phu, phia dong dau Nguyen Gia Tri: lat gach, bo via xam, khong rao (ve tinh 2026, 03/2025, 05/2026)
 const FIG = [[-131.6, 167.9], [-120, 171.4], [-108, 175.9], [-98, 180]]; export const fig = (x, z) => x > -137 && x < -92 && segD(x, z, FIG) < 3.6;
 // san truoc CII Tower (ve tinh 2026, Street View 05/2024, 06/2024). D(s, n): s doc duong song hanh Dien Bien Phu, n vao trong; V(k, m): k doc Nguyen Van Thuong, m sang phia toa nha

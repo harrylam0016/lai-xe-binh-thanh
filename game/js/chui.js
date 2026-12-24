@@ -1,19 +1,19 @@
 // Duong Truong Sa, Hoang Sa chui duoi da cau (Bong, Bui Huu Nghia, Dien Bien Phu): long duong ha, tuong chan, khung gioi han chieu cao. Doan ha va do sau do tools/chui.mjs cat san.
 // Anh 04/2015 (cau Dien Bien Phu), 02/2024 (cau Bong): tuong be tong thap, phia kenh them lan can sat, khung son do trang, bien tron vien do ghi chieu cao va tai trong.
-import * as THREE from 'three';
-import { W, inPoly, clamp } from './data.js';
+import * as THREE from './three.js';
+import { W, inPoly, clamp, cuaLoi } from './data.js';
 import { GB, obox, rails, elevGrid, ek } from './ground.js';
 import { surf } from './props.js';
 export const DAY = .5; // ban cau phia tren duong chui day 0,5 m
-let HO = null; const vung = () => HO ||= W.tr.map(r => ({ r, b: [Math.min(...r[0].map(p => p[0])), Math.min(...r[0].map(p => p[1])), Math.max(...r[0].map(p => p[0])), Math.max(...r[0].map(p => p[1]))] }));
+let HO = null, HT = null; const vung = () => HT === W.tr ? HO : (HT = W.tr, HO = W.tr.map(r => ({ r, b: [Math.min(...r[0].map(p => p[0])), Math.min(...r[0].map(p => p[1])), Math.max(...r[0].map(p => p[0])), Math.max(...r[0].map(p => p[1]))] }))); // noi quan 2 thi W.tr la mang moi (them doc ham), tinh lai
 export const trongHo = (x, z) => vung().some(({ r, b }) => x > b[0] && x < b[2] && z > b[1] && z < b[3] && r.reduce((c, p) => c !== inPoly(p, x, z), false));
-export const matThat = (x, z, s) => trongHo(x, z) ? 10 : s === 10 ? 2 : s; // o be mat 0,75 m lech voi vach tuong: sat tuong thi hoi lai theo hinh that
+export const matThat = (x, z, s) => trongHo(x, z) ? 10 : s === 10 ? (cuaLoi(x, z) ? 2 : 1) : s; // o be mat 0,75 m lech voi vach tuong: sat tuong thi hoi lai theo hinh that (ham quan 2: mieng doc noi thang vao mat duong nen ra ngoai la duong, khong phai via he)
 // moi canh cau / duong chui gan (x, z): goi f mot lan voi doan gan nhat: khoang cach, cao do, phan noi them sang cau ben canh
 const gan = (x, z, f) => { let E = null, m = null; for (const s of elevGrid.get(ek(x, z)) || []) { if (s[7] !== E) { if (m) f(...m); E = s[7]; m = null; } const dx = s[3] - s[0], dz = s[4] - s[1], t = clamp(((x - s[0]) * dx + (z - s[1]) * dz) / (dx * dx + dz * dz || 1), 0, 1), ox = x - s[0] - dx * t, oz = z - s[1] - dz * t, d = Math.hypot(ox, oz); if (!m || d < m[1]) m = [s, d, s[2] + (s[5] - s[2]) * t, s[8] ? s[8][oz * dx - ox * dz > 0 ? 1 : 0] : 0]; } if (m) f(...m); };
 const san = (x, z) => { let a = 0, b = 0; gan(x, z, (s, d, h) => { if (s[7].elev !== 6) return; const k = Math.max(0, s[6] + 1.2 - d) ** 2 + 1e-6; a += k * h; b += k; }); return b ? a / b : 0; }; // cao do long duong
 const cau = (x, z, r = .24) => { let m = null; gan(x, z, (s, d, h, w) => { if (s[7].elev < 4 && d < s[6] + Math.max(r, w) && (m === null || h < m)) m = h; }); return m; }; // cao do mat cau phia tren
 const quaHo = e => e.elev && e.elev < 4 && e.p.some((p, i) => i && trongHo((p[0] + e.p[i - 1][0]) / 2, (p[1] + e.p[i - 1][1]) / 2));
-export const laNho = e => e.nho ??= !!e.elev && e.elev < 4 && W.chui.length > 0 && (quaHo(e) || [e.a, e.b].some(n => W.nodes[n].e.some(f => f !== e && quaHo(f)))); // cau bac qua duong chui (ke ca nhanh noi lien)
+export const laNho = e => e.nho ??= !!e.elev && e.elev < 4 && W.chui.length > 0 && !(W.q2 && e.i >= W.q2.n.road) && (quaHo(e) || [e.a, e.b].some(n => W.nodes[n].e.some(f => f !== e && quaHo(f)))); // cau bac qua duong chui (ke ca nhanh noi lien)
 export const vuongCau = (x, z) => { if (!W.chui.length) return false; if (trongHo(x, z)) return true; let v = false; gan(x, z, (s, d, h) => { if (s[7].nho && h > .15 && d < s[6] + 2.2) v = true; }); return v; }; // hang rao tren ban do nam giua hai mat cau hay vat qua long duong chui: khong dung o mat dat
 // goc nhin sau xe khong duoc xuyen ban cau: tra ve do cao may quay cao nhat cho phep
 export function tranMay(x, y, z, px, py, pz) { if (!W.chui.length) return py; for (let f = .15; f <= 1.001; f += .17) { const X = x + (px - x) * f, Z = z + (pz - z) * f; gan(X, Z, (s, d, h) => { if (s[7].nho && d < s[6] + .4 && h > y + .9) py = Math.min(py, y + Math.max(.25, h - DAY - .22 - y) / f); }); } for (const k of khungCao) { const a = (x - k.x) * k.ux + (z - k.z) * k.uz, b = (px - k.x) * k.ux + (pz - k.z) * k.uz; if (a * b >= 0 || Math.abs(b) > 22) continue; const f = a / (a - b); if (Math.abs((x + (px - x) * f - k.x) * -k.uz + (z + (pz - z) * f - k.z) * k.ux) < k.w + .4) py = Math.min(py, y + Math.max(.2, k.y + 2 - y) / f); } return py; }

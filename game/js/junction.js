@@ -1,5 +1,5 @@
 // Nga tu Hang Xanh: cay cat tia tren dao, den pha tru cao, gia long mon bien xanh, bien 10 tan / 50 km/h o chan cau vuot.
-import * as THREE from 'three';
+import * as THREE from './three.js';
 import { W, at, hash, inPoly, trenDuong, ganLe } from './data.js';
 import { MB, rgb } from './models.js';
 import { fly, SWH, MDH, pillars, GB, elevAt } from './ground.js';

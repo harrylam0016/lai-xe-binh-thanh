@@ -1,5 +1,5 @@
 // Anh cuon theo nguoi choi: thay cho anh phu ca ban do (den duong, cap duong). Texture vong (RepeatWrapping), moi o 160 m, di toi dau ve lai o toi do.
-import * as THREE from 'three';
+import * as THREE from './three.js';
 const { floor, max, abs } = Math, D3 = new THREE.Vector3(); let R = null; export const datVe = r => { R = r; }; // may ve (main.js dat): o nao ve xong thi chep thang len GPU, khong giu ban ca anh o CPU
 export const OV = 160;
 export class Cuon {

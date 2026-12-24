@@ -1,6 +1,6 @@
 # Lái xe Bình Thạnh
 
-Game thế giới mở kiểu GTA chạy trên web, dựng cả quận Bình Thạnh cũ (5 phường: Thạnh Mỹ Tây, Gia Định, Bình Thạnh, Bình Lợi Trung, Bình Quới; 25,7 km² kể cả lề) theo bản đồ và ảnh thật. Trả lời người dùng bằng tiếng Việt.
+Game thế giới mở kiểu GTA chạy trên web, dựng cả quận Bình Thạnh cũ (5 phường: Thạnh Mỹ Tây, Gia Định, Bình Thạnh, Bình Lợi Trung, Bình Quới; 25,7 km² kể cả lề) và toàn bộ quận 2 cũ theo bản đồ và ảnh thật. Trả lời người dùng bằng tiếng Việt.
 
 Trang chơi công khai: https://hdminh.github.io/lai-xe-binh-thanh/ . Repo công khai; đẩy thay đổi trong `game/` lên `main` là trang tự cập nhật (`.github/workflows/pages.yml`). Không ghi link riêng, email, số điện thoại hay đường dẫn máy vào repo; tải lại dữ liệu bản đồ thì gỡ các thẻ liên hệ trước khi commit.
 
@@ -54,6 +54,18 @@ Số gieo của nhà và đường (bảng `lech` trong `meta.json`, do `tools/b
 
 Toạ độ: mét, x về đông, z về nam, gốc 10.8025, 106.7165. `x = (lon - 106.7165) * 109362`, `z = (10.8025 - lat) * 110608`. Màu đỉnh là màu tuyến tính.
 
+## Quận 2
+Phần thêm vào Bình Thạnh ("lõi"), chia khối 480 m, nạp dần quanh người chơi. Định dạng dữ liệu, quy ước mã, ngưỡng: `tools/q2/THIET-KE.md`, đọc trước khi sửa. `?q2=0` trên địa chỉ chơi riêng lõi, dùng để so hồi quy: không có quận 2 (`W.q2` = null) thì game phải y như bản chỉ có Bình Thạnh.
+- Khung: `W.b` là hộp bao của lõi, `W.the` hình thật (đa giác), `W.wb` khung cả thế giới. Trong hộp `W.b` có 10,7 km² thuộc vùng quận 2, nên đừng lấy `W.b` làm vùng chơi: hỏi `trongMep(x, z)` (chỗ đi được), `cuaLoi(x, z)` (lõi hay khối quận 2 dựng).
+- Kiểu nhà 10, 11 ở lõi là nhà do `vinhomes.js`, `mocdl.js` vẽ; ở khối quận 2 là biệt thự, nhà liền kề (`nha2.js`).
+- `game/js/q2/`: `khoi.js` nạp và gỡ khối, `tho.js` worker dựng khối, `xa.js` cảnh xa, `nha2.js` kiểu nhà mới, `cay.js` cây, `ham.js` lòng hầm sông Sài Gòn, `ve-ban-do.js` nền bản đồ và tên khu, `ban-do-lon.js` cách vẽ bản đồ lớn, `moc/*.js` công trình dựng tay. File chạy trong worker import `../three.js`, không dùng `'three'`. Công trình dựng tay dùng `GBTho` của `ground.js` (còn đọc, sửa được đỉnh); `GB` ở trang chính là bản nhẹ của `bonho.js`, đưa đỉnh vào rồi thì thôi.
+- `game/data/q2/` do `node tools/q2/build.mjs` sinh ra (5 tới 10 phút, `--tu=` chạy từ một bước), không sửa tay. Đầu vào `data/q2/` không nằm trong nhánh chính, cách lấy lại ghi ở mục 3 của THIET-KE.md.
+- **Đổi `roads.json`, `meta.json`, `buildings.json`, `ground.json` của lõi thì phải chạy lại `tools/q2/build.mjs`**: quận 2 đánh số nút, đường, tên nối tiếp lõi, không dựng lại là đường nối sai chỗ.
+- Sửa tay: `tools/q2/sua-duong.json` đường, làn, cao độ cầu; `sua-nen.json` đất, nước, cây, công trường; `sua-nha.json` nhà; `cong-trinh.json` tháp có nguồn; `moc-*.json` chỗ nhường cho công trình dựng tay. Sửa đường xong chạy `node tools/q2/kiem-duong.mjs`.
+- Ngưỡng: khối chi tiết 620, 520, 380 m theo mức hình; nạp thêm lúc mở tới 2,5 MB gzip, mỗi khối tới 150 KB (`kiem.mjs` kiểm).
+- `PLACES`, `PLACES2` (nơi quận 2), `MISSIONS`, `RACES` chỉ thêm cuối danh sách: số thứ tự nằm trong ván lưu.
+- Cố ý không dựng vì chưa có thật (tới 12/2026): tháp Empire 88, tháp 99 tầng, nhà hát opera, Palace Residence, tháp Khát Vọng, sân Rạch Chiếc mới, cầu Cát Lái, Phú Mỹ 2, Thủ Thiêm 3 và 4. Công trường thì để đúng là công trường; có tin mới thì xem ảnh rồi hãy đổi.
+
 ## Chạy và kiểm tra
 - Nếu thiếu `tools/node_modules`: `npm ci --ignore-scripts` trong `tools/`. Các kiểm tra dùng Chrome có sẵn trên máy.
 - Xem thử: `node tools/serve.mjs` rồi mở http://localhost:5181 (cấu hình `game` trong `.claude/launch.json`). Các lệnh dưới cần máy chủ này đang chạy.
@@ -75,7 +87,8 @@ Toạ độ: mét, x về đông, z về nam, gốc 10.8025, 106.7165. `x = (lon
 - Khu Landmark 81: hai mặt tháp phía tây không có ảnh nên suy theo đối xứng, từng bậc cao có thể sai cỡ 10 m; đỉnh 461,2 m là số có nguồn. Bên trong đế, tượng, cổng, lối xuống hầm, bãi xe, vị trí kho và cột điện (ảnh 2019–2022) là ước lượng. Kiểu mái từng căn biệt thự chia ngẫu nhiên.
 - Công trình trong `mocdl.js`: màu và chi tiết đọc từ ảnh báo, trang của trường, Wikimedia Commons; chiều cao phần lớn đo từ vệ tinh. Chưa có ảnh thật rõ mặt ngoài: chùa Hải Quang, UBND phường Gia Định, nhà lồng chợ Vạn Kiếp, chánh điện Bảo Minh, nhà đình Cầu Sơn, mặt sau HIU, các khối phụ Văn Lang, Học viện Cán bộ, hai hông UKA, Trường Tiểu học Tầm Vu (đang xây lại). Nhà thờ Bình Hòa đang xây lại trong năm 2026 nên dựng theo dáng cũ (ảnh 11/2019). Tiểu thánh đường Nurul Islam là một căn hộ trong chung cư 86/1 Phan Văn Hân, không dựng riêng. Chợ Cây Quéo là chợ đường, không có nhà lồng. Columbia Asia Gia Định đã đóng từ 01/2024, chỉ còn ba nhà mái xanh. Tên trường theo đợt sắp xếp 08–11/2026.
 - Đường ở các phường mới: bề rộng theo số làn OSM, đường có tên 6,2 m; biển hiệu bốc theo nhóm nghề của từng đường, tên quán thật chỉ gắn khi dữ liệu có.
+- Quận 2: hình dốc và cao độ phần lớn cầu, bề rộng làn trong hầm, số sàn toà đang xây, chiều cao toà không có số công bố, mặt đứng phía không có ảnh, cẩu và container ở Cát Lái, cột đèn cầu Thủ Thiêm đều là suy ra (danh sách cuối mục 6 THIET-KE.md). Kiểu mặt tiền nhà phố chọn theo quy luật từng khu, không theo ảnh từng nhà.
 - Tông màu: trời đục nắng, ngả ấm; đường, vỉa hè, tường phải có bụi, vết vá, vệt ố. Không làm sạch bóng.
 - Cầu Kinh Thanh Đa (`cauKinh` trong `tools/chui.mjs`): mặt cầu dẫn khoảng 16 m, cầu chính giữa hai khe co giãn khoảng 20,5 m (báo 01/2011 ghi 16 và 21 m), chỉ cầu chính có lề bộ hành. Đường gom vì thế còn 4,6 tới 5,7 m, ngoài đời khoảng 6 m (mặt nhà giữ nguyên). Vị trí trụ (`TRUKINH` trong `ground.js`) suy theo khe co giãn; trụ ở khe phía Thanh Đa dịch khỏi hẻm chui ngang vì không có ảnh gầm phía đó.
 
-Dữ liệu bản đồ © OpenStreetMap contributors, Overture Maps Foundation. Giữ dòng ghi nguồn trong `game/index.html`.
+Dữ liệu bản đồ © OpenStreetMap contributors, Overture Maps Foundation; chiều cao nhà Google Open Buildings 2.5D (CC BY 4.0). Giữ dòng ghi nguồn trong `game/index.html`, thêm nguồn thì thêm cả ở `README.md`.

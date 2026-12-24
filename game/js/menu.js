@@ -1,5 +1,5 @@
 // Man tai, man mo dau co may quay bay qua khu pho, doan mo truyen, chay tu do, menu tam dung sau the, tuy chon. Doc trang thai tu body[data-s].
-import { clamp, lerp } from './data.js';
+import { W, clamp, lerp } from './data.js';
 import { surf } from './props.js';
 import { nearest, VND } from './game.js';
 import { MISSIONS } from './gta.js';
@@ -9,7 +9,8 @@ const $ = i => document.getElementById(i), mk = (t, p = {}, ...c) => { const e =
 
 // ---- man tai: doi meo, bao loi mang
 const MEO = ['Đội tuần tra mất dấu bạn một lúc thì sao truy nã tự tắt.', 'Nhấn M để mở bản đồ và chọn chỗ muốn tới.', 'Ghé qua một chỗ rồi thì lần sau gọi xe ôm tới thẳng đó.', 'Đói thì chạy không nổi. Ghé quán ăn một bữa.', 'Xe bốc khói đen là sắp cháy, xuống ngay.', 'Ngủ một giấc là máu đầy và game tự lưu.'];
-{ let i = Math.floor(Math.random() * MEO.length); const doi = () => { const e = $('tip'); if (st() || !e) { clearInterval(h); return; } e.textContent = i === 1 && matchMedia('(pointer:coarse)').matches ? 'Chạm bản đồ tròn ở góc để chọn chỗ muốn tới.' : MEO[i]; i = (i + 1) % MEO.length; }, h = setInterval(doi, 3500); doi();
+const MEO2 = ['Qua cầu Sài Gòn, cầu Ba Son hoặc hầm sông Sài Gòn là tới quận 2.', 'Metro chạy từ Văn Thánh qua Thảo Điền, An Phú, Rạch Chiếc. Mua vé ở cửa ga.']; // chi hien khi co quan 2
+{ let i = Math.floor(Math.random() * MEO.length); const doi = () => { const e = $('tip'); if (st() || !e) { clearInterval(h); return; } const L = W.q2 ? MEO.concat(MEO2) : MEO; e.textContent = i === 1 && matchMedia('(pointer:coarse)').matches ? 'Chạm bản đồ tròn ở góc để chọn chỗ muốn tới.' : L[i]; i = (i + 1) % L.length; }, h = setInterval(doi, 3500); doi();
   const loi = () => { const e = $('lt'); if (st() || !e || /WebGL/.test(e.textContent)) return; e.textContent = 'Không tải được game. Kiểm tra mạng rồi thử lại.'; if (!$('m-lai')) e.after(mk('button', { id: 'm-lai', type: 'button', textContent: 'Tải lại', onclick: () => location.reload() })); }; addEventListener('error', e => { if (e instanceof ErrorEvent) loi(); }); addEventListener('unhandledrejection', loi); }
 
 // ---- canh may quay: a, b vi tri; la, lb diem nhin; f goc mo; g bong ma keo xe co toi quanh cho dang quay; t giay
@@ -26,7 +27,7 @@ export default class Menu {
 
   // ---- dung khung mot lan, dung lai cac nut cu cua main.js
   dung() { const { ctx } = this, m = this.m = $('menu'), fs = id => $(id).closest('fieldset'), go = this.go = $('go'), D = [...m.querySelectorAll('details')], F = this.F = { mv: fs('mv'), mh: fs('mh'), mp: fs('mp'), mw: fs('mw'), ms: fs('ms'), mq: fs('mq') }, lt2 = $('lt2'), cach = D[1], nguon = D[2]; for (const d of [cach, nguon]) d.open = true; m.textContent = '';
-    this.kho = mk('div', { id: 'm-kho', hidden: true }); const nut = (t, f, c = '') => mk('button', { type: 'button', textContent: t, onclick: f, className: c }); this.dau = mk('div', { id: 'm-dau' }, mk('div', { className: 'lg' }, mk('b', { textContent: 'LÁI XE' }), mk('strong', { textContent: 'BÌNH THẠNH' }), mk('small', { textContent: 'TP. HỒ CHÍ MINH' })), this.ds1 = mk('div', { id: 'm-ds' }));
+    this.kho = mk('div', { id: 'm-kho', hidden: true }); const nut = (t, f, c = '') => mk('button', { type: 'button', textContent: t, onclick: f, className: c }); this.dau = mk('div', { id: 'm-dau' }, mk('div', { className: 'lg' }, mk('b', { textContent: 'LÁI XE' }), mk('strong', { textContent: 'BÌNH THẠNH' }), mk('small', { textContent: W.q2 ? 'VÀ QUẬN 2' : 'TP. HỒ CHÍ MINH' })), this.ds1 = mk('div', { id: 'm-ds' }));
     this.moi = nut('Chơi mới', () => this.hai(this.moi, 'Bấm lần nữa để xóa ván tự lưu', () => ctx.save?.moi?.())); this.ds1.append(go, this.moi, this.taiO = nut(NGAN.luu, () => this.show('luu')), ...['tudo', 'tuychon', 'phim', 'cach', 'nguon'].map(k => nut(NGAN[k], () => this.show(k)))); this.lui = nut('Quay lại', () => this.quayLai(), 'm-lui'); this.ngan = mk('div', { id: 'm-ngan' }, mk('header', {}, this.lui, this.hd = mk('h2')), this.nb = mk('div', { className: 'm-cuon' }));
     this.tab = mk('nav', { id: 'm-the' }); this.tab.setAttribute('role', 'tablist'); for (const [k, t] of THE) { const b = nut(t, () => this.show(k)); b.setAttribute('role', 'tab'); b.dataset.k = k; this.tab.append(b); } this.tam = mk('div', { id: 'm-tam' }, this.tren = mk('header', {}, this.tab, this.ogo = mk('div', { id: 'm-ogo' })), this.than = mk('div', { id: 'm-than' })); if (!ctx.mob) this.than.after(mk('p', { id: 'm-chan' }, mk('kbd', { textContent: '[' }), mk('kbd', { textContent: ']' }), ' đổi thẻ ', mk('kbd', { textContent: 'Esc' }), ' về game'));
     const sec = (id, ...c) => { const s = mk('section', { id: 'm-' + id }, ...c); this.kho.append(s); return s; }, hang = (t, ...c) => mk('fieldset', {}, mk('legend', { textContent: t }), ...c); this.X = { bando: sec('bando'), nhiemvu: sec('nhiemvu'), chiso: sec('chiso'), phim: sec('phim'), luu: sec('luu'), cach: sec('cach', cach), nguon: sec('nguon', nguon), doi: sec('doi') };
@@ -54,7 +55,7 @@ export default class Menu {
   bamGo() { const { ctx } = this, s = ctx.state, sv = ctx.save; if (s === 'pause') { this.close(); return; } if (s !== 'menu') return; if (this.bot && ctx.qs.get('intro') !== '1' || ctx.qs.get('nointro') === '1') { ctx.sky.hour = ctx.opt.hour; this.gd = 0; if (!this.bot && sv?.van) sv.khoiPhuc(); this.vao(); return; } if (!sv?.van) { this.intro(); return; } if (sv.cu && !ctx.mob && !this.daDoi) { this.show('doi'); return; } this.tiep(); }
   tiep() { this.gd = 0; if (!this.ctx.save?.khoiPhuc?.()) this.ctx.sky.hour = this.ctx.opt.hour; this.vao(); if (this.ctx.save?.cu) { this.ctx.save.cu = 0; this.ctx.save.auto(true); } }
   vaoTuDo() { this.gd = 0; this.ctx.sky.hour = this.ctx.opt.hour; this.vao(); }
-  vao() { this.ctx.resume(); this.ctx.hud?.lock?.(); }
+  vao() { this.ctx.khoi?.boGhim?.(); this.ctx.resume(); this.ctx.hud?.lock?.(); this.ctx.choKhoi?.(); }
   veDoi() { const s = this.X.doi; s.textContent = ''; s.append(mk('p', { textContent: 'Tiến độ cũ vẫn còn nguyên. Bản này có thêm nhiều thứ để làm nên vài phím được đổi chỗ:' })); const b = mk('div', { className: 'm-ph hep' }); for (const [k, t] of [['E', 'Tương tác, nhận việc, vào cửa'], ['G', 'Việc làm, nhận hoặc hủy cuốc'], ['Z', 'Xi nhan trái'], ['X', 'Xi nhan phải'], ['M', 'Bản đồ lớn, chọn chỗ muốn tới'], ['P', 'Điện thoại']]) b.append(mk('div', {}, mk('b', {}, mk('kbd', { textContent: k })), mk('span', { textContent: t }))); s.append(b, mk('button', { type: 'button', className: 'chinh', textContent: 'Vào chơi', onclick: () => { this.daDoi = 1; this.tiep(); } })); }
 
   // ---- canh bao tuoi, hien truoc man dau. Chi nho tren may nguoi choi, khong gui di dau
@@ -88,7 +89,7 @@ export default class Menu {
 
   // ---- tam dung
   open(tab) { const { ctx } = this; if (ctx.state !== 'play' || ctx.hud?.cat || ctx.hud?.ls) return false; document.exitPointerLock?.(); ctx.save?.auto?.(true); if (ctx.hud) { clearTimeout(ctx.hud.qT); ctx.hud.qd = 0; ctx.hud.wheel?.(false, true); } ctx.hud?.more?.(false); ctx.hud?.panel?.(false); ctx.pause(); this.ve = 3; this.show(THE.some(t => t[0] === tab) ? tab : this.the); return true; }
-  close() { const { ctx } = this; if (ctx.state !== 'pause') return; if (this.v === 'bando') { ctx.bigmap?.unmount?.(); this.v = ''; } ctx.resume(); this.hien = 0; ctx.hud?.lock?.(); ctx.bigmap?.huyChon?.(); }
+  close() { const { ctx } = this; if (ctx.state !== 'pause') return; if (this.v === 'bando') { ctx.bigmap?.unmount?.(); this.v = ''; } ctx.resume(); this.hien = 0; ctx.hud?.lock?.(); ctx.bigmap?.huyChon?.(); ctx.choKhoi?.(); }
   toggle(tab) { const s = this.ctx.state; if (s === 'play') { this.open(tab); return; } if (s !== 'pause') return; if (!tab || tab === this.v) this.close(); else this.show(tab); }
   still() { const s = this.ctx.state; if (s !== 'pause') { this.ve = 3; return false; } if (!this.hien) this.show(this.the); const c = this.ctx.renderer.domElement, k = c.width * 8192 + c.height; if (k !== this.ck) { this.ck = k; this.ve = Math.max(this.ve, 2); } if (this.ve > 0) { this.ve--; return false; } return true; }
   wake(n = 3) { this.ve = Math.max(this.ve, n); }

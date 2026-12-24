@@ -1,5 +1,5 @@
 // Giao dien trong luc choi: ra-da, tien, mau, sao, vu khi, phu de, goi y, nut cam ung, chuot. Tu ve het, khong tai hinh.
-import { W, inPoly } from './data.js';
+import { W, cuaLoi, inPoly } from './data.js';
 import { VND } from './game.js';
 import { MISSIONS } from './gta.js';
 const $ = i => document.getElementById(i), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), now = () => performance.now();
@@ -11,8 +11,9 @@ const IC = new Map(), PT = {}; export function iconCv(id, col, s = 40, moi) { co
 class Radar { constructor(cv, map) { this.cv = cv; this.m = map; this.rg = 90; }
   draw(P, yaw, G, marks, dt) { const c = this.cv, D = Math.min(2, devicePixelRatio || 1), w = c.clientWidth; if (!w) return; const n = Math.round(w * D); if (c.width !== n) c.width = c.height = n; const g = this.g || (this.g = c.getContext('2d')), R = w / 2, kk = clamp(w / 200, .82, 1.4), E = R - 12 * kk, b = this.m;
     this.rg += ((P.K.foot ? 80 : Math.min(180, 105 + Math.abs(P.v) * 4)) - this.rg) * Math.min(1, (dt || .016) * 1.5); const z = (R - 4) / this.rg, a = yaw - Math.PI, ca = Math.cos(a), sa = Math.sin(a);
-    g.setTransform(D, 0, 0, D, 0, 0); g.clearRect(0, 0, w, w); g.save(); g.beginPath(); g.arc(R, R, R - 3, 0, 7); g.clip(); g.fillStyle = '#6f93a8'; g.fillRect(0, 0, w, w); g.translate(R, R); g.scale(z, z); g.rotate(a); g.translate(-P.x, -P.z);
-    const q = this.rg * 1.06; b.ve(g, P.x - q, P.z - q, P.x + q, P.z + q, 0, 6);
+    g.setTransform(D, 0, 0, D, 0, 0); g.clearRect(0, 0, w, w); g.save(); g.beginPath(); g.arc(R, R, R - 3, 0, 7); g.clip(); g.fillStyle = b.mauNgoai || '#6f93a8'; g.fillRect(0, 0, w, w); g.translate(R, R); g.scale(z, z); g.rotate(a); g.translate(-P.x, -P.z);
+    const q = this.rg * 1.06, v = P.v * 5; if (W.q2) b.nhip(b.ve(g, P.x - q, P.z - q, P.x + q, P.z + q, b.muc(z, D), { toi: [Math.sin(P.yaw) * v, Math.cos(P.yaw) * v] }) > 3 ? 8 : 1.6); // quan 2: nen theo o, ve dan; bao truoc phan sap chay toi
+    else b.ve(g, P.x - q, P.z - q, P.x + q, P.z + q, 0, 6);
     g.globalCompositeOperation = 'multiply'; g.fillStyle = '#a8b296'; g.fillRect(P.x - q, P.z - q, q * 2, q * 2); g.globalCompositeOperation = 'source-over';
     if (G.r) { g.lineJoin = g.lineCap = 'round'; const p = G.r.path, i0 = G.ri || 0; for (const [col, lw] of [['#0b1c33', 7], ['#3f97ff', 4]]) { g.strokeStyle = col; g.lineWidth = lw / z; g.beginPath(); g.moveTo(P.x, P.z); for (let i = i0; i < p.length && i < i0 + 120; i++) g.lineTo(p[i][0], p[i][1]); g.stroke(); } } g.restore();
     const put = (X, Z, edge) => { const dx = (X - P.x) * z, dz = (Z - P.z) * z; let ox = dx * ca - dz * sa, oy = dx * sa + dz * ca; const d = Math.hypot(ox, oy); if (d > E) { if (!edge) return null; ox *= E / d; oy *= E / d; } return [R + ox, R + oy]; };
@@ -22,7 +23,9 @@ class Radar { constructor(cv, map) { this.cv = cv; this.m = map; this.rg = 90; }
     txt('B', R + sa * E, R - ca * E, '#fff', `800 ${15 * kk}px "Be Vietnam Pro",sans-serif`); g.save(); g.translate(R, R); g.scale(kk, kk); g.rotate(yaw - P.yaw); g.fillStyle = '#fff'; g.strokeStyle = '#000'; g.lineWidth = 2; g.beginPath(); g.moveTo(0, -9); g.lineTo(6.5, 7); g.lineTo(0, 3); g.lineTo(-6.5, 7); g.closePath(); g.fill(); g.stroke(); g.restore(); } }
 export const ZONES = [['Hàng Xanh', -565, 116, 250], ['Thị Nghè', -930, 1120, 360], ['Văn Thánh', 0, 480, 330], ['Tân Cảng', 640, 330, 250], ['Vinhomes Central Park', 700, 900, 330], ['Saigon Pearl', 330, 1360, 190], ['Bà Chiểu', -2230, -60, 420], ['Thanh Đa', 560, -1420, 380], ['Bình Lợi', -1560, -3050, 620], ['Cây Quéo', -2760, -640, 330], ['Cầu Bông', -1980, 760, 330]];
 const inWard = (W, x, z) => { let c = false; const p = W.ward; for (let i = 0, j = p.length - 1; i < p.length; j = i++) if ((p[i][1] > z) !== (p[j][1] > z) && x < (p[j][0] - p[i][0]) * (z - p[i][1]) / (p[j][1] - p[i][1]) + p[i][0]) c = !c; return c; };
-export const zoneAt = (W, x, z) => { let b = null, bd = 1; for (const q of ZONES) { const d = Math.hypot(x - q[1], z - q[2]) / q[3]; if (d < bd) { bd = d; b = q[0]; } } return b || (inWard(W, x, z) ? 'Thạnh Mỹ Tây' : (W.phuong || []).find(q => inPoly(q[1], x, z))?.[0] || ''); };
+// khu cua quan 2 la da giac (toan.khu), vong nho dung truoc; giu san khung bao de loai nhanh
+const khuQ2 = (W, x, z) => { for (const k of W.khu || []) { const b = k.b ||= k.p.reduce((b, q) => [Math.min(b[0], q[0]), Math.min(b[1], q[1]), Math.max(b[2], q[0]), Math.max(b[3], q[1])], [1e9, 1e9, -1e9, -1e9]); if (x >= b[0] && x <= b[2] && z >= b[1] && z <= b[3] && inPoly(k.p, x, z)) return k.ten; } return z > 6100 && x < 4100 ? 'Quận 7' : x < -900 || (x < -600 && z < 2600) ? 'Quận 1' : 'Quận 2'; };
+export const zoneAt = (W, x, z) => { if (W.q2 && !cuaLoi(x, z)) return khuQ2(W, x, z); let b = null, bd = 1; for (const q of ZONES) { const d = Math.hypot(x - q[1], z - q[2]) / q[3]; if (d < bd) { bd = d; b = q[0]; } } return b || (inWard(W, x, z) ? 'Thạnh Mỹ Tây' : (W.phuong || []).find(q => inPoly(q[1], x, z))?.[0] || ''); };
 export const money = n => (n < 0 ? '-' : '') + String(Math.abs(Math.round(n))).padStart(9, '0').replace(/\B(?=(\d{3})+$)/g, '.') + 'đ';
 const SAO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.8l3.1 6.7 7.3.8-5.4 5 1.5 7.2L12 17.9l-6.5 3.6L7 14.3l-5.4-5 7.3-.8z"/></svg>';
 const MT = { left: 'M15 4L6 12l9 8z', right: 'M9 4l9 8-9 8z', Z: 'M11 4L2 12l9 8v-5h11V9H11z', X: 'M13 4l9 8-9 8v-5H2V9h11z' };
