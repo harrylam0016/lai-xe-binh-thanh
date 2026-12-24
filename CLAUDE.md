@@ -1,4 +1,4 @@
-# Lái xe Bình Thạnh
+# Lái xe Bình Thạnh và Quận 2
 
 Game thế giới mở kiểu GTA chạy trên web, dựng cả quận Bình Thạnh cũ (5 phường: Thạnh Mỹ Tây, Gia Định, Bình Thạnh, Bình Lợi Trung, Bình Quới; 25,7 km² kể cả lề) và toàn bộ quận 2 cũ theo bản đồ và ảnh thật. Trả lời người dùng bằng tiếng Việt.
 

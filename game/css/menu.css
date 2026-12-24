@@ -3,7 +3,7 @@
 /* bien ten duong men xanh */
 .lg{position:relative;width:max-content;display:grid;justify-items:center;padding:12px 40px 10px;background:linear-gradient(170deg,#1b4fa6,#0f3678);color:#f7f4ea;border-radius:7px;box-shadow:inset 0 0 0 4px #0f3678,inset 0 0 0 7px #f2efe4,0 0 0 1px #0a1f45,0 10px 24px #0007;rotate:-1.5deg;line-height:1.15;text-align:center}
 .lg::before,.lg::after{content:"";position:absolute;top:50%;width:9px;height:9px;margin-top:-4.5px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#8b8f96 60%,#4b4e55)}.lg::before{left:15px}.lg::after{right:15px}
-.lg b{font:800 19px/1.2 "Be Vietnam Pro",sans-serif}.lg strong{font:400 54px/1.22 var(--an)}.lg small{font:600 14px/1.3 "Be Vietnam Pro",sans-serif}
+.lg b{font:800 19px/1.2 "Be Vietnam Pro",sans-serif}.lg strong{font:400 54px/1.22 var(--an)}.lg small{font:800 23px/1.2 "Be Vietnam Pro",sans-serif}
 /* man tai */
 #load{background:#171327;place-content:end start;justify-items:start;gap:12px;text-align:left;padding:var(--mt) var(--mr) var(--mb) var(--ml)}#load>*{position:relative}#load>svg{position:absolute;inset:0;width:100%;height:100%}#load .lg{margin-bottom:min(34vh,330px)}#load .track{justify-self:start;width:min(420px,78vw);height:12px;border-radius:0;border:3px solid #000;background:#3a3020;box-sizing:content-box}#bar{background:#e3a92e}
 #lt{font-weight:600;color:var(--kem)}#tip{font-weight:600;font-size:17px;color:#e8c98a;max-width:560px;min-height:2.9em}#m-lai{justify-self:start;min-height:48px;padding:0 22px;background:var(--sun);color:#1a1108;font-weight:800}
