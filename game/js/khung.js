@@ -1,5 +1,4 @@
 // Khung noi cac mang choi: nap module, goi theo thu tu, gom goi y va dau ban do, noi cac diem chen vao P, gta. main.js chi goi cac ham o day.
-import { MISSIONS } from './gta.js';
 import { surf } from './props.js';
 import { W, trongMep } from './data.js';
 import { collide } from './player.js';
@@ -10,13 +9,13 @@ export async function lap(ctx) {
   const L = await nap, { P, G, gta, snd, sky } = ctx, mods = ctx.mods = []; gta.thoat.A = ARM; let ht = 0;
   const goi = (m, f, ...a) => { try { return m[f](...a); } catch (e) { const k = '_l' + f; if (!m[k]) { m[k] = 1; console.error(m.id + '.' + f, e?.stack || e); } if (m.busy) { m.busy = false; P.dang = null; ctx.grab = null; try { m.abort?.(); } catch { } } } }, moi = (f, ...a) => { for (const m of mods) if (m[f]) goi(m, f, ...a); };
   const goiY = dt => { if ((ht -= dt) > 0) return; ht = .1; if (ctx.grab || gta.gi || ctx.hud?.modal() || ctx.hud?.cat) { ctx.hints.E = ctx.hints.F = null; return; } const own = mods.find(m => m.busy), E = [], F = [], gan = q => q.sort((a, b) => a.d - b.d)[0] || null;
-    if (!own && !P.inn && gta.lock <= 0) { if (gta.nearM) E.push({ d: 0, key: 'E', text: 'Nhận việc: ' + MISSIONS[gta.done].t, run: () => gta.begin() }); if (P.K.foot && !P.swim) { const v = gta.veh(); if (v) F.push({ d: 0, key: 'F', text: v.pk ? v.own ? 'Lên xe của bạn' : 'Lên xe' : 'Lấy xe này', run: () => gta.toggle() }); } }
+    if (!own && !P.inn && gta.lock <= 0) { if (gta.nearM) E.push({ d: 0, key: 'E', text: 'Nhận việc: ' + gta.viec(gta.nearM).t, run: () => gta.begin(gta.nearM) }); if (P.K.foot && !P.swim) { const v = gta.veh(); if (v) F.push({ d: 0, key: 'F', text: v.pk ? v.own ? 'Lên xe của bạn' : 'Lên xe' : 'Lấy xe này', run: () => gta.toggle() }); } }
     if (gta.lock <= 0) for (const m of mods) { if (!m.prompts || (own && m !== own) || (P.inn && m.id !== P.inn.own)) continue; for (const p of goi(m, 'prompts') || []) (p.key === 'F' ? F : E).push(p); } ctx.hints.E = gan(E); ctx.hints.F = gan(F); };
   // ---- quan 2 dung theo khoi: dich chuyen tuc thoi thi giu man den toi khi quanh cho moi co mat dat (toi da 7 giay), roi dat lai chan cho khong nam trong nha
   const Q = ctx.khoi, san = (x, z) => !Q?.co || Q.sanSang(x, z), du = (x, z, r = 200) => !Q?.co || Q.quanh(x, z, r).every(q => { const b = Q.kh.get(q[0]); return b && (b.tt >= 4 || b.hong); }); let hen = 0, gh = 0, hs = null;
   const datLai = () => { if (!Q?.co || P.inn || gta.lock > 0) return; if (!san(P.x, P.z)) { hen = 1; return; } hen = 0; if (P.K.foot) { const s = surf(P.x, P.z); if (P.y < 1.5 && P.y > -2 && (s === 5 || s === 6 || s >= 8 || collide(P.x, P.z, P.y + .1, .25, true))) { const q = gta.snap([P.x, P.z], true); P.x = q.x; P.z = q.z; } } const h = P.ground(P.x, P.z, P.y + .3, {}); if (Number.isFinite(h) && (h > -9 || P.y < -2)) P.y = h; };
   ctx.cho = (x, z, r = 220) => du(x, z, r) ? Promise.resolve() : Promise.race([Q.cho(x, z, r), new Promise(k => setTimeout(k, 7000))]).catch(() => { });
-  Q?.khiNap?.((i, j) => { const s = gta.start, K = 480; if (s && !gta.m && Math.floor(s.x / K) === i && Math.floor(s.z / K) === j) gta.setStart(); }); // cho nhan viec o khoi vua nap: do lai cho dung that
+  Q?.khiNap?.((i, j) => { const K = 480; if (!gta.m && [gta.start, gta.start2].some(s => s && Math.floor(s.x / K) === i && Math.floor(s.z / K) === j)) gta.setStart(); }); // cho nhan viec o khoi vua nap: do lai cho dung that
   // bien vung choi la tuong vo hinh giua duong: sap toi thi bao mot cau
   let bg = 0; const sapHet = dt => { if (!W.q2 || (bg -= dt) > 0 || P.inn || gta.lock > 0 || Math.abs(P.v) < 1) return; bg = .4; const k = Math.sign(P.v) * Math.max(12, Math.abs(P.v) * 1.6), x = P.x + Math.sin(P.yaw) * k, z = P.z + Math.cos(P.yaw) * k; if (trongMep(x, z)) return; bg = 12; ctx.ui.toast('Phía trước hết vùng chơi, quay đầu nhé', 'info'); };
   // đứng ở khối chưa tải được (mất mạng, mạng chậm): báo và chỉ cho đi chậm, kẻo chạy xuyên nhà trong cảnh xa; khối tới thì đặt lại chân

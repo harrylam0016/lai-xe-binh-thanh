@@ -1,5 +1,5 @@
 // Nha o va gara: bon cho o, cat va lay xe, xe bi giu, mua xe, do xe o diem son, tang ap, bien so. Moi xe cua nguoi choi co mot ban ghi trong cars, gta.rec la id chiec dang lai.
-import { at, clamp } from './data.js';
+import { W, at, clamp } from './data.js';
 import { KINDS, collide } from './player.js';
 import { K2T } from './gta.js';
 import { nearest, VND } from './game.js';
@@ -7,6 +7,7 @@ import { plateTex } from './textures.js';
 import { rgb } from './models.js';
 // id, ten hu cau, gia, danh can, cua, cho xe, so xe chua duoc
 export const HOMES = [['tro', 'Phòng trọ Cây Khế', 0, 0, [-151.4, -58.7], [-152.3, -55.5], 2], ['nha', 'Nhà nguyên căn Giếng Trời', 12e6, 0, [243.2, 43.4], [245.8, 45.4], 3], ['kenh', 'Nhà nhỏ Hoa Giấy', 18e6, 0, [-821, 830.5], [-823.5, 834.4], 3], ['canho', 'Căn hộ Ban Công Gió', 60e6, 40, [302.8, 911], [300.2, 912.7], 4]];
+const HOMES2 = [['vuon', 'Nhà phố Sân Nắng', 25e6, 20, [1051.4, -269.9], [1053.2, -265.1], 3], ['thuthiem', 'Nhà phố Gió Sông', 45e6, 30, [951.7, 2495.7], [955.4, 2493.8], 4]]; // ben quan 2: Thao Dien, Thu Thiem
 export const GIA = { so: 6e6, ship: 7e6, bike: 9e6, hatch: 45e6, van: 40e6, car: 55e6, suvp: 80e6 };
 const TWO = new Set(['bike', 'so', 'ship', 'copbike']), CAM = new Set(['copcar', 'copbike', 'bus', 'cont', 'amb']), PHAT = 3e5, MANG = 2e5, MAY = [2e6, 5e6, 10e6], NONE = [], hyp = Math.hypot, num = (v, d, a, b) => typeof v === 'number' && Number.isFinite(v) ? clamp(v, a, b) : d;
 const SON = [['Đỏ', '#c4231c'], ['Đen', '#17181b'], ['Trắng', '#e9e9e6'], ['Xanh dương', '#25488a'], ['Xám', '#7d8388'], ['Xanh lục', '#17574a'], ['Nâu', '#8c5a1c'], ['Tím', '#5b2a6b']].map(([t, h]) => ({ t, c: rgb(h) })), AO = rgb('#2d5f8f'), NON = rgb('#e8e8e4'), TOI = rgb('#222222');
@@ -15,7 +16,7 @@ const bien = k => [TWO.has(k) ? '59-' + pick('BCDFGHKLMNPSTVXY') + (1 + Math.flo
 
 export default class Garage {
   constructor(ctx) { const { P, G, gta, scene, THREE } = ctx; Object.assign(this, { ctx, P, G, gta, GIA, PHAT, MANG, K0: null, B: null, r: null, tmp: null, t1: 0, tf: 0, mo: 0, on: false, nk: 0 });
-    this.nha = HOMES.map(([id, ten, gia, danh, c, x, n]) => { const e = nearest(x[0], x[1], 0, q => !q.elev, 30); return { id, ten, gia, danh, n, x: c[0], z: c[1], px: x[0], pz: x[1], yaw: Math.atan2(x[0] - c[0], x[1] - c[1]), ux: e ? e.ux : 0, uz: e ? e.uz : 1 }; });
+    this.nha = (W.q2 ? HOMES.concat(HOMES2) : HOMES).map(([id, ten, gia, danh, c, x, n]) => { const e = nearest(x[0], x[1], 0, q => !q.elev, 30); return { id, ten, gia, danh, n, x: c[0], z: c[1], px: x[0], pz: x[1], yaw: Math.atan2(x[0] - c[0], x[1] - c[1]), ux: e ? e.ux : 0, uz: e ? e.uz : 1 }; });
     const m = gta.mk.material.clone(); m.uniforms = { t: G.beam.material.uniforms.t, c: { value: new THREE.Color('#2fbf4a').multiplyScalar(.5) } }; this.vong = this.nha.map(h => { const o = new THREE.Mesh(gta.mk.geometry, m); o.scale.set(.62, 1.2 / 9, .62); o.position.set(h.x, .02, h.z); o.visible = false; scene.add(o); return o; }); this.load({}); } // vong sang thap o cua, dung lai hinh va shader cua gta.mk
   toast(t, k = 'info') { this.ctx.ui.toast(t, k); }
   man(fn) { const H = this.ctx.hud; if (H?.cut) return H.cut(fn) !== false; fn(); return true; }
@@ -85,7 +86,7 @@ export default class Garage {
   stats() { return [['Nhà đã có', `${this.homes.size}/${this.nha.length}`], ['Xe đang giữ', String(this.cars.filter(c => !c.tam).length)]]; }
   // ---- luu
   save() { if (!this.P.K.foot) this.ghi(); const r = (v, k = 100) => Math.round(v * k) / k; return { homes: [...this.homes], nid: this.nid, nit: r(this.nl), cars: this.cars.map(c => ({ ...c, col: c.col.map(q => q.map(v => r(v, 1e4))), plate: [...c.plate], x: r(c.x), z: r(c.z), y: r(c.y), yaw: r(c.yaw), hp: r(c.hp, 10) })) }; }
-  load(o) { o = o && typeof o === 'object' ? o : {}; const g = this.gta; for (let i = g.parked.length - 1; i >= 0; i--) if (g.parked[i].rec) g.parked.splice(i, 1); this.homes = new Set(['tro']); if (Array.isArray(o.homes)) for (const h of this.nha) if (o.homes.includes(h.id)) this.homes.add(h.id); this.cars = []; const ID = new Set(), so3 = q => Array.isArray(q) && q.length === 3 && q.every(v => typeof v === 'number' && v >= 0 && v <= 4);
+  load(o) { o = o && typeof o === 'object' ? o : {}; const g = this.gta; for (let i = g.parked.length - 1; i >= 0; i--) if (g.parked[i].rec) g.parked.splice(i, 1); this.homes = new Set(['tro']); if (Array.isArray(o.homes)) for (const [id] of HOMES.concat(HOMES2)) if (o.homes.includes(id)) this.homes.add(id); /* choi ?q2=0 van giu nha da mua ben quan 2 */ this.cars = []; const ID = new Set(), so3 = q => Array.isArray(q) && q.length === 3 && q.every(v => typeof v === 'number' && v >= 0 && v <= 4);
     for (const c of Array.isArray(o.cars) ? o.cars.slice(0, 40) : []) { if (!c || !Object.hasOwn(KINDS, c.kind) || KINDS[c.kind].foot || ['copcar', 'copbike', 'amb'].includes(c.kind) || !Number.isInteger(c.id) || c.id < 1 || ID.has(c.id)) continue; ID.add(c.id); const vt = ['x', 'z', 'y', 'yaw'].every(k => Number.isFinite(c[k])); let at = this.homes.has(c.at) ? c.at : c.at === 'out' && vt ? 'out' : 'giu'; if (c.tam && at !== 'out') continue; const n = (k, m) => Math.round(num(c[k], 0, 0, m)), mac = [SON[0].c, TWO.has(c.kind) ? AO : TOI, TWO.has(c.kind) ? NON : TOI]; this.cars.push({ id: c.id, kind: c.kind, col: mac.map((q, i) => [...(Array.isArray(c.col) && so3(c.col[i]) ? c.col[i] : q)]), plate: Array.isArray(c.plate) && c.plate.length === 2 && c.plate.every(t => typeof t === 'string') ? c.plate.map(t => t.slice(0, 8)) : bien(c.kind), eng: n('eng', 3), brk: n('brk', 1), tyr: n('tyr', 1), nit: n('nit', 1), at, x: vt ? c.x : 0, z: vt ? c.z : 0, y: vt ? c.y : 0, yaw: vt ? c.yaw : 0, hp: num(c.hp, 100, 0, 100), tam: c.tam ? 1 : 0 }); }
     this.nid = Math.max(1, Number.isInteger(o.nid) ? o.nid : 1, ...[...ID].map(i => i + 1)); this.nl = num(o.nit, 1, 0, 1); this.mk = null; this.tmp = null; this.K0 = null; this.tha = 1; this.t1 = 0; }
 }
