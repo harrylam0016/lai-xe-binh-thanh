@@ -15,9 +15,9 @@ Tên và nhãn hiệu trên bảng hiệu thuộc về chủ sở hữu, dự á
 | W A S D hoặc mũi tên | lái xe, đi bộ |
 | F | lên xe, xuống xe, lấy xe trên đường |
 | Space | thắng gấp, nhảy khi đi bộ |
-| E | nhận nhiệm vụ, cuốc xe, vào cửa |
+| E / G | nhận nhiệm vụ, vào cửa / nhận, hủy cuốc xe |
 | M / C / R | bản đồ / đổi góc nhìn / đưa xe về đường |
-| H, Q, X, L | còi, xi nhan trái, phải, đèn |
+| H, Z, X, L | còi, xi nhan trái, phải, đèn |
 
 Điện thoại có nút cảm ứng trên màn hình. Danh sách đủ nằm ở mục Điều khiển trong game. Thêm `?q2=0` vào địa chỉ để chơi riêng phần Bình Thạnh.
 
@@ -55,6 +55,6 @@ Khu Landmark 81 và Vinhomes Central Park (`game/js/khu81.js`, `l81.js`, `l81san
 
 Các trường, chợ, chùa, nhà thờ, cao ốc dựng riêng (`game/js/truong.js`, `caooc.js`, `truongpt.js`, `bachieu.js`, `vanlang.js`, `nhatho.js`, `nhatho2.js`, `chua2.js`, `caooc2.js`, `coquan.js`, `khac.js`, `thpt.js`, `truongchung.js`, `themnoi.js`, `tamvu.js`, `conghem.js`, `ngtuvk.js`, `sancii.js`) vẽ lại bằng mã theo hình bao OpenStreetMap, nhìn theo ảnh trên Wikimedia Commons, ảnh báo, trang của từng nơi, video quay tại chỗ và ảnh vệ tinh Esri World Imagery (chỉ xem, không lưu ảnh). Màu, chi tiết là phỏng theo, có thể khác thực tế. Dự án không liên kết với trường hay đơn vị nào.
 
-Quận 2 (`tools/q2/sua-*.json`, `tools/q2/moc-*.json`, `tools/q2/khu.mjs`, `game/js/q2/moc/*.js`): vị trí bến bãi, sân, công trường và một số công trình đo bằng mắt trên [Esri World Imagery](https://www.arcgis.com/home/item.html?id=10df2279f9684e4a9f6a7f08febac2a9) (Esri, Vantor, Earthstar Geographics và cộng đồng GIS); kiểu khu phố, mặt cắt đường và màu nước xem bằng mắt trên Google Maps; hình dáng công trình theo ảnh báo chí và ảnh trên Wikimedia Commons (phần lớn của Xuanphuocle, CC BY-SA 4.0; Virtual trip, CC BY 4.0); chiều cao tháp theo số công bố, nguồn ghi trong `tools/q2/tai-thap.mjs` và `tools/q2/cong-trinh.json`. Không có ảnh nào trong kho này. Dữ liệu thô rút gọn `data/q2/` không nằm ở nhánh chính, cách lấy lại ghi trong [tools/q2/THIET-KE.md](tools/q2/THIET-KE.md).
+Quận 2 (`tools/q2/sua-*.json`, `tools/q2/moc-*.json`, `tools/q2/khu.mjs`, `kieu-duong.mjs`, `kieu-nha.mjs`, `game/js/q2/moc/*.js`): vị trí bến bãi, sân, công trường và một số công trình đo bằng mắt trên [Esri World Imagery](https://www.arcgis.com/home/item.html?id=10df2279f9684e4a9f6a7f08febac2a9) (Esri, Vantor, Earthstar Geographics và cộng đồng GIS); kiểu khu phố, kiểu nhà, mặt cắt đường và màu nước xem bằng mắt trên Google Maps, Street View; hình dáng công trình theo ảnh báo chí và ảnh trên Wikimedia Commons (phần lớn của Xuanphuocle, CC BY-SA 4.0; Virtual trip, CC BY 4.0); chiều cao tháp theo số công bố, nguồn ghi trong `tools/q2/tai-thap.mjs` và `tools/q2/cong-trinh.json`. Không có ảnh nào trong kho này. Dữ liệu thô rút gọn `data/q2/` không nằm ở nhánh chính, cách lấy lại ghi trong [tools/q2/THIET-KE.md](tools/q2/THIET-KE.md).
 
 Phông chữ Anton, Be Vietnam Pro, Grenze Gotisch: SIL Open Font License. three.js, earcut, clipper-lib: xem giấy phép của từng dự án.

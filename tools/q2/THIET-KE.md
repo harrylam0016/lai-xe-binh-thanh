@@ -32,7 +32,7 @@ Tính ở `tools/q2/vung.mjs` (chạy trực tiếp để in bảng kiểm, impo
 | bảng ga trong `game/js/q2/moc/ga.js` | `--chi=xuat,kiem` |
 
 **Dữ liệu thô** `data/q2/` (38 MB) là bản cắt gọn, đã gỡ thẻ liên hệ; mọi bước đọc qua `docTho(tên)` trong `tho.mjs`, định dạng ghi ở đầu file đó. Thư mục này không nằm trong nhánh chính. Lấy lại bằng một trong hai cách:
-- Có nhánh `du-lieu-tho-q2`: `git fetch origin du-lieu-tho-q2` rồi `git restore --source=FETCH_HEAD --worktree -- data/q2`.
+- Nhánh `du-lieu-tho-q2` (nay chỉ có ở fork harrylam0016): `git fetch https://github.com/harrylam0016/lai-xe-binh-thanh du-lieu-tho-q2` rồi `git restore --source=FETCH_HEAD --worktree -- data/q2`.
 - Tải mới từ nguồn (số liệu sẽ mới hơn, không giống từng byte), theo đúng thứ tự:
   1. `npm i --prefix data/new/q2/goi @duckdb/node-api geotiff proj4`
   2. `node tools/q2/tai-osm.mjs q2 q1 vanh`, `node tools/q2/tai-overture.mjs q2 rong diadiem ranh`, `node tools/q2/tai-cao.mjs luoi do`
@@ -109,7 +109,7 @@ Vòng và tuyến nén như của lõi: số nguyên cm, cặp đầu tuyệt đ
 - Đèn đêm có hai ảnh: `uLamp` cuộn theo người chơi là của lõi, `uLampQ` lặp mỗi 1920 m là của khối. Muốn thêm đèn ở quận 2 thì trả `den` từ mốc, đừng ghi thẳng vào `uLampQ`.
 - `suongXa()` trong sky.js thay đoạn sương của three trước khi biên dịch. Vật liệu tự viết sương riêng phải bỏ qua khi `THREE.ShaderChunk.fog_fragment.includes('sqrt(')`.
 - Biên vùng chơi là tường vô hình `bienVung()` trong xa.js.
-- Không nạp được `toan.json` hoặc không mở được worker thì game vẫn chạy với phần lõi. Ván lưu ở quận 2 lúc đó về điểm mặc định.
+- Không nạp được `toan.json` hoặc không mở được worker thì game vẫn chạy với phần lõi. Ván lưu ở quận 2 lúc đó về điểm mặc định; số nhiệm vụ, cuộc đua, nhà, điểm xe ôm của quận 2 thì giữ nguyên rồi lưu lại (`save.js`, `jobs.js`, `story.js`, `garage.js`, `bigmap.js`). Thêm thứ gì vào ván lưu cũng phải theo lối này.
 - Khối treo quá 30 giây hoặc lỗi mạng thì 20 giây sau thử lại; người đứng ở khối chưa có đất chỉ đi chậm (`choDat` trong khung.js).
 - Lưới đẩy lên GPU xong là nhả mảng ở CPU, nên mất ngữ cảnh WebGL thì three không dựng lại được: `main.js` lưu ván rồi tải lại trang. Mất lần nữa trong 60 giây, hoặc trình duyệt không trả lại ngữ cảnh, thì hiện nút cho người chơi bấm.
 - Có quận 2 thì bản đồ nhỏ và lớn dùng chung nền `BanDo` (`ve-ban-do.js`: vẽ dần theo ô 480 px, năm mức nét; `new MiniMap()` trả về lớp này), còn cách vẽ tên, dấu của bản đồ lớn lấy từ `BAN_DO_LON` (`ban-do-lon.js`), gán đè lên hàm cùng tên của `BigMap`. Không có quận 2 thì hai bản đồ chạy mã gốc trong game.js, bigmap.js. Đổi định dạng `xa` thì sửa cả `veO`, `nhaXa`, `duongVanh`. Mã `q2-...` của địa danh trong bigmap.js nằm trong ván lưu, đừng đổi.
@@ -142,9 +142,10 @@ Sửa đường xong chạy `node tools/q2/kiem-duong.mjs` (liên thông, giao c
 **Là suy ra, chưa có số công bố**: hình dốc và cao độ giữa nhịp của phần lớn cầu; bề rộng từng làn trong hầm; cao độ cầu Phú Mỹ ở tháp; số sàn các toà đang xây (Narra, Opusk, Midtown); chiều cao toà ghi `nguonH` là W*, T, Q, E trong `cong-trinh.json`; mặt đứng phía không có ảnh của các mốc; chiều cao cẩu, container, bồn dầu ở Cát Lái; cột đèn cầu Thủ Thiêm (theo ảnh 2008 tới 2010); hướng, màu nước, kiểu bờ ở chỗ không ghi trong `bo`.
 
 ## 7. Phần chơi
-- **Chỉ thêm cuối, không chen**: `PLACES` (Bình Thạnh) và `PLACES2` (quận 2, nối sau), `MISSIONS`, `RACES` (cuộc số 3 là cuộc đặc biệt, năm cuộc đầu mở quà). Điểm và nhiệm vụ quận 2 chỉ thêm khi có `W.q2`. Mã điểm xe ôm nằm trong ván lưu: nơi của Bình Thạnh là `om` + số thứ tự, nơi của quận 2 là `q2-` + số thứ tự đếm riêng trong phần quận 2 (bigmap.js chia bằng `cuaLoi`), nên thêm nơi ở Bình Thạnh không làm lệch mã quận 2.
+- **Chỉ thêm cuối, không chen**: `PLACES` (Bình Thạnh) và `PLACES2` (quận 2, nối sau), `MISSIONS`, `MISSIONS2`, `RACES` (cuộc số 3 là cuộc đặc biệt, năm cuộc đầu mở quà). Điểm và nhiệm vụ quận 2 chỉ thêm khi có `W.q2`. Mã điểm xe ôm nằm trong ván lưu: nơi của Bình Thạnh là `om` + số thứ tự, nơi của quận 2 là `q2-` + số thứ tự đếm riêng trong phần quận 2 (bigmap.js chia bằng `cuaLoi`), nên thêm nơi ở Bình Thạnh không làm lệch mã quận 2.
 - **Lời và luật theo CLAUDE.md**: đội tuần tra hư cấu thay cho công an, đua thu phí dự thi (`phi`), không ghi tên cơ quan. Chỗ được thả ra (`DON2` trong gta.js) là điểm ven đường, cách mọi trụ sở có thật từ 500 m; chỗ ra viện (`VIEN2`) nằm trước bệnh viện nhưng không nêu tên.
 - **Dịch chuyển tức thời** phải nằm trong `hud.cut`: `khung.js` giữ màn đen tới khi khối quanh người nạp xong (tối đa 7 giây) rồi đặt lại chân. Chỗ không qua màn đen thì gọi `ctx.choKhoi()` sau khi đặt `P.x, P.z`.
 - **Đồ thị đường**: `e.lt` bit 1 xe máy, bit 2 ô tô, nghĩa là cạnh nằm trong mạng liền lớn nhất; chỉ có khi có `W.q2`. Xe tự lái không mọc trên đường có `lt` 0. `route()` trả `part` khi đích ở mảnh rời, tuyến chỉ tới chỗ gần nhất.
+- **Đặt người, xe**: `gta.snap` không nhận chỗ ngoài `trongMep`. Bấm R (`place` trong main.js) tìm đường trong 140 m, không có thì tới 1.200 m, vì bãi trống ở quận 2 có chỗ xa đường.
 - **Mốc cuộc đua** đặt giữa đoạn đường cấp 2 trở lên, đừng đặt ở nút.
 - **Lưu trong hầm**: `y` dưới -2 là đang ở trong hầm sông.

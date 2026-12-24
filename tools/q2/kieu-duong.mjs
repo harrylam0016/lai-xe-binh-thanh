@@ -1,6 +1,6 @@
 // Kiểu đường quận 2: số làn, bề rộng, vỉa hè và bản ghi kd (vạch tim, dải giữa, đèn, dây điện, hàng cây).
 // Gán theo TÊN + VỊ TRÍ + KHU, không theo tên trần (Bùi Hữu Nghĩa, Kỳ Hà 4... trùng tên ở nơi khác).
-// Nguồn: ảnh đường phố và ảnh vệ tinh xem bằng mắt 12/2026, tin báo, số liệu cầu đường đã công bố. [SUY] = suy ra, chưa có ảnh hay số công bố.
+// Nguồn: xem bằng mắt trên Google Maps, Street View và ảnh vệ tinh Esri 12/2026, tin báo, số liệu cầu đường đã công bố. [SUY] = suy ra, chưa có ảnh hay số công bố.
 //
 // Mỗi đường w: { ten, bd (tên không dấu), cls, link, mw, ow, lanes, x, z (điểm giữa), y, cau, ham, car, bike, hw, sv, cang (nằm trong cảng Cát Lái) }
 

@@ -5,5 +5,5 @@ data/old/
 data/new/
 # Ảnh và số liệu tạm của các bài kiểm tra
 tools/.tam/
-# Dữ liệu thô rút gọn của quận 2 (38 MB): lấy lại từ nhánh du-lieu-tho-q2, hoặc tải mới bằng tools/q2/tai-*.mjs rồi tools/q2/tho.mjs (thứ tự ở mục 3 của tools/q2/THIET-KE.md)
+# Dữ liệu thô rút gọn của quận 2 (38 MB): lấy lại từ nhánh du-lieu-tho-q2 (ở fork, địa chỉ trong THIET-KE.md), hoặc tải mới bằng tools/q2/tai-*.mjs rồi tools/q2/tho.mjs (thứ tự ở mục 3 của tools/q2/THIET-KE.md)
 data/q2/

@@ -1,5 +1,5 @@
 // Kiểu nhà quận 2: khu, kiểu theo khu, bảng kn (màu tường, mái, kính), màu cho khối cảnh xa, lọc chữ biển hiệu, loại cửa vào.
-// Nguồn: ảnh đường phố và ảnh vệ tinh xem bằng mắt 12/2026, thông tin dự án đã công bố. [SUY] = suy ra, chưa có ảnh từng căn.
+// Nguồn: xem bằng mắt trên Google Maps, Street View và ảnh vệ tinh Esri 12/2026, thông tin dự án đã công bố. [SUY] = suy ra, chưa có ảnh từng căn.
 import { mauNha } from '../../game/js/q2/nha2.js';
 import { khuDuong } from './kieu-duong.mjs';
 
