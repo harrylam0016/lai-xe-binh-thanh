@@ -1,4 +1,5 @@
 // Ban do lon: keo, phong, bam chon cho bat ky, tim theo ten, dat diem den, xe om di nhanh. Kem dich vu dan duong chung (ctx.nav).
+import { xeCao } from './chui.js';
 import { W, at, clamp, cuaLoi } from './data.js';
 import { nearest, route, VND, veKhu81 } from './game.js';
 import { MISSIONS } from './gta.js';
@@ -110,7 +111,7 @@ export default class BigMap {
   // ---- the dia diem
   boChon() { this.sel = null; this.ca.hidden = true; this.el.classList.remove('co-the'); this.cv.focus({ preventScroll: true }); this.dirty(); }
   duongGan(q) { const n = nearest(q.x, q.z, 0, e => e.cls >= 1 && !e.elev && e.len > 6, 420); return n ? n.e.name || 'Hẻm nhỏ' : ''; }
-  tim3(a, b, k) { const M = this.nhoT, c = [a.x, a.z, b.x, b.z].map(v => Math.round(v / 2)) + ':' + k; if (M.has(c)) return M.get(c); const r = route(a, b, k); if (M.size > 11) M.delete(M.keys().next().value); M.set(c, r); return r; }
+  tim3(a, b, k) { const M = this.nhoT, c = [a.x, a.z, b.x, b.z].map(v => Math.round(v / 2)) + ':' + k + xeCao.lai; if (M.has(c)) return M.get(c); const r = route(a, b, k); if (M.size > 11) M.delete(M.keys().next().value); M.set(c, r); return r; }
   xa(q) { const { nav } = this, a = nav.from(), d = nav.duong(q); if (!d) return null; const r = hyp(d.x - a.x, d.z - a.z) < 30 ? null : this.tim3(a, d, nav.loai()); return Math.max(r?.len || 0, hyp(d.x - a.x, d.z - a.z)); }
   chonCho(q) { this.sel = q; const c = this.ca, { ctx } = this, st = this.duongGan(q); c.textContent = ''; c.hidden = false; this.el.classList.add('co-the'); this.el.classList.remove('ds'); this.tim.blur(); const nh = q.c && N[q.c] ? q.c === 'khac' ? '' : N[q.c].ten : ''; c.append(mk('button', { type: 'button', className: 'x', textContent: '×', ariaLabel: 'Đóng thẻ', onclick: () => this.boChon() }), mk('h3', { textContent: q.n })); let xa = null; const dong = [nh, st && (/^(Hẻm|Cầu|Hầm|Đường)/.test(st) ? st : 'Đường ' + st)].filter(Boolean).join(', '); c.append(mk('p', { textContent: dong || 'Chưa có đường gần đây' })); const nut = mk('div', { className: 'nut' }), them = (t, f, off, chinh) => { const b = mk('button', { type: 'button', textContent: t, disabled: !!off, onclick: f, className: chinh ? 'chinh' : '' }); nut.append(b); return b; };
     if (this.mode === 'start') { const n = nearest(q.x, q.z, 0, e => e.cls >= 1 && !e.elev && (this.P.K.bike ? e.bike : e.car) && e.len > 14, 140); if (!n) c.append(mk('p', { className: 'ly', textContent: 'Chỗ này không có đường xe chạy' })); them('Bắt đầu ở đây', () => { const o = this.sel; ctx.menu?.batDauO?.({ x: o.x, z: o.z, name: o.n === 'Điểm đã chọn' ? st || 'Điểm đã chọn' : o.n }); }, !n, 1); }
