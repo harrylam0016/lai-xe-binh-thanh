@@ -1,0 +1,16 @@
+{
+"road": "Nguyễn Gia Trí",
+"side": "dong",
+"date": "02/2026",
+"day": 1,
+"shops": [
+{"la": 10.803936, "lo": 106.715998, "w": 4.6, "f": 0, "wall": "#d9c6a4", "rao": ["tuong", 2.1], "sau": 17},
+{"la": 10.803979, "lo": 106.715998, "w": 4.2, "f": 0, "wall": "#d9c6a4", "rao": ["cong", 2.3], "sau": 17},
+{"la": 10.804037, "lo": 106.715998, "w": 8, "f": 0, "wall": "#d9c6a4", "rao": ["tuong", 2.1], "sau": 17},
+{"la": 10.803909, "lo": 106.715981, "w": 4.4, "f": 1, "cao": 3.4, "t": "RAU MÁ MIX", "t2": "Rau má tươi nguyên chất", "bg": "#cfd83a", "fg": "#1f7a3a", "sh": 2.4, "wall": "#5f9a4a", "up": "tuong tron", "gate": "mo", "front": ["xe may it"]},
+{"la": 10.803869, "lo": 106.71598, "w": 4.4, "f": 8, "cao": 28, "sau": 12, "t": "IDICO-INCON", "bg": "#1d3f73", "fg": "#ffffff", "sh": 1.2, "wall": "#2a61a8", "up": "kinh", "gate": "kinh"},
+{"la": 10.803813, "lo": 106.715977, "w": 7.6, "f": 2, "t": "OLU", "bg": "#c9a08c", "fg": "#ffffff", "sh": 1.3, "wall": "#c9a08c", "up": "tuong tron", "gate": "kinh", "front": ["xe may day"]}
+],
+"poles": [],
+"trees": []
+}

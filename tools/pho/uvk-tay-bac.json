@@ -1,0 +1,20 @@
+{
+"road": "Ung Văn Khiêm",
+"side": "bac",
+"date": "02/2026",
+"day": 1,
+"shops": [
+{"so": "M0", "la": 10.809907, "lo": 106.71276, "w": 11, "f": 4, "t": "FPT Shop", "t2": "Trung tâm laptop", "bg": "#1d1d1f", "fg": "#ffffff", "sh": 2.4, "wall": "#c5402c", "up": "bang quang cao", "gate": "kinh", "front": ["xe may day"]},
+{"so": "M1", "la": 10.80986, "lo": 106.71281, "w": 4, "f": 2, "t": "TRÙM LAPTOP", "bg": "#d9622b", "fg": "#ffffff", "sh": 1.4, "wall": "#2f7d55", "up": "tuong tron", "gate": "mo", "front": ["xe may it"]},
+{"so": "M2", "la": 10.80982, "lo": 106.712853, "w": 9, "f": 3, "t": "NHÀ THUỐC LONG CHÂU", "t2": "Tiêm chủng", "bg": "#1f4fa3", "fg": "#ffffff", "sh": 2.4, "wall": "#2a5db0", "up": "bang quang cao", "gate": "kinh", "front": ["xe may day"]},
+{"so": "M3", "la": 10.809686, "lo": 106.712996, "w": 9, "f": 1, "t": "NHẬT MINH", "t2": "Mua bán, sửa chữa điện thoại", "bg": "#d8552a", "fg": "#ffffff", "sh": 2.6, "wall": "#d9d2c4", "up": "mai ton", "gate": "mo", "front": ["xe may day", "bang dung"]},
+{"so": "M4", "la": 10.809624, "lo": 106.713062, "w": 6.5, "f": 1, "t": "PHỤ KIỆN GIÁ RẺ", "t2": "Phụ kiện điện thoại", "bg": "#f0a81e", "fg": "#5a1a7a", "sh": 2.4, "wall": "#d9d2c4", "up": "mai ton", "gate": "kinh", "front": ["xe may it"]},
+{"so": "M5", "la": 10.809581, "lo": 106.713109, "w": 6, "f": 1, "sh": 1.4, "wall": "#b9b4a8", "up": "mai ton", "gate": "cong sat", "front": ["xe may it"]},
+{"so": "M6", "la": 10.809543, "lo": 106.713149, "w": 5, "f": 2, "t": "OPPA CHICKEN", "bg": "#e8641f", "fg": "#fff3c4", "sh": 1.8, "wall": "#c9682c", "up": "bang quang cao", "gate": "mo", "front": ["xe may it"], "blade": true, "bt": "OPPA CHICKEN", "bbg": "#f0b41e", "bfg": "#7a2a12"},
+{"so": "M7", "la": 10.808296, "lo": 106.715006, "w": 17.5, "f": 2, "cao": 8.5, "sau": 14, "t": "KANG NAM", "t2": "BBQ", "bg": "#1d1f22", "fg": "#f0e6d0", "sh": 1.8, "wall": "#2a2c2f", "up": "kinh", "gate": "kinh", "front": ["xe may day"]},
+{"so": "M8", "la": 10.809491, "lo": 106.713211, "w": 12, "f": 1, "cao": 5.5, "t": "NHẬT HUY APPLE", "bg": "#161616", "fg": "#ffffff", "sh": 2.4, "wall": "#1d1d1f", "up": "op nhom", "gate": "kinh", "front": ["xe may it"]},
+{"so": "M9", "la": 10.809731, "lo": 106.712948, "w": 5.5, "f": 1, "t": "KHÁNH AN", "t2": "Trạm sạc xe điện", "bg": "#f0b020", "fg": "#2a2118", "sh": 1.4, "wall": "#e6e2d6", "up": "mai ton", "gate": "mo", "front": ["xe may day"]}
+],
+"poles": [],
+"trees": []
+}

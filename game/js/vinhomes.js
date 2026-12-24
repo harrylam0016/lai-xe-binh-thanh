@@ -7,6 +7,7 @@ import { patch, U } from './materials.js';
 import { MB, rgb, car } from './models.js';
 import { Scat, tintMat, lampThem } from './props.js';
 import { TTK } from './facts.js';
+import { thaAnh } from './bonho.js';
 import { ranhTex, RANH_GLSL, loiVao } from './loivao.js';
 const hyp = Math.hypot, L_ = ['cs', 'cs2', 'bc', 'kt', 'sh', 'bw', 'bb', 'bt', 'bd', 'br', 'sl', 'wh', 'lv', 'tn', 'cc', 'cm', 'tt', 's2', 's3', 's4', 'bk', 'cx', 'hg', 'hs', 'vk'], F = Object.fromEntries(L_.map((k, i) => [k, i]));
 // ---- texture rieng: moi o mot gian, mot tang. alpha 0 tuong (nhuom mau), .5 mau co dinh, 1 kinh
@@ -50,7 +51,7 @@ function ve(size) {
     vk() { sh(0, 0, 256, 10, .22); cua(44, 66, 168, 112, '#dcdcd6', 4, 0, 6); wall(32, 50, 192, 8, '#ebe8e0'); sh(32, 58, 192, 14, .4); wall(36, 184, 184, 8, '#ebe8e0'); sh(36, 192, 184, 14, .3); for (const x of [40, 208]) { const q = g.createLinearGradient(0, 192, 0, 250); q.addColorStop(0, 'rgba(60,46,30,.40)'); q.addColorStop(1, 'rgba(60,46,30,0)'); g.fillStyle = q; g.fillRect(x, 192, 7, 58); } },
     wh() { g.strokeStyle = 'rgba(0,0,0,.16)'; g.lineWidth = 2; for (const v of [1, 128]) { g.beginPath(); g.moveTo(0, v); g.lineTo(256, v); g.moveTo(v, 0); g.lineTo(v, 256); g.stroke(); } } };
   L_.forEach((name, i) => { g.globalAlpha = 1; g.fillStyle = '#fff'; g.fillRect(0, 0, 256, 256); k.fillStyle = '#000'; k.fillRect(0, 0, 256, 256); V[name](); const A = new Uint32Array(g.getImageData(0, 0, size, size).data.buffer), B = new Uint32Array(k.getImageData(0, 0, size, size).data.buffer), O = new Uint32Array(data.buffer, i * size * size * 4, size * size); for (let y = 0; y < size; y++) { const s = y * size, d = (size - 1 - y) * size; for (let x = 0; x < size; x++) O[d + x] = (A[s + x] & 0xffffff) | ((B[s + x] & 255) << 24); } });
-  const t = new THREE.DataArrayTexture(data, size, size, n); t.format = THREE.RGBAFormat; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; t.anisotropy = 8; t.colorSpace = THREE.SRGBColorSpace; t.needsUpdate = true; return t; }
+  const t = new THREE.DataArrayTexture(data, size, size, n); t.format = THREE.RGBAFormat; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; t.anisotropy = 8; t.colorSpace = THREE.SRGBColorSpace; t.needsUpdate = true; return thaAnh(t); }
 function vatLieu(tex) { const m = new THREE.MeshStandardMaterial({ roughness: .85, metalness: 0 }); m.userData.tex = tex;
   return patch(m, { key: 'vinhomes', uniforms: { uF: { value: tex } }, vPars: 'attribute vec4 fa;attribute vec3 col;varying vec4 vF;varying vec3 vC;', vert: 'vF=fa;vC=col;\n#ifdef USE_INSTANCING_COLOR\nvC*=instanceColor;\n#endif', fPars: 'uniform mediump sampler2DArray uF;varying vec4 vF;varying vec3 vC;float gA;vec3 gE;',
     color: `float ly=floor(vF.z+.5);vec4 tx=texture(uF,vec3(vF.xy,ly));gA=smoothstep(.55,.92,tx.a);float fx=smoothstep(0.,.45,tx.a),hgt=vWP.y,ho=dot(vWP.xz,vec2(.7,.72));vec3 c=tx.rgb*mix(vC,vec3(1.),fx);

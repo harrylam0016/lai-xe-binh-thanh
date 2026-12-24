@@ -2,37 +2,51 @@
 // cot be tong tron thuon, xa ngang 3 su day trung the o tren cung, bo cap vien thong den to chay doc via he cao khoang 5 m,
 // cap vat ngang duong o nga tu, cuon cap thua, hop noi, tu xam duoi chan cot, day re vao tung nha.
 import * as THREE from './three.js';
-import { W, at, hash, thuoc } from './data.js';
+import { W, at, hash, thuoc, trenDuong, raLe } from './data.js';
 import { MB } from './models.js';
-import { Scat, surf } from './props.js';
+import { Scat, surf, trongTV } from './props.js';
 import { noPole } from './facts.js';
+import { thaHinh, So } from './bonho.js';
 const CELL = 96, BL = [3, 3, 4];
 // duong co cot hai ben; con lai mot ben
 const TWO = new Set(['Nguyễn Gia Trí', 'Ung Văn Khiêm', 'Nguyễn Văn Thương']); // Nguyen Van Thuong: 01/2019, 05/2026
 const FAT = { 'Nguyễn Gia Trí': [.17, 11], 'Ung Văn Khiêm': [.14, 9], 'Nguyễn Văn Thương': [.13, 9], 'Võ Oanh': [.12, 8], 'Nguyễn Xí': [.13, 9], 'Ngô Tất Tố': [.12, 8], 'Phạm Viết Chánh': [.09, 6], 'Phan Văn Hân': [.11, 7], 'Nguyễn Cửu Vân': [.10, 6], 'Đinh Bộ Lĩnh': [.12, 8] }; // ban kinh bo cap, so soi roi
 
+// Day chi thay khi o gan, ma ca phuong co toi hang trieu dinh: moi o CELL m chi giu duong day (Ghi), nguoi choi toi gan moi quan thanh ong (Net), di xa thi bo.
 class Net { // gom day thanh ong ba canh (soi le) hoac sau canh (bo cap), chi co vi tri va mau
-  constructor() { this.p = []; this.c = []; this.i = []; }
-  tube(path, r, k = 3, col = BL) { // path: [x, y, z, he so ban kinh]
-    const n = path.length, b = this.p.length / 3; let hx = path[n - 1][0] - path[0][0], hz = path[n - 1][2] - path[0][2]; const l = Math.hypot(hx, hz) || 1; hx /= l; hz /= l; const rx = -hz, rz = hx;
-    for (let j = 0; j < n; j++) { const [x, y, z, q = 1] = path[j]; for (let a = 0; a < k; a++) { const t = a / k * 6.2832 + .5, s = Math.sin(t), o = Math.cos(t) * r * q, up = s > .2 ? 7 : 0; this.p.push(x + rx * o, y + s * r * q, z + rz * o); this.c.push(col[0] + up, col[1] + up, col[2] + up); } }
-    for (let j = 1; j < n; j++) for (let a = 0; a < k; a++) { const u = b + (j - 1) * k + a, v = b + (j - 1) * k + (a + 1) % k; this.i.push(u, u + k, v + k, u, v + k, v); } }
-  mesh(m) { if (!this.i.length) return null; const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(this.p, 3)); g.setAttribute('color', new THREE.BufferAttribute(new Uint8Array(this.c), 3, true)); g.setIndex(this.p.length / 3 > 65535 ? new THREE.Uint32BufferAttribute(this.i, 1) : new THREE.Uint16BufferAttribute(this.i, 1)); g.computeBoundingSphere(); const o = new THREE.Mesh(g, m); o.matrixAutoUpdate = false; this.p = this.c = this.i = null; return o; }
+  constructor(nv, ni) { this.p = new Float32Array(nv * 3); this.c = new Uint8Array(nv * 4); this.i = nv > 65535 ? new Uint32Array(ni) : new Uint16Array(ni); this.b = 0; this.k = 0; }
+  tube(path, r, k, col, X, Z) { // path: [x, y, z, he so ban kinh] noi duoi nhau, x va z tinh tu goc o (X, Z)
+    const { p, c, i } = this, n = path.length / 4, b = this.b; let hx = path[n * 4 - 4] - path[0], hz = path[n * 4 - 2] - path[2]; const l = Math.hypot(hx, hz) || 1; hx /= l; hz /= l; const rx = -hz, rz = hx;
+    for (let j = 0, o = b * 3, e = b * 4; j < n; j++) { const x = X + path[j * 4], y = path[j * 4 + 1], z = Z + path[j * 4 + 2], q = path[j * 4 + 3]; for (let a = 0; a < k; a++, o += 3, e += 4) { const t = a / k * 6.2832 + .5, s = Math.sin(t), w = Math.cos(t) * r * q, up = s > .2 ? 7 : 0; p[o] = x + rx * w; p[o + 1] = y + s * r * q; p[o + 2] = z + rz * w; c[e] = col[0] + up; c[e + 1] = col[1] + up; c[e + 2] = col[2] + up; } }
+    for (let j = 1; j < n; j++) for (let a = 0; a < k; a++) { const u = b + (j - 1) * k + a, v = b + (j - 1) * k + (a + 1) % k; i[this.k++] = u; i[this.k++] = u + k; i[this.k++] = v + k; i[this.k++] = u; i[this.k++] = v + k; i[this.k++] = v; } this.b += n * k; }
+  mesh(m) { const g = new THREE.BufferGeometry(), B = new THREE.InterleavedBuffer(this.c, 4); g.setAttribute('position', new THREE.BufferAttribute(this.p, 3)); g.setAttribute('color', new THREE.InterleavedBufferAttribute(B, 3, 0, true)); g.setIndex(new THREE.BufferAttribute(this.i, 1)); g.computeBoundingSphere(); const o = new THREE.Mesh(thaHinh(g), m); o.matrixAutoUpdate = false; return o; }
+}
+// duong cong cua mot soi day vong: N doan, vong xuong sag, lac ngang j
+const cong = (A, B, sag, N, j, ph, f) => { const p = [], dx = B[0] - A[0], dz = B[2] - A[2], l = Math.hypot(dx, dz) || 1, ox = -dz / l, oz = dx / l; for (let i = 0; i <= N; i++) { const t = i / N, k = 4 * t * (1 - t), w = j * Math.sin(t * 9 + ph) * k; p.push([A[0] + dx * t + ox * w, A[1] + (B[1] - A[1]) * t - sag * k + w * .4, A[2] + dz * t + oz * w, f ? .75 + .55 * hash(Math.round((ph + i) * 7), Math.round(l * 7)) : 1]); } return p; };
+class Ghi { // danh sach day cua mot o. q: [0 = ong tung diem | 1 = soi day vong, so canh, ban kinh, mau x 3, so diem, ...]
+  constructor(X, Z) { this.X = X; this.Z = Z; this.q = new So(Float32Array, 256); this.nv = this.ni = 0; }
+  dau(kieu, k, r, col, n) { this.nv += n * k; this.ni += (n - 1) * k * 6; this.q.push(kieu, k, r, col[0], col[1], col[2], n); }
+  tube(path, r, k = 3, col = BL) { this.dau(0, k, r, col, path.length); for (const [x, y, z, q = 1] of path) this.q.push(x - this.X, y, z - this.Z, q); }
+  soi(A, B, sag, r, k = 3, col = BL, N = 8, j = 0, ph = 0) { this.dau(1, k, r, col, N + 1); this.q.push(A[0] - this.X, A[1], A[2] - this.Z, B[0] - this.X, B[1], B[2] - this.Z, sag, j, ph); }
+  xong() { const q = this.q; this.q = q.gon(); q.xoa(); return this; }
+  nan() { const N = new Net(this.nv, this.ni), q = this.q; for (let o = 0; o < q.length;) { const kieu = q[o], k = q[o + 1], r = q[o + 2], c = [q[o + 3], q[o + 4], q[o + 5]], n = q[o + 6]; o += 7; if (kieu) { N.tube(cong([q[o], q[o + 1], q[o + 2]], [q[o + 3], q[o + 4], q[o + 5]], q[o + 6], n - 1, q[o + 7], q[o + 8], 0).flat(), r, k, c, this.X, this.Z); o += 9; } else { N.tube(q.subarray(o, o + n * 4), r, k, c, this.X, this.Z); o += n * 4; } } return N; }
+  mesh(m) { return this.ni ? this.nan().mesh(m) : null; }
 }
 
 export function buildWires(scene, { over, blocked, spots, col, lamps, pm, low }) {
-  const poles = [], far = new Map(), near = new Map(), kh = W.kh, RAC = { tube() { } }, cell = (M, x, z) => { if (W.q2 && !thuoc(x, z)) return RAC; const C = kh ? M === far ? 1e6 : 160 : CELL, k = Math.floor(x / C) + ',' + Math.floor(z / C); let n = M.get(k); if (!n) M.set(k, n = new Net()); return n; };
+  const poles = [], far = new Map(), near = new Map(), kh = W.kh, RAC = { tube() { }, soi() { } }, cell = (M, x, z) => { if (W.q2 && !thuoc(x, z)) return RAC; const C = kh ? M === far ? 1e6 : 160 : CELL, i = Math.floor(x / C), j = Math.floor(z / C), k = i + ',' + j; let n = M.get(k); if (!n) M.set(k, n = kh ? new Ghi(kh.x, kh.z) : new Ghi((i + .5) * CELL, (j + .5) * CELL)); return n; };
   const R = (a, b) => hash(Math.round(a * 7), Math.round(b * 7)), dens = low ? .5 : 1;
   // ---- cho dat cot ----
   const seen = (W.pho?.poles || []).filter(q => q.used === undefined), ends = [], grid = new Map(), gk = (x, z) => Math.floor(x / 24) * 4096 + Math.floor(z / 24);
   const nearP = (x, z, r) => { for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const q of grid.get(gk(x + i * 24, z + j * 24)) || []) if ((q.x - x) ** 2 + (q.z - z) ** 2 < r * r) return q; return null; };
-  const add = (x, z, ux, uz, sd, e, kit) => { const o = { x, z, ux, uz, sd, e, ...kit, y: 0, a: Math.atan2(sd * uz, -sd * ux), s: 1, lx: (R(x, z) - .5) * .05, lz: (R(z, x) - .5) * .05 }; const k = gk(x, z); (grid.get(k) || grid.set(k, []).get(k)).push(o); poles.push(o); col(x, z, .18); if (kit.cab) { const c = [x - sd * ux * .8, z - sd * uz * .8]; if (surf(...c) === 2) col(c[0], c[1], .34); else o.cab = false; } return o; };
+  const add = (x, z, ux, uz, sd, e, kit) => { const o = { x, z, ux, uz, sd, e, ...kit, y: 0, a: Math.atan2(sd * uz, -sd * ux), s: 1, lx: (R(x, z) - .5) * .05, lz: (R(z, x) - .5) * .05 }; const k = gk(x, z); (grid.get(k) || grid.set(k, []).get(k)).push(o); poles.push(o); col(x, z, .18); if (kit.cab) { const c = [x - sd * ux * .8, z - sd * uz * .8]; if (surf(...c) === 2 && trenDuong(...c) < -.3) col(c[0], c[1], .34); else o.cab = false; } return o; };
   const PT = (e, s, off) => { const [x, z, ux, uz] = at(e, s); return [x - uz * off, z + ux * off, ux, uz]; };
   const span = (a, b) => { let k = 0; for (const t of [.25, .5, .75]) { const x = a.x + (b.x - a.x) * t, z = a.z + (b.z - a.z) * t; if (over(x, z, .4) !== null) return false; if (surf(x, z) === 6) k++; } return k < 2; };
   for (const e of W.roads) {
     if (e.elev || e.cls < 1 || (e.cls > 3 && !/^(Đinh Bộ Lĩnh|Xô Viết Nghệ Tĩnh)$/.test(e.name)) || e.link || e.len <= 30 || (e.kd ? !e.kd.day : noPole(e.name, ...at(e, e.len / 2)))) continue;
     const s0 = e.cut[0] + 4, s1 = e.len - e.cut[1] - 4; if (s1 - s0 < 6) continue; let main = hash(e.gi, 3) < .5 ? -1 : 1; const day = e.kd?.day === 2, two = e.kd ? day && !e.ow && e.w > 9 : TWO.has(e.name) && !e.ow;
     { const wet = q => { for (const s of [e.len * .25, e.len * .5, e.len * .75]) for (let o = e.w / 2 + 1; o < 18; o += 2) if (surf(...PT(e, s, q * o)) === 5) return true; return false; }; if (wet(main)) main = -main; } // khong dat cot sat bo kenh
+    { const n = { 1: 0, [-1]: 0 }; for (const q of seen) if (q.road === e.name) for (const sd of [1, -1]) for (let s = 0; s <= e.len; s += 2) { const p = PT(e, s, sd * (e.w / 2 + 1)); if (Math.hypot(p[0] - q.x, p[1] - q.z) < 4) { n[sd]++; break; } } if (n[1] !== n[-1]) main = n[1] > n[-1] ? 1 : -1; else if (!e.kd) { const xau = sd => [.2, .5, .8].reduce((t, k) => { const p = PT(e, e.len * k, sd * (e.w / 2 + 4)); return t + (trongTV(p[0], p[1]) || over(p[0], p[1], 3) !== null || (!kh && surf(p[0], p[1]) === 3) ? 1 : 0); }, 0); const a = xau(main), b = xau(-main); if (a > b) main = -main; } } // theo cot da thay tren anh; khong thi tranh phia cong vien, chan cau. Khoi quan 2 chi thay mat dat cua minh nen khong hoi surf: hai khoi canh nhau phai chon cung mot ben
     if (TWO.has(e.name)) main = at(e, 0)[2] * .3 - at(e, 0)[3] > 0 === (e.name === 'Nguyễn Gia Trí') ? 1 : -1; // day trung the: bo dong Nguyen Gia Tri
     const big = e.cls >= 2, fat = e.kd ? day ? [.14, 9] : big ? [.08, 5] : [.05, 2] : FAT[e.name] || (big ? [.10, 6] : [.05, 2]);
     for (const sd of two ? [main, -main] : [main]) {
@@ -42,7 +56,7 @@ export function buildWires(scene, { over, blocked, spots, col, lamps, pm, low })
       pos.sort((a, b) => a[0] - b[0]); const gap = big ? 33 : 31;
       { const full = [], L = [[s0, null, 1], ...pos, [s1, null, 1]]; for (let i = 0; i < L.length; i++) { const [s, q, v] = L[i]; if (!v) full.push([s, q]); else if (!pos.length || Math.abs(s - (i ? pos.at(-1)[0] : pos[0][0])) > 20) full.push([s, null]); const n = L[i + 1]; if (n && n[0] - s > gap * 1.45) { const m = Math.round((n[0] - s) / gap); for (let k = 1; k < m; k++) full.push([s + (n[0] - s) * k / m + (sd === main ? 0 : 4), null]); } } full.sort((a, b) => a[0] - b[0]); pos.splice(0, pos.length, ...full); }
       let prev = null, first = null; pos.forEach(([s, q], i) => {
-        let [x, z, ux, uz] = PT(e, Math.max(0, Math.min(e.len, s)), off); const v = surf(x, z); if (v === 6 || v === 9 || over(x, z, .4) !== null || ((v === 1 || v === 2 || v === 3) && blocked(x, z)) || nearP(x, z, 5)) { prev = null; return; }
+        let [x, z, ux, uz] = PT(e, Math.max(0, Math.min(e.len, s)), off); if (trenDuong(x, z) > (big ? -.3 : -.05)) { const q = raLe(x, z, -uz * sd, ux * sd, (a, b) => ![1, 3, 5, 6, 9].includes(surf(a, b)), big ? 4 : 1.4, big ? .35 : .1); if (!q) { prev = null; return; } x = q[0]; z = q[1]; } /* mieng duong ngang, duong song hanh: doi ra le, het le thi bo cot */ const v = surf(x, z); if (v === 6 || v === 9 || (v === 1 && e.thap) || over(x, z, .4) !== null || ((v === 1 || v === 2 || v === 3) && blocked(x, z)) || nearP(x, z, 5)) { prev = null; return; }
         const h = R(x, z), k = q?.kit || [], has = t => k.some(w => w.includes(t)), mv = big && sd === main; const o = add(x, z, ux, uz, sd, e, { mv, tr: q ? has('may bien ap') && mv : mv && h < .11, cab: q ? has('tu xam') : big && h > (e.kd ? day ? .6 : .9 : FAT[e.name] ? .55 : .9), junk: h * 10 % 1 < .75 || has('cuon cap'), H: big ? (mv ? 10.2 : 8.4) : 7.4, fat });
         if (e.cls === 1) lamps.push({ x: x + uz * sd * 1.4, z: z - ux * sd * 1.4, r: 14, c: [150, 138, 112] });
         if (!first) first = o; if (prev && span(prev, o)) wire(prev, o); prev = o; o.end = 0; });
@@ -50,7 +64,7 @@ export function buildWires(scene, { over, blocked, spots, col, lamps, pm, low })
     }
   }
   // ---- cang day giua hai cot ----
-  function strand(M, A, B, sag, r, o = {}) { const N = o.n || 8, p = [], dx = B[0] - A[0], dz = B[2] - A[2], l = Math.hypot(dx, dz) || 1, ox = -dz / l, oz = dx / l, j = o.j || 0, ph = o.ph || 0; for (let i = 0; i <= N; i++) { const t = i / N, k = 4 * t * (1 - t), w = j * Math.sin(t * 9 + ph) * k; p.push([A[0] + dx * t + ox * w, A[1] + (B[1] - A[1]) * t - sag * k + w * .4, A[2] + dz * t + oz * w, o.f ? .75 + .55 * R(ph + i, l) : 1]); } M.tube(p, r, o.k || 3, o.c); return p; }
+  function strand(M, A, B, sag, r, o = {}) { if (!o.f) return M.soi(A, B, sag, r, o.k, o.c, o.n, o.j, o.ph); const p = cong(A, B, sag, o.n || 8, o.j || 0, o.ph || 0, 1); M.tube(p, r, o.k || 3, o.c); return p; }
   function bundle(a, b, ra, n, ya, yb, seed) { const mx = (a.x + b.x) / 2, mz = (a.z + b.z) / 2, F = cell(far, mx, mz), M = cell(near, mx, mz), sag = .28 + R(seed, mx) * .4; const A = [a.x, ya, a.z], B = [b.x, yb, b.z];
     const core = strand(F, A, B, sag, ra * (ra > .07 ? .62 : 1), { k: 5, f: 1, j: .05, ph: seed, n: 9 });
     if (ra > .07) { const l = Math.hypot(B[0] - A[0], B[2] - A[2]) || 1, ox = -(B[2] - A[2]) / l, oz = (B[0] - A[0]) / l, m = low ? 4 : 7; for (let k = 0; k < m; k++) { const a0 = k / m * 6.283 + seed, tw = 1.6 + R(k, seed) * 2.4, q = ra * (.62 + R(seed, k) * .55); M.tube(core.map((p, i) => { const t = a0 + i / 9 * tw * 3, w = q * (.8 + .5 * R(k * 7 + i, seed)); return [p[0] + ox * Math.cos(t) * w, p[1] + Math.sin(t) * w - (k % 3 === 0 ? .05 * Math.sin(i / 9 * 3.14) : 0), p[2] + oz * Math.cos(t) * w]; }), ra * (.2 + R(k, 3 + seed) * .14), 4, k % 4 === 3 ? [10, 10, 12] : BL); } } for (let k = 0; k < Math.round(n * dens); k++) { const h = R(seed + k * 3.1, mz), g = R(mx + k * 5.3, seed), q = ra * 1.5, u = (h - .5) * 2 * q, w = (g - .5) * 2 * q; strand(k < 2 ? F : M, [A[0] + u, A[1] + w, A[2] - u], [B[0] - w, B[1] + u, B[2] + w], sag + (g ** 3) * 1.15 - .06, .011 + h * .013, { j: .1 + g * .16, ph: k * 1.7 + seed, c: h > .86 ? [13, 14, 16] : BL }); }
@@ -70,7 +84,7 @@ export function buildWires(scene, { over, blocked, spots, col, lamps, pm, low })
   const SG = new Map(); for (const s of spots) { const k = gk(s.x, s.z); (SG.get(k) || SG.set(k, []).get(k)).push(s); }
   for (const o of poles) { const big = o.H > 8, c = []; for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const s of SG.get(gk(o.x + i * 24, o.z + j * 24)) || []) { const d = Math.hypot(s.x - o.x, s.z - o.z); if (d > 2 && d < (big ? 21 : 13) && (o.x - s.x) * s.nx + (o.z - s.z) * s.nz > -.6) c.push([d, s]); } c.sort((a, b) => a[0] - b[0]);
     const M = cell(near, o.x, o.z); for (const [d, s] of c.slice(0, Math.round((big ? 7 : 3) * dens))) { const h = R(s.x, o.z), u = (h - .5) * s.l * .7, B = [s.x - s.nx * .92 + s.ux * u, 3.5 + R(o.x, s.z) * 2.9, s.z - s.nz * .92 + s.uz * u]; strand(M, [o.x, 4.9 + h * .9, o.z], B, .25 + h * .7, .009 + h * .006, { n: 5, j: .08, ph: h * 9 }); if (h > .6 && big) strand(M, [o.x, 5.1, o.z], [B[0] + s.ux * .3, B[1] - .3, B[2] + s.uz * .3], .5 + h * .6, .009, { n: 5, j: .1, ph: h * 5 }); } }
-  if (kh) { const P = poles.filter(p => thuoc(p.x, p.z)); return { poles: P, near: nearP, far: [...far.values()][0], gan: [...near.values()], vat: { cot2: P.filter(p => !p.mv && p.H > 8), cot1: P.filter(p => p.H < 8), cotmv: P.filter(p => p.mv), bienap: P.filter(p => p.tr), cuon0: P.filter(p => p.junk && !(R(p.z, p.x) > .5)), cuon1: P.filter(p => p.junk && R(p.z, p.x) > .5), tu: P.filter(p => p.cab).map(p => ({ x: p.x - p.sd * p.ux * .8, z: p.z - p.sd * p.uz * .8, y: .15, a: p.a, s: 1 })) } }; }
+  if (kh) { const P = poles.filter(p => thuoc(p.x, p.z)), ong = g => { if (!g?.ni) return null; const { p, c, i } = g.xong().nan(); return { p, c: c.filter((v, k) => k % 4 < 3), i }; }; return { poles: P, near: nearP, far: ong([...far.values()][0]), gan: [...near.values()].map(ong), vat: { cot2: P.filter(p => !p.mv && p.H > 8), cot1: P.filter(p => p.H < 8), cotmv: P.filter(p => p.mv), bienap: P.filter(p => p.tr), cuon0: P.filter(p => p.junk && !(R(p.z, p.x) > .5)), cuon1: P.filter(p => p.junk && R(p.z, p.x) > .5), tu: P.filter(p => p.cab).map(p => ({ x: p.x - p.sd * p.ux * .8, z: p.z - p.sd * p.uz * .8, y: .15, a: p.a, s: 1 })) } }; }
   // ---- mo hinh cot ----
   const conc = '#a29e94', out = [];
   const base = (m, H) => { m.tube([0, -.1, 0], [0, H, 0], .175, .105, conc, 0, 9); m.tube([0, 0, 0], [0, .42, 0], .19, .186, '#6e6a61', 0, 9); for (const [y, an, c, w, h] of [[1.55, .3, '#e9e6da', .2, .28], [1.85, 1.6, '#d6dfe8', .17, .22], [1.35, 2.7, '#ece3c8', .19, .26], [1.75, 3.9, '#d9b3b0', .16, .2], [1.5, 5.1, '#e6e6e2', .2, .3], [2.15, .9, '#b9cbe0', .16, .2]]) m.box(Math.sin(an) * .163, y, Math.cos(an) * .163, w, h, .012, c, 0, 0, an); // giay dan quang cao tren than cot
@@ -83,7 +97,7 @@ export function buildWires(scene, { over, blocked, spots, col, lamps, pm, low })
   for (const k of [0, 1]) out.push(new Scat(scene, [[junk(k), pm, false, 200]], poles.filter(p => p.junk && (R(p.z, p.x) > .5) === !!k), 120, 'cuon' + k));
   { const P = new MB(), l = poles.filter(p => p.cab).map(p => ({ x: p.x - p.sd * p.ux * .8, z: p.z - p.sd * p.uz * .8, y: .15, a: p.a, s: 1 })); P.box(0, .09, 0, .78, .2, .5, '#9b978d', 0); P.box(0, .78, 0, .6, 1.2, .36, '#a9aeae', 0); P.box(0, 1.4, 0, .66, .06, .42, '#8b9091', 0); P.box(0, .78, .183, .53, 1.08, .012, '#b5baba', 0); P.box(.2, .8, .195, .03, .14, .015, '#3a3d3f', 0); P.box(-.1, 1.12, .192, .2, .16, .008, '#e8e4d2', 0); P.box(.08, .5, .192, .24, .2, .008, '#d6dde2', 0); out.push(new Scat(scene, [[P.geo(), pm, true, 90]], l, 160, 'tu')); } // tu vien thong xam duoi chan cot
   // ---- luoi day: phan to ve xa, soi le chi ve gan ----
-  const mat = new THREE.MeshBasicMaterial({ vertexColors: true }), cells = []; buildWires.mat = mat; for (const [M, rad] of [[far, 520], [near, low ? 90 : 170]]) for (const [k, n] of M) { const o = n.mesh(mat); if (!o) continue; const [i, j] = k.split(',').map(Number); o.visible = false; scene.add(o); cells.push([o, (i + .5) * CELL, (j + .5) * CELL, rad + CELL * .7]); }
-  out.push({ parts: [], update(cx, cz, fx, fz, kr = 1) { for (const [o, x, z, r] of cells) o.visible = (x - cx) ** 2 + (z - cz) ** 2 < (r * kr) ** 2; } });
+  const mat = new THREE.MeshBasicMaterial({ vertexColors: true }), cells = []; buildWires.mat = mat; for (const [M, rad] of [[far, 520], [near, low ? 90 : 170]]) for (const n of M.values()) if (n.ni) cells.push({ n: n.xong(), o: null, r: rad + CELL * .7 });
+  out.push({ parts: [], update(cx, cz, fx, fz, kr = 1) { let truoc = 2; for (const c of cells) { const d = Math.hypot(c.n.X - cx, c.n.Z - cz), r = c.r * kr, v = d < r; if (!c.o && (v || (d < r + 40 && truoc-- > 0))) scene.add(c.o = c.n.mesh(mat)); else if (c.o && d > r + 120) { scene.remove(c.o); c.o.geometry.dispose(); c.o = null; } if (c.o) c.o.visible = v; } } }); // sap thay thi quan truoc, moi lan hai o
   return { scat: out, poles, near: nearP, counts: { cot: poles.length, doan: cells.length } };
 }

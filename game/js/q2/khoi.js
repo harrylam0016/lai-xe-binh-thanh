@@ -3,7 +3,7 @@
 import * as THREE from '../three.js';
 import { W, ko, cuaLoi, hash } from '../data.js';
 import { U } from '../materials.js';
-import { GB, obox, fillPoly, groundMaterial, elevAt, truNgoai } from '../ground.js';
+import { GBTho as GB, obox, fillPoly, groundMaterial, elevAt, truNgoai } from '../ground.js';
 import { datTrang, Scat, surf } from '../props.js';
 import { themTuong, goTuong, TK } from '../player.js';
 import { signMaterial } from '../buildings.js';

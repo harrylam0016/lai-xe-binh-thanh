@@ -3,6 +3,7 @@ import * as THREE from './three.js';
 import { obox, GB, pillars, rails } from './ground.js';
 import { beam3 } from './footbridge.js';
 import { surf } from './props.js';
+import { trenDuong } from './data.js';
 import { patch } from './materials.js';
 export const PARK = [], STA = {}; // xe may gui duoi nhip metro; moc vi tri ga
 const C = { conc: [.40, .39, .36], dark: [.27, .27, .25], clad: [.075, .082, .09], panel: [.30, .325, .325], steel: [.62, .655, .63], shell: [.44, .515, .47], memb: [.80, .81, .80], sky: [.10, .13, .15], door: [.50, .54, .56], floor: [.36, .35, .33], yel: [.72, .40, .02], glass: [.13, .17, .19] }, c = k => ({ color: C[k] });
@@ -61,8 +62,8 @@ function tanCang(g, Y) {
 // ================= Cau dam canh day vang qua Dien Bien Phu: ba cap thap (vet thap tren anh ve tinh: 358,486 / 425,475 / 495,467)
 export const PYL = [[358, 486], [425.5, 475], [495, 467]];
 export function extradosed(g, Y, P, mate, len, near) { // P(s) -> [x,z,ux,uz] tren mot duong ray, mate -> lech ngang toi truc giua hai ray
-  const at = s => { const p = P(Math.max(1, Math.min(len - 1, s))), o = mate(...p); return [p[0] - p[3] * o, p[1] + p[2] * o, p[2], p[3]]; }, road = (x, z) => { for (let k = 0; k < 8; k++) if (surf(x + Math.cos(k * .785) * 1.9, z + Math.sin(k * .785) * 1.9) === 1) return true; return false; };
-  const A = PYL.map(q => { const s = near(q[0], q[1]); for (const d of [0, 1, -1, 2, -2, 3, -3, 4, -4, 5, -5, 6, -6, 7, -7, 8, -8, 9, -9, 10, -10]) { const p = at(s + d); if (!road(p[0], p[1])) return s + d; } return s; });
+  const at = s => { const p = P(Math.max(1, Math.min(len - 1, s))), o = mate(...p); return [p[0] - p[3] * o, p[1] + p[2] * o, p[2], p[3]]; }, road = (x, z) => trenDuong(x, z) > -1.35;
+  const A = PYL.map(q => { const s = near(q[0], q[1]); for (const d of [0, 1, -1, 2, -2, 3, -3, 4, -4, 5, -5, 6, -6, 7, -7, 8, -8, 9, -9, 10, -10]) { const p = at(s + d); if (![-2.9, 0, 2.9].some(o => road(p[0] - p[3] * o, p[1] + p[2] * o))) return s + d; } console.warn('thap cau metro con dung tren duong', q); return s; }); // ca hai chan thap phai nam tren dai phan cach hay ngoai le (anh ve tinh 2026: thap giua dung trong hang rao cay giua Dien Bien Phu)
   const HW = 5.3, TH = 10, cc = c('conc'), st = { color: [.62, .61, .52] };
   for (const s0 of A) { const [x, z, ux, uz] = at(s0); for (const e of [-1, 1]) obox(g, x - uz * e * 2.9, (Y - 3) / 2, z + ux * e * 2.9, ux, uz, 2, Y - 2.8, 1.9, cc); obox(g, x, Y - 2.6, z, ux, uz, 3, 1.5, 11.6, cc); pillars.push([x, z, 2.2, Y], [x - uz * 2.9, z + ux * 2.9, 1.4, Y], [x + uz * 2.9, z - ux * 2.9, 1.4, Y]);
     for (const e of [-1, 1]) { const tx = x - uz * e * HW, tz = z + ux * e * HW; obox(g, tx, Y + TH / 2 - 1.4, tz, ux, uz, 2.1, TH + 2, .95, cc); obox(g, tx, Y + TH - .3, tz, ux, uz, 2.35, .45, 1.15, cc); obox(g, tx + ux * 1.07, Y + TH * .62, tz + uz * 1.07, ux, uz, .04, TH * .55, .3, c('dark')); obox(g, tx - ux * 1.07, Y + TH * .62, tz - uz * 1.07, ux, uz, .04, TH * .55, .3, c('dark')); for (const d of [-1, 1]) for (let k = 0; k < 6; k++) { const q = at(s0 + d * (9 + k * 4.6)); beam3(g, [tx, Y + TH - 1.2 - (5 - k) * .75, tz], [q[0] - q[3] * e * HW, Y + .2, q[1] + q[2] * e * HW], .16, .16, st); } } }
