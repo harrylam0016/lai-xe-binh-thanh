@@ -142,8 +142,8 @@ const TR = [
 // ga Phước Long: ngoài mép vùng chơi khoảng 250 m, chỉ dựng khối nhìn xa (không lên được)
 const PL = { id: 'pl', x: 4559, z: -2094.5, u: [.254, -.967], ke: 'canh', F: 12, mai: 13.4, thu: 0, C: [-10.2, -4.7, 4.7, 10.2], kin: [1, 0, 1, 1, 0, 0, 1, 1, 1], kinB: [1, 0, 1, 0, 0, 1, 1, 1, 1] };
 for (const g of [...TR, PL]) { const l = Math.hypot(...g.u); g.u = g.u.map(v => v / l); const [a, b] = g.u; g.Q = (s, t) => [g.x + a * s - b * t, g.z + b * s + a * t]; g.V = (s, t, y) => { const q = g.Q(s, t); return new THREE.Vector3(q[0], y, q[1]); }; g.nguoc = (x, z) => { x -= g.x; z -= g.z; return [x * a + z * b, -x * b + z * a]; }; g.mep = s => g.F - (g.thu ? g.thu * kep((Math.abs(s) - 43.75) / 22.75, 0, 1) : 0); }
-let W = null, RT = null; // tuyen ray: RT[k] = duong ray k (0 ve Suoi Tien, 1 ve Ben Thanh) nhu metroPath
-function napRay(K) { if (RT) return; W = K.W; RT = [W.metro[1], W.metro[0]]; const L = l => l.reduce((s, p, i) => i ? s + Math.hypot(p[0] - l[i - 1][0], p[1] - l[i - 1][1]) : 0, 0); if (L(RT[0]) < 9000) RT = W.metro.slice().sort((p, q) => L(q) - L(p)).slice(0, 2);
+let W = null, RT = null; // tuyen ray: RT[k] = duong ray k (0 ve Suoi Tien, 1 ve Ben Thanh) nhu metroPath. Tau chay nguoc chieu ve cua ray; chon theo chieu vi buildMetro xep lai W.metro
+function napRay(K) { if (RT) return; W = K.W; const L = l => l.reduce((s, p, i) => i ? s + Math.hypot(p[0] - l[i - 1][0], p[1] - l[i - 1][1]) : 0, 0); RT = W.metro.slice().sort((p, q) => L(q) - L(p)).slice(0, 2).sort((p, q) => (p[0][0] < p.at(-1)[0]) - (q[0][0] < q.at(-1)[0]));
   for (const g of TR) { g.ray = RT.map((l, k) => { const o = l.map(p => g.nguoc(p[0], p[1])).filter(p => Math.abs(p[0]) < 420 && Math.abs(p[1]) < 260).sort((p, q) => p[0] - q[0]), d = k ? -1 : 1; return s => { for (let i = 1; i < o.length; i++) if (o[i][0] >= s) { const t = (s - o[i - 1][0]) / (o[i][0] - o[i - 1][0] || 1); return lerp(o[i - 1][1], o[i][1], kep(t, 0, 1)); } return g.ke === 'giua' ? 6.5 * d : 2.2 * d; }; }); // k 0: +t, k 1: -t
     const d = g.ke === 'giua' ? -1 : 1; g.kn = s => g.ray[0](s) + KE * d; g.kb = s => g.ray[1](s) - KE * d; } } // mep ke phia nam (ray 0), phia bac (ray 1)
 const chuoi = (a, b, n) => Array.from({ length: n + 1 }, (_, i) => a + (b - a) * i / n), khungS = (S, f, h = 1) => S.map(s => { const e = .5, k = (f(s + e) - f(s - e)) / (2 * e), l = Math.hypot(1, k); return [s, f(s), -k / l * h, h / l, s * h, 0]; }); // khung doc s bam ham t(s); h = -1 thi di nguoc de lat mat
@@ -190,10 +190,15 @@ const mauCua = (g, m, x) => m.cua[x.toFixed(1)] ??= m.nhip(0, x);
 // các nhịp mặt đứng hai bên: s tâm nhịp, ben, loai 0 hở / 1, 2 kín / 3 có cửa ra cầu đi bộ, x tâm cửa trong nhịp
 const dsNhip = g => { const o = []; for (let i = 0; i < 11; i++) { const dau = i === 0 || i === 10, s = dau ? (i ? 61.375 : -61.375) : (i - 5) * NH; for (const ben of [1, -1]) { const cv = CAU[g.id]?.map(q => q.P[0]).find(q => sg(q[1]) === ben && Math.abs(q[0] - s) < NH / 2), kin = dau ? i > 0 : (ben > 0 ? g.kin : g.kinB)[i - 1]; o.push({ s, ben, loai: cv ? 3 : kin ? 1 + i % 2 : 0, x: cv ? (cv[0] - s) * ben : 0, ss: dau ? .82 : 1 }); } } return o; };
 // cua chan ke 2,5 m: tam den duoi, kinh tren, tru inox, hop may; +t la phia san ke
-let CUA = null, CUAK = null, TAV = null, SUON = null, BUI = null;
+let CUA = null, CUAT = null, CUAK = null, CANH = null, CANHK = null, TAV = null, SUON = null, BUI = null;
+const CUATAU = Array.from({ length: 12 }, (_, i) => .05 + 5.1 * (i - 5)), RCUA = .95; // tam 12 cua cua doan tau dung o ga (khop CUA, TOA, TAM trong tau.js), nua be rong o cua
+const KIN = [[-65, CUATAU[0] - RCUA], ...CUATAU.slice(1).map((s, i) => [CUATAU[i] + RCUA, s - RCUA]), [CUATAU[11] + RCUA, 65]]; // cac doan vach kin giua hai o cua
 function mauChung() {
   if (CUA) return; let b = new Bo(); const Y = SAN; b.m(V.inox).h(-1.29, -1.2, Y, Y + 1.52, -.09, .09, 2); b.h(-.03, .03, Y + .1, Y + 1.42, -.05, .05, 3); b.m(V.den).h(-1.2, 1.21, Y + .08, Y + .74, -.045, .045, 3 + 48); b.m(V.inox).h(-1.2, 1.21, Y + 1.4, Y + 1.5, -.1, .1, 48).h(-1.2, 1.21, Y + .74, Y + .79, -.05, .05, 48); b.m(V.vang).h(-.5, .5, Y + .62, Y + .66, .046, .052, 48 + 8); CUA = b.goi();
+  b = new Bo(); b.m(V.inox).h(-.05, .05, Y, Y + 1.52, -.09, .09, 2); CUAT = b.goi();
   b = new Bo(); b.h(-1.2, 1.21, Y + .79, Y + 1.4, -.01, .01, 3 + 48 + 8); CUAK = b.goi();
+  b = new Bo(); b.m(V.inox).h(-.475, .475, Y + 1.41, Y + 1.49, -.045, .045).h(-.475, .475, Y + .74, Y + .79, -.035, .035).h(-.475, .475, Y + .02, Y + .1, -.04, .04); for (const e of [-.455, .455]) b.h(e - .02, e + .02, Y + .1, Y + 1.41, -.035, .035, 3); b.m(V.den).h(-.435, .435, Y + .1, Y + .74, -.028, .028, 3 + 48); CANH = b.goi(); // canh cua truot, dai .95
+  b = new Bo(); b.h(-.435, .435, Y + .79, Y + 1.41, -.01, .01, 3 + 48 + 8); CANHK = b.goi();
   b = new Bo(); b.m(V.tav).h(-.13, .13, 12.34, 12.61, -1.15, 1.15, 2); TAV = b.goi();
   { // sườn thép cong của cầu đi bộ: chân trên thành bồn cây, uốn qua đầu người
     const N = [[2.15, .4], [2.17, 1.15], [2.14, 1.8], [2.02, 2.3], [1.74, 2.66], [1.25, 2.87], [.65, 2.98]]; b = new Bo(); b.m(V.khung).ong([...N, [0, 3.015], ...N.slice().reverse().map(q => [-q[0], q[1]])].map(q => [0, q[1], q[0]]), .062, 5); SUON = b.goi();
@@ -205,6 +210,12 @@ function mauChung() {
     for (let i = 0; i < 22; i++) { const j = i % 4, s = -.95 + 1.9 * r(i + 90), k = r(i + 130), A = G[j], B = G[j + 1], t = lerp(A[0], B[0], k), y = lerp(A[1], B[1], k), l = .1 + .12 * r(i + 170), nt = j < 2 ? 1 : -1, d = nt * .05, x = (r(i + 210) - .5) * .14; b.m(i % 3 ? V.la2 : V.la).q([s - d, y - .04, t], [s + d, y - .04, t], [s + x + d * .3, y + l, t + nt * l * .6], [s + x - d * .3, y + l, t + nt * l * .6]); }
     BUI = b.goi();
   }
+}
+
+// 24 canh cua truot moi ke: veCua(c0, c1) dat lai theo do mo cua cua tau dang dung o ray 0, ray 1 (tau.js goi moi khung hinh)
+function canhCua(g) {
+  const h = g.ke === 'giua' ? -1 : 1, D = [[s => g.kn(s) + h * .28, h], [s => g.kb(s) - h * .28, -h]].map(([f, p]) => CUATAU.map(s => [s, f(s), f(s + .5) - f(s - .5), p])), L = [new THREE.InstancedMesh(new Bo().them(CANH).luoi(), THAN, 48), new THREE.InstancedMesh(new Bo().them(CANHK).luoi(1), KINH, 48)], M = new THREE.Matrix4(), cu = [-1, -1];
+  L[0].castShadow = L[0].receiveShadow = true; L[1].renderOrder = 2; g.veCua = (...C) => C.forEach((c, r) => { if (c === cu[r]) return; cu[r] = c; D[r].forEach(([s, t, d, p], i) => { for (const e of [0, 1]) { const x = (e ? 1 : -1) * (.475 + c * .93); M.makeRotationY(-Math.atan(d)).setPosition(s + x, 0, t + x * d + p * .1 * Math.min(1, c * 8)); for (const m of L) m.setMatrixAt(r * 24 + i * 2 + e, M); } }); for (const m of L) m.instanceMatrix.needsUpdate = true; }); g.veCua(0, 0); return L;
 }
 
 // ---- thang, lan can, cau di bo (dung chung). R gom: b than, k kinh, g bang chu, di mat di bo, va va cham; deu theo truc (s, t)
@@ -395,9 +406,9 @@ function* dungGa(g) {
     b.m(V.xagoD); for (const h of [-1, 1]) for (const v of [g.mai - .5, g.mai - 2.3, F * .68, F * .46, F * .26]) for (const d of [-1, 1]) { const y = maiY(g, v) - .12, t = d * (v + g.mep(h * LG) - F), s = h * (LG + .01); b.h(s - .02, s + .02, y - .2, y, t - .055, t + .055, 15 + (h > 0 ? 32 : 16)); } // bịt đầu xà gồ ở mép mái
     b.m(V.trang); for (let i = 0; i < 9; i++) for (const t of [-1, 1]) { const s = (i - 4) * NH; b.h(s - .3, s + .3, maiY(g, g.mai) - .26, maiY(g, g.mai) - .1, t * (e(s) - .35) - .12, t * (e(s) - .35) + .12, 1); } }
   // 3. duong ray trong ga, mep ke, san ke
-  const P1 = [[0, SAN], [0, SAN - .24], [.2, SAN - .24], [.2, 12.35]], P2 = P1.map(q => [-q[0], q[1]]).reverse(), mepKe = (f, p) => { const fr = khungS(S, f); b.m(V.btS).quet(fr, p > 0 ? P1 : P2); const fl = s => f(s) + p * .92, fh = s => f(s) + p * 1.28; b.m(sang(V.vang, 170)); p > 0 ? dai(SAN + .02, S, fl, fh) : dai(SAN + .02, S, fh, fl); b.m(sang(V.do, 150)); const a = s => f(s) + p * 1.32, c = s => f(s) + p * 1.44; for (let i = 0; i < 26; i++) { const q = [-64.4 + i * 5, -61.2 + i * 5]; p > 0 ? dai(SAN + .02, q, a, c) : dai(SAN + .02, q, c, a); } // vạch vàng nổi, vạch đỏ đứt ở chỗ cửa
-    const co = g.id === 'td' ? .80 : .42, A = [[p * (p > 0 ? co : .14), SAN - .02], [p * (p > 0 ? co : .14), SAN + .12], [p * (p > 0 ? .14 : co), SAN + .12], [p * (p > 0 ? .14 : co), SAN - .02]]; b.m(V.inox).quet(fr, A); // be cua (o Thao Dien rong de trum lan can dam cu)
-    for (let i = 0; i < 52; i++) { const s = -65 + (i + .5) * 2.5, d = (f(s + .5) - f(s - .5)), l = Math.hypot(1, d); b.them(CUA, s, f(s) + p * .28, p / l, p * d / l); k.them(CUAK, s, f(s) + p * .28, p / l, p * d / l); } for (let i = 1; i < 9; i++) { const a = -LG + (i - 1) * 16.6, c = Math.min(LG, a + 16.7); vach([a, f(a) + p * .28], [c, f(c) + p * .28], SAN - .4, SAN + 1.6); } };
+  const P1 = [[0, SAN], [0, SAN - .24], [.2, SAN - .24], [.2, 12.35]], P2 = P1.map(q => [-q[0], q[1]]).reverse(), mepKe = (f, p) => { const fr = khungS(S, f); b.m(V.btS).quet(fr, p > 0 ? P1 : P2); const fl = s => f(s) + p * .92, fh = s => f(s) + p * 1.28; b.m(sang(V.vang, 170)); p > 0 ? dai(SAN + .02, S, fl, fh) : dai(SAN + .02, S, fh, fl); b.m(sang(V.do, 150)); const a = s => f(s) + p * 1.32, c = s => f(s) + p * 1.44; for (let i = -12; i < 13; i++) { const q = [CUATAU[5] + i * 5.1 + RCUA, CUATAU[5] + i * 5.1 + 5.1 - RCUA]; p > 0 ? dai(SAN + .02, q, a, c) : dai(SAN + .02, q, c, a); } // vạch vàng nổi, vạch đỏ đứt ở chỗ cửa
+    const co = g.id === 'td' ? .80 : .42, A = [[p * (p > 0 ? co : .14), SAN - .02], [p * (p > 0 ? co : .14), SAN + .12], [p * (p > 0 ? .14 : co), SAN + .12], [p * (p > 0 ? .14 : co), SAN - .02]]; b.m(V.inox); for (const [u, v] of [[-LG, KIN[0][1]], ...KIN.slice(1, -1), [KIN.at(-1)[0], LG]]) b.quet(khungS(chuoi(u, v, Math.max(1, Math.round((v - u) / 4.75))), f), A); // be cua (o Thao Dien rong de trum lan can dam cu)
+    const dat1 = (m, t, s, ss = 1) => { const d = f(s + .5) - f(s - .5), l = Math.hypot(1, d); m.them(t, s, f(s) + p * .28, p / l, p * d / l, ss); }; for (const [u, v] of KIN) { const n = Math.max(1, Math.round((v - u) / 2.6)), w = (v - u) / n; for (let i = 0; i < n; i++) { const s = u + (i + .5) * w; dat1(b, CUA, s, w / 2.5); dat1(k, CUAK, s, w / 2.5); } } for (const s of CUATAU) for (const e of [-1, 1]) dat1(b, CUAT, s + e * RCUA); for (let i = 1; i < 9; i++) { const a = -LG + (i - 1) * 16.6, c = Math.min(LG, a + 16.7); vach([a, f(a) + p * .28], [c, f(c) + p * .28], SAN - .4, SAN + 1.6); } };
   const nenRay = (r, a, c) => { b.m(V.btT); dai(12.35, S, a, c); for (const x of [-.72, .72]) b.m(V.rayS).quet(khungS(S, s => r(s) + x), [[.06, 12.6], [.06, 12.795], [-.06, 12.795], [-.06, 12.6]]); for (let i = 0; i < 184; i++) { const s = -LG + .4 + i * .723; b.them(TAV, s, r(s)); } };
   yield* nghi(); mepKe(g.kn, giua ? -1 : 1); yield* nghi(); mepKe(g.kb, giua ? 1 : -1); yield* nghi(); const [r0, r1] = g.ray, G0 = s => (r0(s) + r1(s)) / 2; const Skn = [...new Set([...S, ...LK.flat().filter((_, i) => i % 4 < 2)])].sort((a, c) => a - c);
   const sanKe = (A, C) => { for (let i = 1; i < Skn.length; i++) { const a = Skn[i - 1], c = Skn[i], o = (a + c) / 2, lo = LK.find(l => o > l[0] && o < l[1] && (l[2] + l[3]) / 2 > A(o) && (l[2] + l[3]) / 2 < C(o)), v = lo ? [[A, () => lo[2]], [() => lo[3], C]] : [[A, C]]; for (const [f, h] of v) { b.m(V.latS).q([a, SAN, f(a)], [a, SAN, h(a)], [c, SAN, h(c)], [c, SAN, f(c)]); const t0 = Math.min(f(a), f(c)), t1 = Math.max(h(a), h(c)); R.di.push([a, (t0 + t1) / 2, c, (t0 + t1) / 2, (t1 - t0) / 2 + .02, SAN, SAN]); } } }; // dải đi bộ lấy đúng mép vẽ của từng khúc
@@ -564,6 +575,13 @@ const napDi = (g, R) => {
 export const GA = TR.map(g => { const c = g.ke === 'giua' ? { di: [0, 3.4, 60, 1.95, 4.35], den: [1, -3.4, 60, -4.35, -1.95] } : { di: [0, 5.6, 60, 4.45, +(g.F - 4.35).toFixed(2)], den: [1, -5.6, 60, +(4.35 - g.F).toFixed(2), -4.45] }, o = LOSANH(g)[4], ng = CAU[g.id].flatMap(q => q.nga.map(n => { const N = q.P[n.i], l = Math.hypot(n.e[0] - N[0], n.e[1] - N[1]); return [+(n.e[0] + (n.e[0] - N[0]) / l * 1.4).toFixed(1), +(n.e[1] + (n.e[1] - N[1]) / l * 1.4).toFixed(1)]; }));
   return { id: g.id, ten: g.ten, ngan: g.ngan, x: g.x, z: g.z, u: g.u, ke: g.ke, f: { o: [g.x, g.z], u: g.u, v: [-g.u[1], g.u[0]], Q: g.Q, V: g.V }, L: LG * 2, W2: g.F, san: { y: SAN, sanh: SANH, ray: RAY, ...c }, cua: [[-66, o], ...ng], ve: [[(g.id === 'ap' ? -39 : -46.5) + 4, 4.2], [(g.id === 'ap' ? -39 : -46.5) + 4, -4.2]] }; });
 
+// goi sau buildMetro, truoc new Traffic: tau.js doc STA[id] = { f, L, W2, ben (cua tau mo ben nao: -1 phai, 1 trai), veCua(c0, c1) };
+// GA[].tim = tim hai ray theo s cho dilai.js; W.q2.hetRay = cho dam can het, tau chi chay toi do
+export function dangKyGa(STA, W) {
+  napRay({ W }); GA.forEach((g, i) => { const q = TR[i]; g.tim = q.ray; STA[g.id] = { f: g.f, L: g.L, W2: g.W2, ben: q.ke === 'giua' ? 1 : -1, veCua: (a, b) => q.veCua?.(a, b) }; });
+  W.q2.hetRay = napTuyen({ W }).at(DAM[0][0]).slice(0, 2);
+}
+
 // ---- danh sach moc
 const diem = (g, l) => l.map(d => [...g.Q(d[0], d[1]), ...d.slice(2)]);
 // xe may gui: dung lai mau xe tay ga cua loi, chi hien khi tam nhin gan bai
@@ -575,7 +593,7 @@ let am = 0;
 const mocXa = [{ id: 'ga-pl', x: PL.x, z: PL.z, r: 80, xa() { const m = luoiXa(xaGa(PL), 1); m.position.set(PL.x, 0, PL.z); m.rotation.y = Math.atan2(-PL.u[1], PL.u[0]); return m; } }];
 const mocGa = TR.map(g => { const giu = {}; return { id: 'ga-' + g.id, x: g.x, z: g.z, r: 150,
   xa(K) { napRay(K); mauChung(); mauGa(g); if (!am) { am = 1; lien(dungGa(g)).b.luoi(); } /* dung thu mot lan luc tai cho may ao kip toi uu, luc choi khong giat */ const m = luoiXa(xaGa(g), 1); m.position.set(g.x, 0, g.z); m.rotation.y = Math.atan2(-g.u[1], g.u[0]); return anKhi(m, giu); },
-  *gan(K) { napRay(K); const R = yield* dungGa(g), o = new THREE.Group(); o.position.set(g.x, 0, g.z); o.rotation.y = Math.atan2(-g.u[1], g.u[0]); const m = new THREE.Mesh(yield* R.b.luoiDan(), THAN), k = new THREE.Mesh(yield* R.k.luoiDan(1), KINH), b = new THREE.Mesh(R.g.luoi(), BANG); m.castShadow = m.receiveShadow = b.receiveShadow = true; k.renderOrder = 2; o.add(m, b, k, xeGui(g, R.xe)); giu.o = o; napDi(g, R);
+  *gan(K) { napRay(K); const R = yield* dungGa(g), o = new THREE.Group(); o.position.set(g.x, 0, g.z); o.rotation.y = Math.atan2(-g.u[1], g.u[0]); const m = new THREE.Mesh(yield* R.b.luoiDan(), THAN), k = new THREE.Mesh(yield* R.k.luoiDan(1), KINH), b = new THREE.Mesh(R.g.luoi(), BANG); m.castShadow = m.receiveShadow = b.receiveShadow = true; k.renderOrder = 2; o.add(m, b, k, xeGui(g, R.xe), ...canhCua(g)); giu.o = o; napDi(g, R);
     const den = []; for (const s of [-60, -36, -12, 12, 36, 60]) for (const t of [-g.F * .6, g.F * .6]) den.push([...g.Q(s, t), 13, [255, 236, 205], 4.6]); for (const q of CAU[g.id]) for (const n of q.nga) den.push([...g.Q(...n.e), 9, [255, 240, 215], 2.6]);
     return { o, rails: R.va.map(v => [...g.Q(v[0], v[1]), ...g.Q(v[2], v[3]), v[4], v[5]]), cot: diem(g, R.cot), den }; } }; });
 const DAM = []; { const M0 = 8480, M1 = 13780, n = 12; for (let i = 0; i < n; i++) DAM.push([M0 + (M1 - M0) * i / n, M0 + (M1 - M0) * (i + 1) / n]); }

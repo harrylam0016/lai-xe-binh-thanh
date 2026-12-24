@@ -7,7 +7,7 @@
 import * as THREE from '../three.js';
 import { W, clamp, lerp, hash } from '../data.js';
 import { U, patch } from '../materials.js';
-import { GB, HAM_RIENG } from '../ground.js';
+import { GBTho as GB, HAM_RIENG } from '../ground.js';
 import { HAM, TRU_HAM, vomHam as vom } from './moc/cau.js';
 
 const BUOC = 6, KHUC = 20; // một mặt cắt mỗi 6 m, một lưới mỗi 20 mặt cắt

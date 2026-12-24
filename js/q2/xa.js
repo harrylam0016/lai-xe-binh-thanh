@@ -3,9 +3,10 @@
 // Ẩn hiện theo khối: ảnh uAn 64 x 64, mỗi khối một điểm (0 hiện, 1 ẩn). Lưới nhà và cây tự gom theo ô lớn 960 m, bộ đổ bóng đọc uAn từng đỉnh,
 // nên khối chi tiết hiện ra không phải sửa bộ đệm nào.
 import * as THREE from 'three';
-import { W, ko, cuaLoi, trongVung, hash, at, inPoly, Day } from '../data.js';
+import { W, ko, cuaLoi, trongMep, hash, at, inPoly, Day } from '../data.js';
 import { U, patch } from '../materials.js';
 import { fillPoly, waterMaterial } from '../ground.js';
+import { surf } from '../props.js';
 import { glowTex } from '../textures.js';
 import { hinhThap } from './xa-thap.js';
 
@@ -25,13 +26,14 @@ export async function taiXa() {
 // Gọi ngay sau loadData, trước mọi vật liệu: khối nào cảnh xa đã vẽ thì vành nhà giả của edge.js nhường chỗ
 export function nhanXa(d) { if (!d || !W.q2) return null; W.q2.vanh = new Set(d.khoi.filter(k => k.n).map(k => ko(k.i, k.j))); W.q2.xa = d; return d; }
 
-// ---------- màu nước theo vùng: ảnh nhỏ phủ cả thế giới, trong khung lõi giữ màu cũ ----------
+// ---------- màu nước theo vùng: ảnh nhỏ phủ cả thế giới, mỗi điểm một ô 160 m; quanh ô của lõi giữ màu của lõi ----------
 export function anhNuoc(d) {
-  const [x0, z0, x1, z1] = [-9600, -9600, 18240, 15360], w = 174, h = 156, a = new Uint8Array(w * h * 4), b = W.q2.b0, goc = [0x4f, 0x52, 0x38], NM = d.nuoc.map(([x, z, r, m]) => [x, z, r, parseInt(m.slice(1, 3), 16), parseInt(m.slice(3, 5), 16), parseInt(m.slice(5, 7), 16)]);
+  const [x0, z0, x1, z1] = [-9600, -9600, 18240, 15360], w = 174, h = 156, a = new Uint8Array(w * h * 4), xaL = new Map(), goc = [0x4f, 0x52, 0x38], NM = d.nuoc.map(([x, z, r, m]) => [x, z, r, parseInt(m.slice(1, 3), 16), parseInt(m.slice(3, 5), 16), parseInt(m.slice(5, 7), 16)]);
+  for (const t of W.tiles) if (!t.tat) for (let p = -3; p <= 3; p++) for (let q = -3; q <= 3; q++) { const k = (t.j + 60 + q) * w + t.i + 60 + p, l = 160 * hypot(max(abs(p) - .5, 0), max(abs(q) - .5, 0)); if (!(xaL.get(k) <= l)) xaL.set(k, l); } // cách ô lõi gần nhất bao xa
   for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
     const x = x0 + (i + .5) * (x1 - x0) / w, z = z0 + (j + .5) * (z1 - z0) / h; let s = 1e-9, c = [0x55 * s, 0x56 * s, 0x47 * s];
     for (const q of NM) { const e = ((x - q[0]) ** 2 + (z - q[1]) ** 2) / (q[2] * q[2]); if (e > 6) continue; const k = Math.exp(-e * 3) / (q[2] * q[2]) * 1e4; s += k; for (let t = 0; t < 3; t++) c[t] += q[3 + t] * k; }
-    const lo = hypot(max(b[0] - x, 0, x - b[2]), max(b[1] - z, 0, z - b[3])), t = min(1, max(0, (lo - 160) / 340)); for (let k = 0; k < 3; k++) a[(j * w + i) * 4 + k] = goc[k] + (c[k] / s - goc[k]) * t; a[(j * w + i) * 4 + 3] = 255;
+    const t = min(1, max(0, ((xaL.get(j * w + i) ?? 500) - 160) / 340)); for (let k = 0; k < 3; k++) a[(j * w + i) * 4 + k] = goc[k] + (c[k] / s - goc[k]) * t; a[(j * w + i) * 4 + 3] = 255;
   }
   const t = new THREE.DataTexture(a, w, h); t.colorSpace = THREE.SRGBColorSpace; t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true;
   return { tex: t, o: new THREE.Vector4(x0, z0, 1 / (x1 - x0), 1 / (z1 - z0)) };
@@ -209,18 +211,31 @@ class Gop { // gom đỉnh: vị trí, pháp tuyến, ô ẩn hiện + loại
   quad(a, b, c, d) { this.i.push(a, b, c, a, c, d); }
   geo() { const g = new THREE.BufferGeometry(), I = this.i.length ? this.i.het() : new Uint32Array(3), A = (a, n, c) => new THREE.BufferAttribute(a, n, c); g.setIndex(A(this.p.length / 3 > 65535 ? I : new Uint16Array(I), 1)); g.setAttribute('position', A(this.p.het(), 3)); g.setAttribute('normal', A(this.n.het(), 4, true)); g.setAttribute('aK', A(this.k.het(), 4)); return g; }
 }
+// cạnh p-q nằm dọc mép hình lõi (W.the) không: 0 không, 1 có, 2 có và bên kia mép là mặt nước của lõi
+function mepLoi() {
+  const H = new Map(), C = 40, o = (x, z) => floor(x / C) * 4096 + floor(z / C); for (const p of W.the || []) for (const r of p) for (let i = 0, j = r.length - 1; i < r.length; j = i++) { const a = r[j], c = r[i]; for (let x = floor(min(a[0], c[0]) / C - .01); x <= floor(max(a[0], c[0]) / C + .01); x++) for (let z = floor(min(a[1], c[1]) / C - .01); z <= floor(max(a[1], c[1]) / C + .01); z++) { const k = x * 4096 + z; (H.get(k) || H.set(k, []).get(k)).push(a, c); } }
+  const cach = (p, a, c) => { const dx = c[0] - a[0], dz = c[1] - a[1], t = max(0, min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dz) / (dx * dx + dz * dz || 1))); return hypot(a[0] + dx * t - p[0], a[1] + dz * t - p[1]); };
+  return (p, q) => { const x = (p[0] + q[0]) / 2, z = (p[1] + q[1]) / 2, L = H.get(o(x, z)) || [], l = hypot(q[0] - p[0], q[1] - p[1]) || 1, u = (q[1] - p[1]) / l * 1.5, v = -(q[0] - p[0]) / l * 1.5; for (let i = 0; i < L.length; i += 2) if (cach(p, L[i], L[i + 1]) < .25 && cach(q, L[i], L[i + 1]) < .25) return surf(x + u, z + v) === 5 || surf(x - u, z - v) === 5 ? 2 : 1; return 0; };
+}
 function hinhNen(d, KH, duong) {
-  const g = new Gop(), n = new Gop(), Y = -.06, b = W.q2.b0, khoa = (p, q) => { const a = round(p[0] * 10) * 1e6 + round(p[1] * 10), c = round(q[0] * 10) * 1e6 + round(q[1] * 10); return a < c ? a + '|' + c : c + '|' + a; }, dem = new Map(), bien = (p, q) => { if (dem.get(khoa(p, q)) > 1) return true; for (const k of [0, 1]) { if (Math.abs(p[k] - q[k]) > .15) continue; const t = p[k] / K; if (Math.abs(t - round(t)) * K < .15) return true; if (p[0] > b[0] && p[0] < b[2] + 1 && p[1] > b[1] && p[1] < b[3] + 1 && Math.abs(p[k] / 160 - round(p[k] / 160)) < .001) return true; if (Math.abs(p[k] - b[k]) < .2 || Math.abs(p[k] - b[k + 2]) < .2) return true; } return false; };
+  const g = new Gop(), n = new Gop(), Y = -.06, b = W.q2.b0, trenMep = mepLoi(), khoa = (p, q) => { const a = round(p[0] * 10) * 1e6 + round(p[1] * 10), c = round(q[0] * 10) * 1e6 + round(q[1] * 10); return a < c ? a + '|' + c : c + '|' + a; }, dem = new Map(), bien = (p, q) => { if (dem.get(khoa(p, q)) > 1 || trenMep(p, q) > 1) return true; for (const k of [0, 1]) { if (Math.abs(p[k] - q[k]) > .15) continue; const t = p[k] / K; if (Math.abs(t - round(t)) * K < .15) return true; if (p[0] > b[0] && p[0] < b[2] + 1 && p[1] > b[1] && p[1] < b[3] + 1 && Math.abs(p[k] / 160 - round(p[k] / 160)) < .001) return true; if (Math.abs(p[k] - b[k]) < .2 || Math.abs(p[k] - b[k + 2]) < .2) return true; } return false; };
   for (const k of KH) for (const p of k.w || []) for (const r of p) r.forEach((a, i) => { const q = khoa(a, r[(i + 1) % r.length]); dem.set(q, (dem.get(q) || 0) + 1); }); // cạnh chung của hai mảnh nước (ranh vùng chơi giữa sông) không phải bờ
+  // chỗ vành giáp thứ do nơi khác vẽ thì lót một dải thấp hơn 3 cm cho khỏi hở: mép hình lõi (đường chéo, lõi ghi cm, vành ghi dm) .4 m; cạnh khối giáp nền của edge.js (ô 12 m không khớp lưới 480 m, hở tới 6 m) 6,2 m, là nước thì thêm mặt bờ
+  const coK = new Set(KH.map(k => ko(k.i, k.j))), giapNen = (k, a, c) => { if (!(a[0] > b[0] - 720 && a[0] < b[2] + 720 && a[1] > b[1] - 720 && a[1] < b[3] + 720)) return null; for (const t of [0, 1]) { const v = a[t] - (t ? k.j : k.i) * K, h = abs(v) < .15 ? -1 : abs(v - K) < .15 ? 1 : 0; if (h && abs(a[t] - c[t]) < .15 && !coK.has(t ? ko(k.i, k.j + h) : ko(k.i + h, k.j))) return t ? [0, h] : [h, 0]; } return null; };
+  const lot = (g2, k, ps, y, e, nuoc, chiMep) => { for (const p of ps || []) for (const r of p) r.forEach((a, i) => {
+    const c = r[(i + 1) % r.length]; if (trenMep(a, c)) return dai(g2, a, c, .4, y, y, e); const h = !chiMep && giapNen(k, a, c); if (!h) return;
+    const l = hypot(c[0] - a[0], c[1] - a[1]) || 1, u = (c[0] - a[0]) / l * 6, v = (c[1] - a[1]) / l * 6, A = [a[0] - u, a[1] - v], C = [c[0] + u, c[1] + v]; dai(g2, A, C, 6.2, y, y, e); if (!nuoc) return;
+    const s = v * h[0] - u * h[1] > 0 ? -1 : 1, B = (q, y) => g.v(q[0] + h[0] * 6.1, y, q[1] + h[1] * 6.1, -h[0], .2, -h[1], [k.a0, k.a1, 2]), q = [B(A, Y), B(A, -2.1), B(C, -2.1), B(C, Y)]; s > 0 ? g.quad(q[0], q[3], q[2], q[1]) : g.quad(...q);
+  }); };
   for (const k of KH) {
-    const e = [k.a0, k.a1, 0], bo = [k.a0, k.a1, 2]; for (const p of k.l || []) fillPoly(g, p, Y, e); for (const p of k.w || []) { fillPoly(n, p, -1.7, e);
+    const e = [k.a0, k.a1, 0], bo = [k.a0, k.a1, 2]; if (k.n) { lot(g, k, k.l, Y - .03, e); lot(n, k, k.w, -1.73, e, 1); } else lot(n, k, k.w, -1.73, [HIEN, HIEN, 0], 0, 1); /* khối trong vùng: khe sợi tóc giữa mặt sông của lõi và của khối, dọc đường ranh chéo ở cửa Rạch Chiếc, luôn hiện */ for (const p of k.l || []) fillPoly(g, p, Y, e); for (const p of k.w || []) { fillPoly(n, p, -1.7, e);
       for (const r of p) for (let i = 0; i < r.length; i++) { const a = r[i], c = r[(i + 1) % r.length]; if (bien(a, c)) continue; const l = hypot(c[0] - a[0], c[1] - a[1]) || 1, x = (c[1] - a[1]) / l, z = -(c[0] - a[0]) / l, s = trongNuoc(p, (a[0] + c[0]) / 2 + x * .4, (a[1] + c[1]) / 2 + z * .4) ? 1 : -1, A = g.v(a[0], Y, a[1], x * s, .2, z * s, bo), A1 = g.v(a[0], -2.1, a[1], x * s, .2, z * s, bo), C1 = g.v(c[0], -2.1, c[1], x * s, .2, z * s, bo), C = g.v(c[0], Y, c[1], x * s, .2, z * s, bo); s > 0 ? g.quad(A, C, C1, A1) : g.quad(A, A1, C1, C); } }
   }
   const NG = [HIEN, HIEN, 4]; for (const p of d.ngoai.l) fillPoly(g, p.map(un), Y, NG); for (const p of d.ngoai.w) fillPoly(n, p.map(un), -1.7, NG);
   const trongMoc = (e, x, z) => !!W.khongTru?.some(q => q[0].test(e.ten || '') && hypot(q[1] - x, q[2] - z) < q[3]); let cot = 0; // cầu có mốc dựng tay: chỉ rải mặt nhựa
   for (const D of duong) {
     if (!D.cau) { // đường ngoài vùng sát ranh: dải nhựa thật, ảnh nền 4 m một điểm quá mờ khi đứng gần
-      if (!D.v) continue; for (let i = 1; i < D.p.length; i++) { const a = D.p[i - 1], c = D.p[i]; if (![[0, 0], [260, 0], [-260, 0], [0, 260], [0, -260]].some(([x, z]) => { const X = (a[0] + c[0]) / 2 + x, Z = (a[1] + c[1]) / 2 + z; return trongVung(X, Z) || X > b[0] && X < b[2] && Z > b[1] && Z < b[3]; })) continue; dai(g, a, c, D.w / 2, -.03, -.03, [HIEN, HIEN, 1]); } continue;
+      if (!D.v) continue; for (let i = 1; i < D.p.length; i++) { const a = D.p[i - 1], c = D.p[i]; if (![[0, 0], [260, 0], [-260, 0], [0, 260], [0, -260]].some(([x, z]) => { const X = (a[0] + c[0]) / 2 + x, Z = (a[1] + c[1]) / 2 + z; return trongMep(X, Z); })) continue; dai(g, a, c, D.w / 2, -.03, -.03, [HIEN, HIEN, 1]); } continue;
     }
     let s = 0; for (let i = 1; i < D.p.length; i++) {
       const a = D.p[i - 1], c = D.p[i], l = hypot(c[0] - a[0], c[1] - a[1]); if (l < .05) continue; const mx = (a[0] + c[0]) / 2, mz = (a[1] + c[1]) / 2, O = D.v ? [HIEN, HIEN] : [floor(mx / K) + N0, floor(mz / K) + N0], y0 = D.h[i - 1], y1 = D.h[i], moc = !D.v && trongMoc(D, mx, mz), w = D.w / 2;
@@ -236,18 +251,18 @@ const trongNuoc = (p, x, z) => { let c = false; for (const r of p) if (inPoly(r,
 function dai(g, a, c, w, y0, y1, k) { const l = hypot(c[0] - a[0], c[1] - a[1]) || 1, x = -(c[1] - a[1]) / l * w, z = (c[0] - a[0]) / l * w; g.quad(g.v(a[0] - x, y0, a[1] - z, 0, 1, 0, k), g.v(a[0] + x, y0, a[1] + z, 0, 1, 0, k), g.v(c[0] + x, y1, c[1] + z, 0, 1, 0, k), g.v(c[0] - x, y1, c[1] - z, 0, 1, 0, k)); }
 function tru(g, x, z, ux, uz, r, d, y0, y1, k) { const P = [[-d, -r], [d, -r], [d, r], [-d, r]].map(([s, t]) => [x + ux * s - uz * t, z + uz * s + ux * t]); for (let i = 0; i < 4; i++) { const a = P[i], b = P[(i + 1) % 4], l = hypot(b[0] - a[0], b[1] - a[1]), X = (b[1] - a[1]) / l, Z = -(b[0] - a[0]) / l; g.quad(g.v(a[0], y0, a[1], X, 0, Z, k), g.v(a[0], y1, a[1], X, 0, Z, k), g.v(b[0], y1, b[1], X, 0, Z, k), g.v(b[0], y0, b[1], X, 0, Z, k)); } }
 
-// ---------- biên vô hình: đường bao ngoài của (khung lõi + vùng chơi) ----------
+// ---------- biên vô hình: đường bao của chỗ đi được (trongMep: hình lõi, vùng quận 2, phần hộp lõi không có vành) ----------
 export function bienVung() {
-  const q = W.q2, b = q.b0, o = [], trongL = (x, z) => x > b[0] && x < b[2] && z > b[1] && z < b[3], trong = (x, z) => trongL(x, z) || trongVung(x, z), S = [];
-  const xet = (a, c) => { const l = hypot(c[0] - a[0], c[1] - a[1]), n = max(1, Math.ceil(l / 12)), x = -(c[1] - a[1]) / l, z = (c[0] - a[0]) / l; let d = -1; for (let i = 0; i <= n; i++) { let ng = false; if (i < n) { const t = (i + .5) / n, mx = a[0] + (c[0] - a[0]) * t, mz = a[1] + (c[1] - a[1]) * t; ng = trong(mx + x * .8, mz + z * .8) !== trong(mx - x * .8, mz - z * .8); } if (ng && d < 0) d = i; if (!ng && d >= 0) { S.push([a[0] + (c[0] - a[0]) * d / n, a[1] + (c[1] - a[1]) * d / n, a[0] + (c[0] - a[0]) * i / n, a[1] + (c[1] - a[1]) * i / n]); d = -1; } } };
-  for (const p of q.vung) for (const r of p) for (let i = 0; i < r.length; i++) { const a = r[i], c = r[(i + 1) % r.length]; if (hypot(c[0] - a[0], c[1] - a[1]) > .05) xet(a, c); }
+  const q = W.q2, b = q.b0, o = [], trong = trongMep, S = [];
+  // cạnh a-c chỗ nào một bên đi được, một bên không thì dựng tường: thử mỗi 6 m, đầu mút dò tiếp tới 20 cm
+  const xet = (a, c) => {
+    const l = hypot(c[0] - a[0], c[1] - a[1]), n = max(1, Math.ceil(l / 6)), x = -(c[1] - a[1]) / l * .8, z = (c[0] - a[0]) / l * .8, P = t => [a[0] + (c[0] - a[0]) * t, a[1] + (c[1] - a[1]) * t], la = t => { const [u, v] = P(t); return trong(u + x, v + z) !== trong(u - x, v - z); };
+    const mut = (k, m) => { for (let i = 0; i < 5; i++) { const t = (k + m) / 2; if (la(t)) m = t; else k = t; } return m; }; let d = -1; // k: chỗ không, m: chỗ có tường
+    for (let i = 0; i <= n; i++) { const co = i < n && la((i + .5) / n); if (co && d < 0) d = i ? mut((i - .5) / n, (i + .5) / n) : 0; if (!co && d >= 0) { S.push([...P(d), ...P(i < n ? mut((i + .5) / n, (i - .5) / n) : 1)]); d = -1; } }
+  };
+  for (const p of [...q.vung, ...W.the || []]) for (const r of p) for (let i = 0; i < r.length; i++) { const a = r[i], c = r[(i + 1) % r.length]; if (hypot(c[0] - a[0], c[1] - a[1]) > .05) xet(a, c); }
+  for (const k of q.vanh) { const x = ((k >> 10) - 512) * K, z = ((k & 1023) - 512) * K; if (x + K < b[0] || x > b[2] || z + K < b[1] || z > b[3]) continue; const P = [[x, z], [x + K, z], [x + K, z + K], [x, z + K]]; P.forEach((a, i) => xet(a, P[(i + 1) % 4])); } // vành trong hộp lõi: hết chỗ đi ở cạnh khối
   xet([b[0], b[1]], [b[2], b[1]]); xet([b[2], b[1]], [b[2], b[3]]); xet([b[2], b[3]], [b[0], b[3]]); xet([b[0], b[3]], [b[0], b[1]]);
-  // lưới tường (ô 8 m) lấy mẫu mỗi 4 m nên đoạn chéo cắt góc ô có thể lọt ô đó: thêm mẩu nhỏ cho các góc ấy, không thì đi bộ chui qua được
-  const them = (x0, z0, x1, z1) => o.push(x0, z0, x1, z1, -60, 260, -1, 0);
-  for (const [x0, z0, x1, z1] of S) {
-    them(x0, z0, x1, z1); const dx = x1 - x0, dz = z1 - z0, l = hypot(dx, dz), T = [0, 1];
-    for (const [a, d] of [[x0, dx], [z0, dz]]) if (abs(d) > .01) for (let k = Math.ceil(min(a, a + d) / 8); k * 8 < max(a, a + d); k++) T.push((k * 8 - a) / d);
-    T.sort((a, b) => a - b); for (let i = 1; i < T.length; i++) { const c = (T[i] - T[i - 1]) * l, e = .01 / l; if (c > .05 && c < 4.1) them(x0 + dx * (T[i - 1] + e), z0 + dz * (T[i - 1] + e), x0 + dx * (T[i] - e), z0 + dz * (T[i] - e)); }
-  }
+  for (const q of S) o.push(...q, -60, 260, -1, 0);
   return o;
 }

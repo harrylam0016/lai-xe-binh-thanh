@@ -1,7 +1,7 @@
 // Đồ vật của một khối quận 2, chạy trong worker (tho.js): đèn đường, hàng cây theo kiểu đường, bờ nước, đồ vỉa hè,
 // vật thể đơn, ảnh đèn đêm. Mọi luật theo kd (kiểu đường) trong toan.json, không theo tên đường.
 import { W, at, hash, clamp, thuoc, cuaLoi, docTuyen } from '../data.js';
-import { obox, pillars, rails, SWH, elevAt } from '../ground.js';
+import { obox, rails, SWH, elevAt } from '../ground.js';
 import { surf, clear, ys } from '../props.js';
 import { LOAI, raiVeg, raiBo, Rung } from './cay.js';
 

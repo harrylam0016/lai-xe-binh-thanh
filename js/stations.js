@@ -3,6 +3,7 @@ import * as THREE from './three.js';
 import { obox, GB, pillars, rails } from './ground.js';
 import { beam3 } from './footbridge.js';
 import { surf } from './props.js';
+import { trenDuong } from './data.js';
 import { patch } from './materials.js';
 export const PARK = [], STA = {}; // xe may gui duoi nhip metro; moc vi tri ga
 const C = { conc: [.40, .39, .36], dark: [.27, .27, .25], clad: [.075, .082, .09], panel: [.30, .325, .325], steel: [.62, .655, .63], shell: [.44, .515, .47], memb: [.80, .81, .80], sky: [.10, .13, .15], door: [.50, .54, .56], floor: [.36, .35, .33], yel: [.72, .40, .02], glass: [.13, .17, .19] }, c = k => ({ color: C[k] });
@@ -17,7 +18,7 @@ const stair = (g, f, s0, s1, t, w, y1, col, rail = true) => { const n = Math.rou
 // ================= GA CONG VIEN VAN THANH: khung be tong hai tang, mai ong thep xanh xam, dai kinh giua noc
 function vanThanh(g, Y) {
   const o = [-110.3, 712.7], u = [.7797, -.6262], f = frame(o, u), L = 137.5, W2 = 11, FL = 6.2, box = (s, t, y, l, h, w, k) => { const q = f.Q(s, t); obox(g, q[0], y, q[1], u[0], u[1], l, h, w, c(k)); };
-  STA.vt = { f, L, W2 };
+  STA.vt = { f, L, W2, mep: [[3.62, 0], [-3.62, 1]] }; // mep: cua chan san [lech, so ray], tau.js dung
   const free = (s, t, r) => { for (let k = 0; k < 6; k++) { const q = f.Q(s + Math.cos(k * 1.047) * r, t + Math.sin(k * 1.047) * r); if (surf(q[0], q[1]) === 1) return false; } return true; };
   box(0, 0, FL - .25, 104, .5, 21, 'floor'); box(0, 0, Y - 1.25, L, .5, 21.4, 'conc');
   for (let i = 0; i < 12; i++) { const s = -62.7 + i * 11.4; for (const t of [-7.4, 7.4]) { if (!free(s, t, .8)) continue; box(s, t, (Y - 1.5) / 2, 1.5, Y - 1.4, 1.5, 'conc'); box(s, t, 1.7, 1.62, 3.4, 1.62, 'clad'); if (Math.abs(s) < 52) box(s, t, 8.7, 1.6, 4.4, 1.6, 'clad'); const q = f.Q(s, t); pillars.push([q[0], q[1], 1.05, Y]); }
@@ -25,7 +26,7 @@ function vanThanh(g, Y) {
   for (const e of [-1, 1]) { box(0, e * 10.6, FL - .35, 104, .9, .5, 'conc'); box(0, e * 10.8, Y - .9, L, 1.3, .45, 'conc'); box(0, e * 10.3, FL + .75, 104, 1.1, .12, 'panel'); // tang sanh: lan can, vach kinh lui vao, tran vang
     for (let i = 0; i < 9; i++) { const s = -45.6 + i * 11.4; signQ(f, s, e * 8.4, FL + 2.15, 9.6, 3.2, 2, e); box(s, e * 8.25, FL + 2.1, 9.8, 3.4, .12, 'glass'); }
     box(0, e * 7.15, Y + .55, L - 2, 1.1, 7.3, 'floor'); box(0, e * 10.75, Y + 1.6, L - 1, 1.2, .16, 'panel'); box(0, e * 10.8, Y + 2.24, L - 1, .08, .22, 'steel'); // ke ga
-    for (let i = 0; i < 24; i++) { const s = -58.6 + i * 5.1; box(s, e * 3.62, Y + 1.85, 3.1, 1.5, .16, 'door'); box(s + 2.55, e * 3.62, Y + 1.8, 1.9, 1.4, .1, 'glass'); } }
+  }
   // mai: vo cong + giay ong ngang + dai kinh doc noc
   const R = 11.7, y0 = Y + 2.7, CR = 4.3, H = 66.5, F = a => [Math.cos(a) * R, y0 + Math.sin(a) * CR], N = 16, sh = (s0, s1, a0, a1, k, off = 0) => { const A = F(a0), B = F(a1), m = (a0 + a1) / 2, nx = Math.cos(m) * CR, ny = Math.sin(m) * R, l = Math.hypot(nx, ny), n = [nx / l, ny / l], P = (s, q, d) => { const p = f.Q(s, q[0]); return g.v(p[0], q[1] + off, p[1], f.v[0] * n[0] * d, n[1] * d, f.v[1] * n[0] * d, c(k)); }; g.quad(P(s0, A, 1), P(s0, B, 1), P(s1, B, 1), P(s1, A, 1)); g.quad(P(s1, A, -1), P(s1, B, -1), P(s0, B, -1), P(s0, A, -1)); };
   for (let i = 0; i < N; i++) { const a0 = i / N * Math.PI, a1 = (i + 1) / N * Math.PI, mid = i === 7 || i === 8; for (let j = 0; j < 24; j++) sh(-H + j * H / 12, -H + (j + 1) * H / 12, a0, a1, mid ? (j % 2 ? 'sky' : 'glass') : 'shell', mid ? .16 : 0); }
@@ -40,12 +41,12 @@ function vanThanh(g, Y) {
 // ================= GA TAN CANG: ga tren cao lon nhat tuyen, mai mang trang 9 nhip treo vom thep
 function tanCang(g, Y) {
   const o = [736.3, 434.6], u = [.9923, -.1236], f = frame(o, u), L = 138.6, FL = 6.2, box = (s, t, y, l, h, w, k) => { const q = f.Q(s, t); obox(g, q[0], y, q[1], u[0], u[1], l, h, w, c(k)); };
-  STA.tc = { f, L }; const free = (s, t, r) => { for (let k = 0; k < 6; k++) { const q = f.Q(s + Math.cos(k * 1.047) * r, t + Math.sin(k * 1.047) * r); if (surf(q[0], q[1]) === 1) return false; } return true; };
+  STA.tc = { f, L, mep: [[3.75, 0], [-3.75, 1], [12.1], [-12.1]] }; const free = (s, t, r) => { for (let k = 0; k < 6; k++) { const q = f.Q(s + Math.cos(k * 1.047) * r, t + Math.sin(k * 1.047) * r); if (surf(q[0], q[1]) === 1) return false; } return true; };
   box(0, 0, Y - 1.2, 134, .6, 37, 'conc'); box(0, 0, FL - .3, 118, .6, 34, 'floor');
   for (let i = 0; i < 10; i++) { const s = -64.8 + i * 14.4; for (const t of [-15.4, -5.4, 5.4, 15.4]) { if (!free(s, t, .9)) continue; const q = f.Q(s, t); cyl(g, q[0], q[1], .85, -.1, Y - 1.4, c('conc')); pillars.push([q[0], q[1], 1, Y]); } for (const [y, h] of [[Y - 1.5, 1.5], [FL - .6, 1.1]]) { if (y < 8 && Math.abs(s) > 60) continue; for (const [a, b] of [[-15.4, -5.4], [-5.4, 5.4], [5.4, 15.4]]) arch(g, f, s, a, b, y, .6, h, 1.1, c('conc')); for (const e of [-1, 1]) { const a = f.Q(s, e * 16.8); obox(g, a[0], y - .5, a[1], f.v[0], f.v[1], 2.8, 1, 1.1, c('conc')); } } }
   for (const e of [-1, 1]) { box(0, e * 18.4, Y - .9, 134, 1.4, .5, 'conc'); box(0, e * 18.5, Y + .75, 134, 1.8, .16, 'panel'); box(0, e * 17, FL - .35, 118, .9, .4, 'conc'); // mat ben: tam xam duc lo, o sang vang
     for (let i = 0; i < 8; i++) { const s = -50.4 + i * 14.4; if (i % 3 === 1) { signQ(f, s, e * 16.1, FL + 2.3, 11.6, 3.6, 2, e); box(s, e * 16, FL + 2.3, 12, 3.8, .12, 'glass'); } else for (let k = 0; k < 6; k++) box(s - 5 + k * 2, e * 16.6, FL + 2.4, 1.86, 4.4, .14, 'panel'); }
-    box(0, e * 8.6, Y + .55, 126, 1.1, 7.2, 'floor'); for (const k of [-1, 1]) for (let i = 0; i < 24; i++) { const s = -58.6 + i * 5.1; box(s, e * 8.6 + k * 3.5, Y + 1.85, 3.1, 1.5, .16, 'door'); box(s + 2.55, e * 8.6 + k * 3.5, Y + 1.8, 1.9, 1.4, .1, 'glass'); } }
+    box(0, e * 7.92, Y + .55, 126, 1.1, 8.6, 'floor'); }
   // tang tret dong kin sam mau va nha cho mai trang sat duong (anh 03/2025, anh ve tinh 2026)
   for (const e of [-1, 1]) for (let i = 0; i < 8; i++) { const s = -50.4 + i * 14.4, q = f.Q(s, e * 12.6); if (!free(s, e * 12.6, 1) || !free(s - 6, e * 12.6, .8) || !free(s + 6, e * 12.6, .8)) continue; box(s, e * 12.6, FL / 2 - .4, 13.4, FL - .8, .3, i % 3 === 1 ? 'glass' : 'dark'); for (let k = 0; k < 5; k++) box(s - 5.4 + k * 2.7, e * 12.85, FL / 2 - .4, .3, FL - .8, .25, 'conc'); box(s, e * 13, .5, 13.4, 1, .3, 'conc'); rails.push([f.Q(s - 6.7, e * 12.8)[0], f.Q(s - 6.7, e * 12.8)[1], f.Q(s + 6.7, e * 12.8)[0], f.Q(s + 6.7, e * 12.8)[1], -1, 4]); void q; }
   for (const [s, l] of [[-48.5, 15], [-31, 15]]) if (free(s, 21.4, 2) && free(s - l / 2, 22.6, .6) && free(s + l / 2, 22.6, .6)) { box(s, 21.4, 3.9, l, .28, 4.6, 'memb'); box(s, 19.9, 1.9, l - 1, 3.7, .14, 'glass'); for (const k of [-1, 1]) { box(s + k * (l / 2 - .5), 23.2, 1.9, .22, 3.8, .22, 'memb'); box(s + k * (l / 2 - .5), 21.4, 1.9, .14, 3.7, 3, 'glass'); } }
@@ -61,8 +62,8 @@ function tanCang(g, Y) {
 // ================= Cau dam canh day vang qua Dien Bien Phu: ba cap thap (vet thap tren anh ve tinh: 358,486 / 425,475 / 495,467)
 export const PYL = [[358, 486], [425.5, 475], [495, 467]];
 export function extradosed(g, Y, P, mate, len, near) { // P(s) -> [x,z,ux,uz] tren mot duong ray, mate -> lech ngang toi truc giua hai ray
-  const at = s => { const p = P(Math.max(1, Math.min(len - 1, s))), o = mate(...p); return [p[0] - p[3] * o, p[1] + p[2] * o, p[2], p[3]]; }, road = (x, z) => { for (let k = 0; k < 8; k++) if (surf(x + Math.cos(k * .785) * 1.9, z + Math.sin(k * .785) * 1.9) === 1) return true; return false; };
-  const A = PYL.map(q => { const s = near(q[0], q[1]); for (const d of [0, 1, -1, 2, -2, 3, -3, 4, -4, 5, -5, 6, -6, 7, -7, 8, -8, 9, -9, 10, -10]) { const p = at(s + d); if (!road(p[0], p[1])) return s + d; } return s; });
+  const at = s => { const p = P(Math.max(1, Math.min(len - 1, s))), o = mate(...p); return [p[0] - p[3] * o, p[1] + p[2] * o, p[2], p[3]]; }, road = (x, z) => trenDuong(x, z) > -1.35;
+  const A = PYL.map(q => { const s = near(q[0], q[1]); for (const d of [0, 1, -1, 2, -2, 3, -3, 4, -4, 5, -5, 6, -6, 7, -7, 8, -8, 9, -9, 10, -10]) { const p = at(s + d); if (![-2.9, 0, 2.9].some(o => road(p[0] - p[3] * o, p[1] + p[2] * o))) return s + d; } console.warn('thap cau metro con dung tren duong', q); return s; }); // ca hai chan thap phai nam tren dai phan cach hay ngoai le (anh ve tinh 2026: thap giua dung trong hang rao cay giua Dien Bien Phu)
   const HW = 5.3, TH = 10, cc = c('conc'), st = { color: [.62, .61, .52] };
   for (const s0 of A) { const [x, z, ux, uz] = at(s0); for (const e of [-1, 1]) obox(g, x - uz * e * 2.9, (Y - 3) / 2, z + ux * e * 2.9, ux, uz, 2, Y - 2.8, 1.9, cc); obox(g, x, Y - 2.6, z, ux, uz, 3, 1.5, 11.6, cc); pillars.push([x, z, 2.2, Y], [x - uz * 2.9, z + ux * 2.9, 1.4, Y], [x + uz * 2.9, z - ux * 2.9, 1.4, Y]);
     for (const e of [-1, 1]) { const tx = x - uz * e * HW, tz = z + ux * e * HW; obox(g, tx, Y + TH / 2 - 1.4, tz, ux, uz, 2.1, TH + 2, .95, cc); obox(g, tx, Y + TH - .3, tz, ux, uz, 2.35, .45, 1.15, cc); obox(g, tx + ux * 1.07, Y + TH * .62, tz + uz * 1.07, ux, uz, .04, TH * .55, .3, c('dark')); obox(g, tx - ux * 1.07, Y + TH * .62, tz - uz * 1.07, ux, uz, .04, TH * .55, .3, c('dark')); for (const d of [-1, 1]) for (let k = 0; k < 6; k++) { const q = at(s0 + d * (9 + k * 4.6)); beam3(g, [tx, Y + TH - 1.2 - (5 - k) * .75, tz], [q[0] - q[3] * e * HW, Y + .2, q[1] + q[2] * e * HW], .16, .16, st); } } }

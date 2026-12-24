@@ -1,7 +1,8 @@
-// Vẽ nền bản đồ theo ô, dùng chung cho ra-đa (hud.js) và bản đồ lớn (bigmap.js).
+// Vẽ nền bản đồ theo ô khi có quận 2, dùng chung cho ra-đa (hud.js) và bản đồ lớn (ban-do-lon.js). Chỉ có Bình Thạnh thì dùng MiniMap trong game.js.
 // Mỗi ô là ảnh 480 px, năm mức nét; chỉ vẽ ô đang cần, chia nhỏ theo mili giây mỗi khung, bộ đệm LRU.
-// Nguồn: lõi cũ lấy từ W.tiles, W.bld; quận 2 và vành ngoài lấy từ xa.json, xa.bin; đường, metro từ W.
+// Nguồn: lõi lấy từ W.tiles, W.bld, khu Landmark 81 từ veKhu81(); quận 2 và vành ngoài lấy từ xa.json, xa.bin; đường, metro từ W.
 import { W, ko } from '../data.js';
+import { veKhu81 } from '../game.js';
 
 const now = () => performance.now();
 export const PX = 480; // cạnh ô, px
@@ -13,7 +14,6 @@ export const MAU = {
   nen: '#d9d4c7', co: '#a9c98a', nuoc: '#7fb4d6', bui: '#b9c696', ct: '#cfc2a4', phu: '#efece4',
   nha: '#c6bfb0', nhaTo: '#a99f8c', vien: '#a89f8c', vienTo: '#8d8370',
   duong: ['#efece4', '#efece4', '#fff', '#fff', '#ffd25e', '#ffd25e'], le: '#9d9482', ray: '#2b62b5',
-  ngoai: '#7d9aa3', // ngoài khung khi chỉ có bản Bình Thạnh
   mo: 'rgba(92,98,90,.4)', // phủ lên phần ngoài vùng chơi
   cauNgoai: '#b5b6ab', // = phu dưới lớp mo
   ngoaiQ2: '#a7a69a', // = nen dưới lớp mo: chỗ không có dữ liệu gì
@@ -24,7 +24,6 @@ export const MAU = {
 let xaP = null;
 const goc = new URL('../../data/q2/', import.meta.url).href;
 export function napXa() {
-  if (!W.q2) return Promise.resolve(null);
   const tai = f => fetch(goc + f, { cache: 'force-cache' });
   return xaP ||= Promise.all([
     tai('xa.json').then(r => r.ok ? r.json() : null),
@@ -37,8 +36,8 @@ export class BanDo {
     this.o = new Map(); // khoá -> { b: ảnh | null, L, i, j, d: lượt dùng cuối }
     this.hang = []; this.can = new Set(); this.dang = null; this.luot = 0; this.tran = 18;
     this.tk = { ve: 0, ms: 0, dai: 0, bo: 0 }; // số đo
-    this.khung = W.q2 ? W.wb : W.b; this.mauNgoai = W.q2 ? MAU.ngoaiQ2 : MAU.ngoai;
-    if (W.q2) napXa().then(x => { if (x) { this.xaL = new Map(); for (const k of x.j.khoi) { const q = ko(k.i, k.j); (this.xaL.get(q) || this.xaL.set(q, []).get(q)).push(k); } this.xa = x; this.lg = null; this.xoa(); } this.luoi(); this.khiDoi?.(); }); else this.luoi(); // dựng lưới ngay lúc tải, khỏi khựng khung hình đầu
+    this.khung = W.wb; this.mauNgoai = MAU.ngoaiQ2;
+    napXa().then(x => { if (x) { this.xaL = new Map(); for (const k of x.j.khoi) { const q = ko(k.i, k.j); (this.xaL.get(q) || this.xaL.set(q, []).get(q)).push(k); } this.xa = x; this.lg = null; this.xoa(); } this.luoi(); this.khiDoi?.(); }); // dựng lưới ngay lúc tải, khỏi khựng khung hình đầu
   }
 
   // ---- mức nét cho tỉ lệ z (px CSS mỗi mét) trên màn mật độ D ----
@@ -108,9 +107,7 @@ export class BanDo {
     const trong = k => k.i * CELL < x1 && (k.i + 1) * CELL > x0 && k.j * CELL < z1 && (k.j + 1) * CELL > z0;
     const lop = function* (K, ten, col, vien) { g.fillStyle = col; let m = 0; for (const k of K) { if (!trong(k) || !k[ten]) continue; for (const p of k[ten]) { if (!p.length) continue; g.beginPath(); const R = typeof p[0] === 'number' ? [p] : p; for (const r of R) { vetXa(r); m += r.length; } g.fill('evenodd'); if (vien) { g.strokeStyle = col; g.lineWidth = .8 / s; g.stroke(); } if (m > 1600) { m = 0; yield; } } } };
 
-    g.fillStyle = W.q2 ? MAU.nen : MAU.ngoai; g.fillRect(x0, z0, x1 - x0, z1 - z0);
-    if (!W.q2) { const b = W.b; g.fillStyle = MAU.nen; g.fillRect(b[0], b[1], b[2] - b[0], b[3] - b[1]); }
-    else {
+    g.fillStyle = MAU.nen; g.fillRect(x0, z0, x1 - x0, z1 - z0); {
       const V = xa.filter(k => k.n), N = this.xa?.j.ngoai; yield* lop(V, 'g', MAU.co); yield* lop(V, 'u', MAU.bui); yield* lop(V, 'c2', MAU.ct); yield* lop(V, 'a', MAU.phu); yield* this.duongVanh(g, o, s, ngoai, MAU.phu); yield* this.nhaXa(g, V, s, x0, z0, x1, z1);
       this.phuMo(g, x0, z0, x1, z1); yield; // nước vẽ sau lớp mờ: sông chảy liền qua ranh vùng chơi
       if (N?.w) { g.fillStyle = MAU.nuoc; for (const p of N.w) { g.beginPath(); p.forEach(vetXa); g.fill('evenodd'); } } yield* lop(V, 'w', MAU.nuoc, 1); yield* this.duongVanh(g, o, s, ngoai, MAU.cauNgoai, 2);
@@ -120,6 +117,7 @@ export class BanDo {
     // lõi cũ: cỏ, nước, nhà
     const T0 = new Set(); for (const q of o) for (const t of q.t) if (!T0.has(t) && !ngoai(t.b)) T0.add(t);
     for (const [k, col] of [['g', MAU.co], ['w', MAU.nuoc]]) { g.fillStyle = col; for (const t of T0) for (const p of t.t[k]) { g.beginPath(); p.forEach(vet); g.fill('evenodd'); } yield; }
+    if (x1 > 285 && x0 < 1062 && z1 > 536 && z0 < 1400) { veKhu81(g, s < .3 ? 0 : .9 / s); yield; }
     for (const to of [false, true]) { g.fillStyle = to ? MAU.nhaTo : MAU.nha; g.strokeStyle = to ? MAU.vienTo : MAU.vien; g.lineWidth = .28; for (const q of o) { let m = 0; g.beginPath(); for (const b of q.b) { if (b.to !== to || ngoai(b.b)) continue; vet(b.p); if (++m % 250 === 0) { g.fill(); if (s > 2) g.stroke(); yield; g.beginPath(); } } g.fill(); if (s > 2) g.stroke(); } yield; }
     yield* this.duong(g, o, s, ngoai);
     // metro
@@ -143,12 +141,10 @@ export class BanDo {
     }
   }
 
-  // phủ mờ phần ngoài vùng chơi: khung ô trừ vung, trừ các ô lõi còn giữ
+  // phủ mờ phần ngoài vùng chơi: ngoài cả vung lẫn hình lõi (hai hình có chỗ chồng nhau trên sông nên cắt hai lần)
   phuMo(g, x0, z0, x1, z1) {
-    const q = W.q2, b = q.b0, C = W.tile; g.beginPath(); g.rect(x0 - 9, z0 - 9, x1 - x0 + 18, z1 - z0 + 18);
-    for (const p of q.vung) for (const r of p) { g.moveTo(r[0][0], r[0][1]); for (let k = 1; k < r.length; k++) g.lineTo(r[k][0], r[k][1]); g.closePath(); }
-    for (let j = Math.floor(Math.max(z0, b[1]) / C); j * C < Math.min(z1, b[3]); j++) for (let i = Math.floor(b[0] / C); i * C < b[2]; i++) { if (q.o.has(ko(i, j))) continue; let k = i; while (k * C < b[2] && !q.o.has(ko(k, j))) k++; const a = Math.max(i * C, b[0]), c = Math.min(k * C, b[2]), d = Math.max(j * C, b[1]), e = Math.min((j + 1) * C, b[3]); g.rect(a, d, c - a, e - d); i = k; }
-    g.fillStyle = MAU.mo; g.fill('evenodd');
+    const b = W.b, the = W.the || [[[[b[0], b[1]], [b[2], b[1]], [b[2], b[3]], [b[0], b[3]]]]], tru = V => { g.beginPath(); g.rect(x0 - 9, z0 - 9, x1 - x0 + 18, z1 - z0 + 18); for (const p of V) for (const r of p) { g.moveTo(r[0][0], r[0][1]); for (let k = 1; k < r.length; k++) g.lineTo(r[k][0], r[k][1]); g.closePath(); } };
+    g.save(); tru(W.q2.vung); g.clip('evenodd'); tru(the); g.fillStyle = MAU.mo; g.fill('evenodd'); g.restore();
   }
 
   // co: 2 thì chỉ vẽ cầu
@@ -190,14 +186,15 @@ export const SONG = [
   ['Rạch Kỳ Hà', 6420, 4000, -.6, .4, 12], ['Rạch Bà Cua', 8217, 2663, 0, .4, 12], ['Rạch Mương Kinh', 5297, 500, 1.5, .55, 11], ['Rạch Thị Nghè', -800, 1640, -.1, .4, 12], ['Rạch Thị Nghè', -1543, 1052, .21, .4, 12], ['Rạch Văn Thánh', -318, 820, 1.4, .8, 11], ['Kinh Thanh Đa', -88, -1575, .95, .4, 12], ['Rạch Bến Nghé', -1367, 3798, -.4, .4, 12], ['Kênh Tẻ', -796, 5538, 0, .3, 12],
 ];
 // Tên vùng ngoài khu chơi, chỉ để định hướng khi thu nhỏ
-const NGOAI = [['Quận 1', -1750, 2800], ['Quận 4', -500, 4900], ['Quận 7', 700, 6250], ['Thủ Đức', 6900, -1900], ['Nhơn Trạch', 8400, 6350], ['Phú Hữu', 9250, 1500]];
-const DAT = { 'Thảo Điền': [2150, -1000], 'Thủ Thiêm': [500, 2250], 'An Khánh': [2150, 1250], 'An Phú': [3650, 760], 'Thạnh Mỹ Lợi': [4500, 4300], 'Cát Lái': [7500, 3560], 'Bình Trưng Đông': [6650, 2350], 'Bình Trưng Tây': [4950, 2350], 'Rạch Chiếc': [4900, -700], 'Khu công nghiệp Cát Lái': [6300, 4950], 'Cảng Cát Lái': [8750, 4080], 'Bến phà Cát Lái': [7850, 4930], 'Ba Son': [-1150, 2100], 'Bến Bạch Đằng': [-1160, 3050] }; // chỗ đặt chữ cho thoáng
+const NGOAI = [['Quận 1', -1750, 2800], ['Quận 4', -500, 4900], ['Quận 7', 700, 6250], ['Thủ Đức', 6900, -1900], ['Nhơn Trạch', 8400, 6350], ['Phú Hữu', 9250, 1500], ['Gò Vấp', -3150, -2350], ['Phú Nhuận', -3330, 640]];
+const DAT = { 'Thạnh Mỹ Tây': [-120, -230], 'Thảo Điền': [2150, -1000], 'Thủ Thiêm': [500, 2250], 'An Khánh': [2150, 1250], 'An Phú': [3650, 760], 'Thạnh Mỹ Lợi': [4500, 4300], 'Cát Lái': [7500, 3560], 'Bình Trưng Đông': [6650, 2350], 'Bình Trưng Tây': [4950, 2350], 'Rạch Chiếc': [4900, -700], 'Khu công nghiệp Cát Lái': [6300, 4950], 'Cảng Cát Lái': [8750, 4080], 'Bến phà Cát Lái': [7850, 4930], 'Ba Son': [-1150, 2100], 'Bến Bạch Đằng': [-1160, 3050] }; // chỗ đặt chữ cho thoáng
 const BO = new Set(['Công viên bờ sông Thủ Thiêm', 'Bến Vân Đồn', 'Đại lộ Võ Văn Kiệt', 'Cầu Phú Mỹ']); // đã có nhãn đường, nhãn cầu, địa danh
 // Danh sách tên khu: { n, x, z, h: hạng 0 lớn .. 2 nhỏ, 3 vùng ngoài }
 export function tenKhu(ZONES) {
-  const o = [{ n: 'Thạnh Mỹ Tây', x: -120, z: -230, h: 0, tren: .3 }]; for (const [n, x, z] of ZONES) o.push({ n, x, z, h: n === 'Hàng Xanh' || n === 'Thị Nghè' || n === 'Văn Thánh' ? 1 : 2 });
-  if (!W.q2) { o.shift(); return o; } for (const k of W.khu || []) {
-    if (BO.has(k.ten) || o.some(q => q.n === k.ten)) continue; const p = k.p; let A = 0, x = 0, z = 0; for (let i = 0, j = p.length - 1; i < p.length; j = i++) { const c = p[j][0] * p[i][1] - p[i][0] * p[j][1]; A += c; x += (p[i][0] + p[j][0]) * c; z += (p[i][1] + p[j][1]) * c; } const t = DAT[k.ten] || [x / 3 / A, z / 3 / A], ha = Math.abs(A) / 2e4; if (Number.isFinite(t[0])) o.push({ n: k.ten, x: t[0], z: t[1], h: ha > 250 && !/^(Khu |Cảng |Rạch )/.test(k.ten) ? 0 : ha > 90 ? 1 : 2 });
+  const tam = p => { let A = 0, x = 0, z = 0; for (let i = 0, j = p.length - 1; i < p.length; j = i++) { const c = p[j][0] * p[i][1] - p[i][0] * p[j][1]; A += c; x += (p[i][0] + p[j][0]) * c; z += (p[i][1] + p[j][1]) * c; } return [x / 3 / A, z / 3 / A, Math.abs(A) / 2e4]; }; // trọng tâm, ha
+  const o = [['Thạnh Mỹ Tây', W.ward], ...W.phuong || []].map(([n, p]) => { const t = DAT[n] || tam(p); return { n, x: t[0], z: t[1], h: 0, tren: .3 }; }); for (const [n, x, z] of ZONES) o.push({ n, x, z, h: /^(Hàng Xanh|Thị Nghè|Văn Thánh|Bà Chiểu|Thanh Đa)$/.test(n) ? 1 : 2 });
+  for (const k of W.khu || []) {
+    if (BO.has(k.ten) || o.some(q => q.n === k.ten)) continue; const m = tam(k.p), t = DAT[k.ten] || m, ha = m[2]; if (Number.isFinite(t[0])) o.push({ n: k.ten, x: t[0], z: t[1], h: ha > 250 && !/^(Khu |Cảng |Rạch )/.test(k.ten) ? 0 : ha > 90 ? 1 : 2 });
   }
   for (const [n, x, z] of NGOAI) o.push({ n, x, z, h: 3, tren: .4 }); return o.sort((a, b) => a.h - b.h);
 }
