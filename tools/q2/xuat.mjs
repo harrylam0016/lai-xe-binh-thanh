@@ -145,7 +145,7 @@ export function xuat(ra = RA) {
     v: 1, loi: dauLoi(M), wb: WB, k: K, vung: VUNG.map(p => p.map(ring)), tat: TAT, khoi: KHOI.map(q => [q[0], q[1]]),
     names: d.names.map(suaDuong), node: d.node, roads: d.roads, sig: d.sig,
     kd: d.kd.map(q => ({ ...q, cay: null })), // cây phố đã có trong tr của từng khối
-    kn: h.kn, cross: d.cross, bus: d.bus, poi: diaDiem(), sn: h.sn.map(s => BIEN[s] || s.replace(/\s*-+$/, '')), fb: d.fb, tr, isl: d.isl, pit: n.pit, khu: n.khu, nuoc: n.nuoc, ga: ga(), cu: d.cu, cua: h.cua,
+    kn: h.kn, cross: d.cross, bus: d.bus.map(b => NHAY(b[2]) ? [b[0], b[1], ''] : b), poi: diaDiem(), sn: h.sn.map(s => BIEN[s] || s.replace(/\s*-+$/, '')), fb: d.fb, tr, isl: d.isl, pit: n.pit, khu: n.khu, nuoc: n.nuoc, ga: ga(), cu: d.cu, cua: h.cua,
   };
   const gop = new Set(['v', 'loi', 'wb', 'k', 'tat', 'khoi', 'node', 'nuoc', 'names', 'sn']); // mảng ngắn hoặc toàn số: để một dòng
   fs.writeFileSync(path.join(ra, 'toan.json'), '{' + Object.entries(toan).map(([k, v]) => `"${k}":` + (gop.has(k) ? JSON.stringify(v) : dong(v))).join(',\n') + '}\n');
