@@ -63,7 +63,9 @@ Phần thêm vào Bình Thạnh ("lõi"), chia khối 480 m, nạp dần quanh n
 - **Đổi `roads.json`, `meta.json`, `buildings.json`, `ground.json` của lõi thì phải chạy lại `tools/q2/build.mjs`**: quận 2 đánh số nút, đường, tên nối tiếp lõi, không dựng lại là đường nối sai chỗ.
 - Sửa tay: `tools/q2/sua-duong.json` đường, làn, cao độ cầu; `sua-nen.json` đất, nước, cây, công trường; `sua-nha.json` nhà; `cong-trinh.json` tháp có nguồn; `moc-*.json` chỗ nhường cho công trình dựng tay. Sửa đường xong chạy `node tools/q2/kiem-duong.mjs`.
 - Ngưỡng: khối chi tiết 620, 520, 380 m theo mức hình; nạp thêm lúc mở tới 2,5 MB gzip, mỗi khối tới 150 KB (`kiem.mjs` kiểm).
-- `PLACES`, `PLACES2` (nơi quận 2), `MISSIONS`, `RACES` chỉ thêm cuối danh sách: số thứ tự nằm trong ván lưu.
+- `PLACES`, `PLACES2` (nơi quận 2), `MISSIONS`, `MISSIONS2`, `RACES` chỉ thêm cuối danh sách: số thứ tự nằm trong ván lưu.
+- Hai chuỗi nhiệm vụ chạy song song: `MISSIONS` (tiến độ `gta.done`) và `MISSIONS2` "Hai bên sông" (`gta.done2`, viết trong `haiBen()` của `story.js`, mở sau nhiệm vụ đầu, chỉ có khi có quận 2). Lấy việc kế tiếp bằng `gta.viec(1 hoặc 2)`, nhận bằng `gta.begin(k)`. Mỗi việc của chuỗi hai có `tin` (tin nhắn rủ), có thể có `ra` (người nói câu cuối), `hu` (lý do hỏng khi xe móp).
+- Cuốc qua sông: `quaSong()` trong `game.js`, gọi từ mục Việc làm trong điện thoại hoặc lâu lâu tự gặp. Nhà bên quận 2: `HOMES2` trong `garage.js`.
 - Cố ý không dựng vì chưa có thật (tới 12/2026): tháp Empire 88, tháp 99 tầng, nhà hát opera, Palace Residence, tháp Khát Vọng, sân Rạch Chiếc mới, cầu Cát Lái, Phú Mỹ 2, Thủ Thiêm 3 và 4. Công trường thì để đúng là công trường; có tin mới thì xem ảnh rồi hãy đổi.
 
 ## Chạy và kiểm tra
